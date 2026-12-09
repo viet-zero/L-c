@@ -1,26 +1,22 @@
 [
-  "HEAD is now at eeaa538 docs: publish verified source contracts ownership and release blockers",
   {
     "branch": "loc/next-map-art",
     "path": "C:\\Users\\MyLaptop\\.codex\\worktrees\\loc-v3-next-map-art\\app_tet",
     "base": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
     "dependencies": "Run npm ci before build/test; ownership in OWNERSHIP.md"
   },
-  "HEAD is now at eeaa538 docs: publish verified source contracts ownership and release blockers",
   {
     "branch": "loc/next-wallet",
     "path": "C:\\Users\\MyLaptop\\.codex\\worktrees\\loc-v3-next-wallet\\app_tet",
     "base": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
     "dependencies": "Run npm ci before build/test; ownership in OWNERSHIP.md"
   },
-  "HEAD is now at eeaa538 docs: publish verified source contracts ownership and release blockers",
   {
     "branch": "loc/next-activities",
     "path": "C:\\Users\\MyLaptop\\.codex\\worktrees\\loc-v3-next-activities\\app_tet",
     "base": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
     "dependencies": "Run npm ci before build/test; ownership in OWNERSHIP.md"
   },
-  "HEAD is now at eeaa538 docs: publish verified source contracts ownership and release blockers",
   {
     "branch": "loc/next-qa",
     "path": "C:\\Users\\MyLaptop\\.codex\\worktrees\\loc-v3-next-qa\\app_tet",
