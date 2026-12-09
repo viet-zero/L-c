@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/contracts.test.mjs tests/wallet.test.mjs",
+    "test:e2e": "node --test tests/browser.test.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
@@ -19,5 +21,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "playwright-core": "1.65.2"
   }
 }

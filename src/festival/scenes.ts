@@ -1,7 +1,9 @@
+import type { SceneId, SceneSkinManifest } from "../contracts/loc";
+
 export type Moment = "idle" | "draw" | "shake" | "cast" | "bite" | "caught" | "lit" | "wish";
 type Scene = {
   art: string; theme: string; layout: "studio" | "water" | "hall" | "garden";
-  nearby?: string[]; sound: number;
+  nearby?: SceneId[]; sound: number;
 };
 export const scenes = {
   letters: { art: "letters", theme: "ink", layout: "studio", nearby: ["market", "fishing"], sound: 2 },
@@ -18,7 +20,15 @@ export const scenes = {
   choi: { art: "market", theme: "vermilion", layout: "hall", nearby: ["lion", "lim"], sound: 2 },
   pet: { art: "lang-xuan-island", theme: "jade", layout: "garden", nearby: ["market", "treasure"], sound: 4 },
   treasure: { art: "lang-xuan-island", theme: "vermilion", layout: "garden", nearby: ["pet", "lion"], sound: 3 },
-} satisfies Record<string, Scene>;
-export function sceneFor(id: string): Scene {
-  return scenes[id as keyof typeof scenes];
+} satisfies Record<SceneId, Scene>;
+export function sceneFor(id: SceneId): Scene {
+  return scenes[id];
+}
+export function sceneSkinFor(id: SceneId): SceneSkinManifest {
+  const scene = sceneFor(id);
+  const asset = `/assets/${scene.art}.webp`;
+  return {
+    sceneId: id, themeId: scene.theme, assets: [asset],
+    layers: [{ id: "painting", kind: "background", asset }, { id: "time", kind: "lighting" }, { id: "activity", kind: "effect" }],
+  };
 }

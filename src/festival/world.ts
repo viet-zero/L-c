@@ -1,4 +1,5 @@
 import type { Stop } from "./content";
+import type { MapSkinManifest } from "../contracts/loc";
 
 export type Point = { x: number; y: number };
 export type MapStop = { id: Stop["id"]; pin: Point; approach: Point; label?: string };
@@ -10,7 +11,7 @@ export type MapSkin = {
   lanterns: Point[]; water: Point[]; occlusion: Occlusion[];
 };
 const p = (x: number, y: number): Point => ({ x, y });
-const place = (id: string, x: number, y: number, px: number, py: number, label?: string): MapStop =>
+const place = (id: Stop["id"], x: number, y: number, px: number, py: number, label?: string): MapStop =>
   ({ id, pin: p(x, y), approach: p(px, py), label });
 
 export const skins = {
@@ -75,6 +76,20 @@ export const skins = {
   },
 } satisfies Record<string, MapSkin>;
 export type SkinId = keyof typeof skins;
+
+/** Public manifest geometry is normalized. The existing navigation graph stays in percentages. */
+export function mapSkinManifest(id: SkinId): MapSkinManifest {
+  const skin = skins[id];
+  return {
+    id, version: 1, background: skin.image, width: 1536, height: 1024, audio: null,
+    hotspots: skin.places.map(({ id: locationId, pin }) => {
+      const w = 0.09, h = 0.05;
+      return { locationId, x: pin.x / 100 - w / 2, y: pin.y / 100 - h / 2, w, h };
+    }),
+    layers: [{ id: "painting", kind: "background", asset: skin.image }, { id: "depth", kind: "foreground" },
+      { id: "time", kind: "lighting" }, { id: "weather", kind: "effect" }],
+  };
+}
 
 export const pointDistance = (a: Point, b: Point) => Math.hypot((a.x - b.x) * 1.5, a.y - b.y);
 

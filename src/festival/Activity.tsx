@@ -5,6 +5,8 @@ import { fish, fortunes, greetings, words, type Stop } from "./content";
 import { addUnique, pick, vietnamDay, type Progress } from "./progress";
 import { tone } from "./audio";
 import type { Moment } from "./scenes";
+import type { ActivityId } from "../contracts/loc";
+import { activityDefinitions } from "../contracts/activities";
 
 type Props = {
   stop: Stop; state: Progress; update: Dispatch<SetStateAction<Progress>>;
@@ -306,13 +308,13 @@ function Pet({ state, update, sound }: Props) {
   </>;
 }
 
-const activities: Record<string, React.ComponentType<Props>> = {
+const activities: Record<ActivityId, React.ComponentType<Props>> = {
   letters: Letters, market: Market, lion: Lion, lantern: Wish, tree: Wish, fishing: Fishing,
   fortune: Fortune, luck: Luck, incense: Incense, bau: BauCua, lim: Puzzle, choi: Puzzle,
   pet: Pet, treasure: Puzzle,
 };
 export default function Activity(props: Props) {
-  const Component = activities[props.stop.id];
+  const Component = activities[activityDefinitions[props.stop.id].id];
   return <Component {...props} />;
 }
 

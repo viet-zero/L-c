@@ -2,5 +2,7 @@ node_modules/
 .npm-cache/
 .next/
 *.tsbuildinfo
+next-env.d.ts
+test-results/
 .env*
 !.env.example

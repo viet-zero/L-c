@@ -1,9 +1,11 @@
+import type { Location, LocationId } from "../contracts/loc";
+
 const tet = "https://vietnam.travel/vi/things-to-do/tet-tradition-reunion-taste/";
 const lim = "https://vietnam.travel/vi/things-to-do/top-festivals-vietnam/";
 const baiChoi = "https://ich.unesco.org/en/RL/the-art-of-bi-chi-in-central-viet-nam-01222";
 
 export type Stop = {
-  id: string; name: string; action: string; icon: string;
+  id: LocationId; name: string; action: string; icon: string;
   art: string; category: string; notes: string; npc?: string; greeting?: string; source?: string;
 };
 
@@ -23,6 +25,10 @@ export const stops = [
   { id: "pet", name: "Vườn Bé Mùi", action: "Chăm Bé Mùi", icon: "❥", npc: "Bé Mùi", art: "market", category: "Thư giãn", notes: "Đặt tên, cho ăn và vuốt ve bạn đồng hành.", greeting: "Be… mình đi du xuân cùng nhau nhé!" },
   { id: "treasure", name: "Cổng Làng", action: "Tìm bảo vật", icon: "✦", art: "market", category: "Trò chơi", notes: "Đọc gợi ý và tìm món đồ giấu quanh cổng làng." },
 ] satisfies Stop[];
+
+export const locations: readonly Location[] = stops.map(stop => ({
+  id: stop.id, title: stop.name, sceneId: stop.id, activityIds: [stop.id], enabled: true,
+}));
 
 export const featured = ["market", "letters", "lion", "lantern"];
 export const fortunes = [
