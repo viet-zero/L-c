@@ -49,10 +49,13 @@ function providerFault(status: number, body: ProviderError): ApiFault {
   if (status === 429) return new ApiFault("RATE_LIMITED", "Bạn thao tác quá nhanh. Hãy thử lại sau.", 429);
   if (status >= 500) return new ApiFault("UNAVAILABLE", "Dịch vụ trực tuyến đang gián đoạn.", 503);
   if (message.includes("insufficient_balance")) return new ApiFault("INSUFFICIENT_BALANCE", "Số dư không đủ.", 409);
+  if (message.includes("insufficient_items")) return new ApiFault("INVALID_INPUT", "Kho không có đủ vật phẩm.", 409);
   if (message.includes("daily_limit")) return new ApiFault("DAILY_LIMIT", "Bạn đã đạt hạn mức hôm nay.", 429);
   if (message.includes("idempotency_conflict")) return new ApiFault("IDEMPOTENCY_CONFLICT", "Khóa giao dịch đã được dùng cho yêu cầu khác.", 409);
   if (message.includes("rate_limited")) return new ApiFault("RATE_LIMITED", "Bạn thao tác quá nhanh.", 429);
-  if (["wallet_unavailable", "recipient_not_found", "item_not_found"].some(code => message.includes(code))) return new ApiFault("NOT_FOUND", "Không tìm thấy thông tin yêu cầu.", 404);
+  if (["wallet_unavailable", "recipient_not_found", "item_not_found", "notification_not_found"].some(code => message.includes(code))) return new ApiFault("NOT_FOUND", "Không tìm thấy thông tin yêu cầu.", 404);
+  if (["recipient_blocked", "item_not_tradeable", "friend_blocked"].some(code => message.includes(code))) return new ApiFault("FORBIDDEN", "Thao tác này hiện không được phép.", 403);
+  if (status === 401 || status === 403) return new ApiFault(status === 401 ? "AUTH_REQUIRED" : "FORBIDDEN", "Bạn không thể thực hiện yêu cầu này.", status);
   return new ApiFault("INVALID_INPUT", message === "weak_password" ? "Mật khẩu chưa đáp ứng yêu cầu." : "Thông tin gửi lên chưa hợp lệ.", status >= 400 ? status : 400);
 }
 

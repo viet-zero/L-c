@@ -1,4 +1,4 @@
-import { apiError, apiJson, rest, supabaseConfig } from "@/lib/supabase";
+import { apiError, apiJson, supabaseConfig } from "@/lib/supabase";
 export async function GET() {
   try {
     const { url, key } = supabaseConfig();

@@ -22,6 +22,8 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     const profileB=allProfiles.find(row=>row.id===b).public_id;
     await assume(a);
     assert.match(profileA,/^\d{8}$/); assert.match(profileB,/^\d{8}$/); assert.notEqual(profileA,profileB);
+    for (let lookup=0;lookup<30;lookup++) await run("select * from loc_lookup_player($1)",[profileB]);
+    await assert.rejects(run("select * from loc_lookup_player($1)",[profileB]),/rate_limited/);
     const sent = await run("select (loc_send_gift_by_code($1,50,$2,'Chúc xuân')).id",[profileB,requestKey]);
     assert.deepEqual(await run("select (loc_send_gift_by_code($1,50,$2,'Chúc xuân')).id",[profileB,requestKey]),sent);
     await assert.rejects(run("select loc_send_gift_by_code($1,40,$2,'Chúc xuân')",[profileB,requestKey]),/idempotency_conflict/);
@@ -35,7 +37,15 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     assert.equal(importAgain.rows[0].imported,false);
     const merged = (await run("select data from loc_progress where player_id=$1",[a])).rows[0].data;
     assert.deepEqual(merged.letters,["An"]);
-    assert.equal((await run("select balance from loc_wallets where player_id=$1",[a])).rows[0].balance,70);
+    const claim=(await run("select * from loc_begin_activity('market')")).rows[0];
+    const reward1=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
+    const reward2=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
+    assert.equal(reward1,reward2);
+    assert.equal(Number((await run("select count(*) from loc_activity_rewards where player_id=$1",[a])).rows[0].count),1);
+    const envelope1=(await run("select * from loc_claim_envelope_result()")).rows[0];
+    const envelope2=(await run("select * from loc_claim_envelope_result()")).rows[0];
+    assert.equal(envelope1.claimed,true); assert.equal(envelope2.claimed,false);
+    assert.equal(Number((await run("select balance from loc_wallets where player_id=$1",[a])).rows[0].balance),95);
     await run("select loc_shop_purchase('lantern-red',2,$1)",[shopKey]);
     await run("select loc_shop_purchase('lantern-red',2,$1)",[shopKey]);
     assert.equal(Number((await run("select quantity from loc_inventory where player_id=$1 and item_id='lantern-red'",[a])).rows[0].quantity),2);
@@ -46,6 +56,13 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     await assume(b);
     await run("select loc_accept_friend(1)");
     assert.equal((await run("select * from loc_list_friends()")).rows.length,1);
+    await assume(c);
+    const concurrent=await Promise.allSettled([
+      run("select loc_send_gift_by_code($1,100,$2,'')",[profileB,"20000000-0000-0000-0000-000000000021"]),
+      run("select loc_send_gift_by_code($1,100,$2,'')",[profileB,"20000000-0000-0000-0000-000000000022"]),
+    ]);
+    assert.equal(concurrent.filter(result=>result.status==="fulfilled").length,1);
+    assert.equal(Number((await run("select balance from loc_wallets where player_id=$1",[c])).rows[0].balance),20);
     await db.exec("reset role; set role anon");
     await assert.rejects(run("select * from loc_wallets"),/permission denied/);
   } finally { await db.close(); }

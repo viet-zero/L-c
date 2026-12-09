@@ -1,3 +1,11 @@
-import { apiRoute } from "@/lib/api-handler";
-import { requireSameOrigin, requireUser, rpc } from "@/lib/supabase";
-export async function POST(request:Request){return apiRoute(async()=>{requireSameOrigin(request);const {accessToken}=await requireUser();const body=await request.json() as {playerId?:unknown;action?:unknown};if(typeof body.playerId!=='string'||!/^\d{8}$/.test(body.playerId)||!['block','unblock'].includes(String(body.action)))throw new Error('invalid_block');await rpc(body.action==='block'?'loc_block_player':'loc_unblock_player',accessToken,{player_code:body.playerId});return {ok:true};});}
+import { apiError, apiJson, ApiFault, parseJson, requireSameOrigin, requireUser, rpc } from "@/lib/supabase";
+export async function POST(request: Request) {
+  try {
+    requireSameOrigin(request);
+    const { playerId, action } = await parseJson<{ playerId?: unknown; action?: unknown }>(request);
+    if (action !== "block" || typeof playerId !== "string" || !/^\d{8}$/.test(playerId)) throw new ApiFault("INVALID_INPUT", "Thông tin chặn người chơi chưa hợp lệ.");
+    const { accessToken } = await requireUser();
+    await rpc("loc_block_player", accessToken, { player_code: playerId });
+    return apiJson({ blocked: true });
+  } catch (error) { return apiError(error); }
+}

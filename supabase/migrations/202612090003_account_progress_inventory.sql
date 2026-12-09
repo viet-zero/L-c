@@ -20,6 +20,12 @@ create table public.loc_guest_imports (
   player_id uuid not null references public.loc_profiles(id) on delete cascade,
   imported_at timestamptz not null default now()
 );
+create table public.loc_lookup_limits (
+  player_id uuid not null references public.loc_profiles(id) on delete cascade,
+  window_start timestamptz not null,
+  lookups integer not null check (lookups > 0),
+  primary key (player_id, window_start)
+);
 
 create table public.loc_friend_requests (
   id bigint generated always as identity primary key,
@@ -114,6 +120,7 @@ create unique index loc_ledger_shop_order_once on public.loc_ledger(shop_order_i
 
 alter table public.loc_progress enable row level security;
 alter table public.loc_guest_imports enable row level security;
+alter table public.loc_lookup_limits enable row level security;
 alter table public.loc_friend_requests enable row level security;
 alter table public.loc_friendships enable row level security;
 alter table public.loc_item_catalog enable row level security;
@@ -122,7 +129,7 @@ alter table public.loc_shop_orders enable row level security;
 alter table public.loc_item_gifts enable row level security;
 alter table public.loc_social_reports enable row level security;
 alter table public.loc_notification_reads enable row level security;
-revoke all on public.loc_progress, public.loc_guest_imports, public.loc_friend_requests, public.loc_friendships,
+revoke all on public.loc_progress, public.loc_guest_imports, public.loc_lookup_limits, public.loc_friend_requests, public.loc_friendships,
   public.loc_item_catalog, public.loc_inventory, public.loc_shop_orders, public.loc_item_gifts from anon, authenticated;
 grant select on public.loc_progress, public.loc_inventory, public.loc_friend_requests, public.loc_friendships to authenticated;
 grant select on public.loc_item_catalog to anon, authenticated;
@@ -193,9 +200,15 @@ $$;
 create function public.loc_lookup_player(player_code text)
 returns table(player_id uuid, public_id text, display_name text, avatar_id text)
 language plpgsql security definer set search_path = '' as $$
+declare actor uuid := auth.uid(); used integer; bucket timestamptz;
 begin
-  if auth.uid() is null then raise exception 'authentication_required'; end if;
+  if actor is null then raise exception 'authentication_required'; end if;
   if player_code is null or player_code !~ '^[0-9]{8}$' then raise exception 'invalid_player_code'; end if;
+  bucket := date_trunc('hour', now()) + floor(extract(minute from now()) / 5) * interval '5 minutes';
+  delete from public.loc_lookup_limits l where l.player_id=actor and l.window_start < bucket - interval '6 hours';
+  insert into public.loc_lookup_limits(player_id, window_start, lookups) values(actor, bucket, 1)
+    on conflict on constraint loc_lookup_limits_pkey do update set lookups = public.loc_lookup_limits.lookups + 1 returning loc_lookup_limits.lookups into used;
+  if used > 30 then raise exception 'rate_limited'; end if;
   return query select p.id, p.public_id, p.display_name, p.avatar_id from public.loc_profiles p where p.public_id = player_code;
 end;
 $$;
@@ -253,7 +266,7 @@ begin
     values(actor,(now() at time zone 'Asia/Ho_Chi_Minh')::date) on conflict do nothing;
   get diagnostics inserted = row_count;
   if inserted=1 then
-    update public.loc_wallets set balance=balance+20,updated_at=now() where player_id=actor;
+    update public.loc_wallets w set balance=w.balance+20,updated_at=now() where w.player_id=actor;
     insert into public.loc_ledger(player_id,amount,kind) values(actor,20,'daily_envelope');
   end if;
   return query select inserted=1,w.balance from public.loc_wallets w where w.player_id=actor;
@@ -487,8 +500,8 @@ returns boolean language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid();
 begin
   if actor is null then raise exception 'authentication_required'; end if;
-  insert into public.loc_notification_reads(notification_id,player_id) select o.id,actor from public.loc_notification_outbox o where o.id=notification_id and o.recipient_id=actor on conflict do nothing;
-  if not found then raise exception 'notification_not_found'; end if;
+  if not exists(select 1 from public.loc_notification_outbox o where o.id=notification_id and o.recipient_id=actor) then raise exception 'notification_not_found'; end if;
+  insert into public.loc_notification_reads(notification_id,player_id) values(notification_id,actor) on conflict do nothing;
   return true;
 end;
 $$;
@@ -531,12 +544,12 @@ begin
 end;
 $$;
 
-create function public.loc_gift_item(player_code text,item text,item_count integer,idempotency_key uuid)
+create function public.loc_gift_item(player_code text,item text,item_count integer,idempotency_key uuid,note text default '')
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare actor uuid := auth.uid(); target uuid; gift public.loc_item_gifts; held integer;
 begin
   if actor is null then raise exception 'authentication_required'; end if;
-  if player_code !~ '^[0-9]{8}$' or item_count not between 1 and 99 or idempotency_key is null then raise exception 'invalid_item_gift'; end if;
+  if player_code !~ '^[0-9]{8}$' or item_count not between 1 and 99 or idempotency_key is null or note is null or char_length(note)>140 then raise exception 'invalid_item_gift'; end if;
   select id into target from public.loc_profiles where public_id=player_code;
   if target is null then raise exception 'recipient_not_found'; end if;
   if actor=target then raise exception 'invalid_item_gift'; end if;
@@ -544,13 +557,13 @@ begin
   perform 1 from public.loc_profiles where id in(actor,target) order by id for update;
   select * into gift from public.loc_item_gifts where sender_id=actor and request_key=idempotency_key;
   if found then
-    if gift.recipient_id<>target or gift.item_id<>item or gift.quantity<>item_count then raise exception 'idempotency_conflict'; end if;
+    if gift.recipient_id<>target or gift.item_id<>item or gift.quantity<>item_count or gift.message<>note then raise exception 'idempotency_conflict'; end if;
     return gift.id;
   end if;
   if not exists(select 1 from public.loc_item_catalog where item_id=item and enabled and tradeable) then raise exception 'item_not_tradeable'; end if;
   select quantity into held from public.loc_inventory where player_id=actor and item_id=item for update;
   if coalesce(held,0)<item_count then raise exception 'insufficient_items'; end if;
-  insert into public.loc_item_gifts(sender_id,recipient_id,item_id,quantity,request_key) values(actor,target,item,item_count,idempotency_key) returning * into gift;
+  insert into public.loc_item_gifts(sender_id,recipient_id,item_id,quantity,message,request_key) values(actor,target,item,item_count,note,idempotency_key) returning * into gift;
   update public.loc_inventory set quantity=quantity-item_count,updated_at=now() where player_id=actor and item_id=item;
   insert into public.loc_inventory(player_id,item_id,quantity) values(target,item,item_count)
     on conflict(player_id,item_id) do update set quantity=loc_inventory.quantity+excluded.quantity,updated_at=now();
@@ -560,6 +573,7 @@ $$;
 
 -- Friend list and inventory are readable by their owner only. No direct client writes are granted.
 revoke all on function public.loc_assign_profile_id() from public,anon,authenticated;
-revoke all on function public.loc_lookup_player(text),public.loc_send_gift_by_code(text,integer,uuid,text),public.loc_sync_progress(jsonb),public.loc_import_guest_progress(uuid,jsonb),public.loc_request_friend(text),public.loc_accept_friend(bigint),public.loc_list_friends(),public.loc_list_friend_requests(),public.loc_shop_purchase(text,integer,uuid),public.loc_gift_item(text,text,integer,uuid),public.loc_claim_envelope_result() from public,anon;
-grant execute on function public.loc_lookup_player(text),public.loc_send_gift_by_code(text,integer,uuid,text),public.loc_sync_progress(jsonb),public.loc_import_guest_progress(uuid,jsonb),public.loc_request_friend(text),public.loc_accept_friend(bigint),public.loc_list_friends(),public.loc_list_friend_requests(),public.loc_shop_purchase(text,integer,uuid),public.loc_gift_item(text,text,integer,uuid),public.loc_claim_envelope_result() to authenticated;
+revoke all on function public.loc_lookup_player(text),public.loc_send_gift_by_code(text,integer,uuid,text),public.loc_sync_progress(jsonb),public.loc_import_guest_progress(uuid,jsonb),public.loc_request_friend(text),public.loc_accept_friend(bigint),public.loc_list_friends(),public.loc_list_friend_requests(),public.loc_remove_friend(text),public.loc_block_player(text),public.loc_create_report(text,text,text),public.loc_public_profile(text),public.loc_list_inbox(),public.loc_mark_inbox(bigint),public.loc_shop_purchase(text,integer,uuid),public.loc_gift_item(text,text,integer,uuid,text),public.loc_claim_envelope_result() from public,anon;
+grant execute on function public.loc_lookup_player(text),public.loc_send_gift_by_code(text,integer,uuid,text),public.loc_sync_progress(jsonb),public.loc_import_guest_progress(uuid,jsonb),public.loc_request_friend(text),public.loc_accept_friend(bigint),public.loc_list_friends(),public.loc_list_friend_requests(),public.loc_remove_friend(text),public.loc_block_player(text),public.loc_create_report(text,text,text),public.loc_public_profile(text),public.loc_list_inbox(),public.loc_mark_inbox(bigint),public.loc_shop_purchase(text,integer,uuid),public.loc_gift_item(text,text,integer,uuid,text),public.loc_claim_envelope_result() to authenticated;
+grant execute on function public.loc_public_profile(text) to anon;
 grant select on public.loc_shop_orders,public.loc_item_gifts to service_role;
