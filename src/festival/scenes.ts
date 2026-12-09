@@ -1,0 +1,24 @@
+export type Moment = "idle" | "draw" | "shake" | "cast" | "bite" | "caught" | "lit" | "wish";
+type Scene = {
+  art: string; theme: string; layout: "studio" | "water" | "hall" | "garden";
+  nearby?: string[]; sound: number;
+};
+export const scenes = {
+  letters: { art: "letters", theme: "ink", layout: "studio", nearby: ["market", "fishing"], sound: 2 },
+  market: { art: "market", theme: "jade", layout: "studio", nearby: ["letters", "lion"], sound: 2 },
+  lion: { art: "lion", theme: "vermilion", layout: "hall", nearby: ["bau", "choi"], sound: 0 },
+  lantern: { art: "lantern", theme: "lotus", layout: "water", nearby: ["fishing", "tree"], sound: 4 },
+  tree: { art: "lang-xuan-island", theme: "lotus", layout: "garden", nearby: ["lantern", "letters"], sound: 4 },
+  fishing: { art: "scene-fishing", theme: "jade", layout: "water", nearby: ["lantern", "lim"], sound: 3 },
+  fortune: { art: "scene-fortune", theme: "ink", layout: "studio", nearby: ["letters", "incense"], sound: 2 },
+  luck: { art: "scene-luck", theme: "vermilion", layout: "garden", nearby: ["market", "fortune"], sound: 3 },
+  incense: { art: "scene-incense", theme: "lotus", layout: "hall", nearby: ["lantern", "fortune"], sound: 2 },
+  bau: { art: "lion", theme: "vermilion", layout: "hall", nearby: ["lion", "choi"], sound: 1 },
+  lim: { art: "scene-fishing", theme: "jade", layout: "water", nearby: ["fishing", "choi"], sound: 4 },
+  choi: { art: "market", theme: "vermilion", layout: "hall", nearby: ["lion", "lim"], sound: 2 },
+  pet: { art: "lang-xuan-island", theme: "jade", layout: "garden", nearby: ["market", "treasure"], sound: 4 },
+  treasure: { art: "lang-xuan-island", theme: "vermilion", layout: "garden", nearby: ["pet", "lion"], sound: 3 },
+} satisfies Record<string, Scene>;
+export function sceneFor(id: string): Scene {
+  return scenes[id as keyof typeof scenes];
+}

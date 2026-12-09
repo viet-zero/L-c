@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "LỘC — Vạn Giới Khai Xuân",
+  "short_name": "LỘC",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#24151d",
+  "theme_color": "#24151d",
+  "icons": [
+    { "src": "/assets/loc-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/assets/loc-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,260 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import LocationScene from "./LocationScene";
+import WorldMap from "./WorldMap";
+import { featured, fish, greetings, stops, type Stop } from "./content";
+import { initial, addUnique, pick, readProgress, writeProgress } from "./progress";
+import { tone } from "./audio";
+import { phases, useSky, type TimeSetting } from "./environment";
+import { skins, type SkinId } from "./world";
+import { journey, journeyReward } from "./journey";
+import { sceneFor } from "./scenes";
+
+type Modal = { kind: "journal" | "greeting" | "settings" };
+const categories = ["Tất cả", "Phong tục", "Trò chơi", "Thư giãn"];
+const journalTabs = ["Dấu xuân", "Hồ cá", "Bảo vật", "Điều ước"];
+const firstStops = featured.flatMap(id => stops.filter(stop => stop.id === id));
+
+export default function Festival() {
+  const [progress, setProgress] = useState(initial);
+  const [hydrated, setHydrated] = useState(false);
+  const [sound, setSound] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const [skin, setSkin] = useState<SkinId>("island");
+  const [time, setTime] = useState<TimeSetting>("auto");
+  const phase = useSky(time);
+  const [destination, setDestination] = useState<Stop | null>(null);
+  const [draft, setDraft] = useState("");
+  const [modal, setModal] = useState<Modal | null>(null);
+  const [journal, setJournal] = useState("Dấu xuân");
+  const [category, setCategory] = useState("Tất cả");
+  const [expanded, setExpanded] = useState(false);
+  const [toast, setToast] = useState("");
+  const [blessing, setBlessing] = useState(greetings[0]);
+  const [shareFallback, setShareFallback] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setProgress(readProgress());
+    try {
+      setSound(localStorage.getItem("loc-sound") === "on");
+      const setting = localStorage.getItem("loc-reduced");
+      setReduced(setting ? setting === "on" : matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (localStorage.getItem("loc-skin") === "lakeside") setSkin("lakeside");
+      const storedTime = localStorage.getItem("loc-time");
+      if (storedTime && Object.hasOwn(phases, storedTime)) setTime(storedTime as TimeSetting);
+    } catch { /* Default settings preserve the experience. */ }
+    setHydrated(true);
+    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+      void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    return () => { if (toastTimer.current) clearTimeout(toastTimer.current); };
+  }, []);
+  useEffect(() => { if (hydrated) writeProgress(progress); }, [progress, hydrated]);
+  const rideComplete = journey.every(item => item.done(progress));
+  useEffect(() => {
+    if (hydrated && rideComplete && !progress.treasures.includes(journeyReward)) {
+      setProgress(current => ({ ...current, treasures: addUnique(current.treasures, journeyReward) }));
+    }
+  }, [hydrated, rideComplete, progress.treasures]);
+  useEffect(() => {
+    if (modal && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [modal]);
+
+  function notify(message: string) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast(message);
+    toastTimer.current = setTimeout(() => setToast(""), 2800);
+  }
+  function open(modal: Modal) {
+    setShareFallback("");
+    setModal(modal);
+  }
+  function visit(stop: Stop) {
+    if (!destination) {
+      returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    if (dialog.current?.open) dialog.current.close();
+    setDraft(destination?.id === "fishing" && stop.id === "lantern" ? progress.fishBlessing : "");
+    setToast("");
+    setShareFallback("");
+    tone(sceneFor(stop.id).sound, sound);
+    setProgress(current => ({ ...current, visited: addUnique(current.visited, stop.id) }));
+    setDestination(stop);
+  }
+  function closeScene() {
+    setDestination(null);
+    setToast("");
+    setShareFallback("");
+    requestAnimationFrame(() => {
+      if (returnFocus.current?.isConnected && returnFocus.current.getClientRects().length) returnFocus.current.focus({ preventScroll: true });
+      else document.querySelector<HTMLElement>(".map-window")?.focus({ preventScroll: true });
+    });
+  }
+  function updateTime(value: TimeSetting) {
+    setTime(value);
+    try { localStorage.setItem("loc-time", value); } catch { /* Session preference still applies. */ }
+  }
+  function updateSkin(value: SkinId) {
+    setSkin(value);
+    try { localStorage.setItem("loc-skin", value); } catch { /* Session preference still applies. */ }
+  }
+  function setPreference(type: "sound" | "reduced", value: boolean) {
+    if (type === "sound") { setSound(value); tone(3, value); }
+    else setReduced(value);
+    try { localStorage.setItem(`loc-${type}`, value ? "on" : "off"); } catch { /* Session preference still applies. */ }
+  }
+  async function share(text: string) {
+    const payload = `${text}\n— LỘC · Vạn Giới Khai Xuân`;
+    if (navigator.share) {
+      try { await navigator.share({ title: "Lộc đầu xuân", text: payload }); return; }
+      catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; }
+    }
+    try {
+      await navigator.clipboard.writeText(payload);
+      setShareFallback("");
+      notify("Đã sao chép lời chúc.");
+    } catch { setShareFallback(payload); }
+  }
+  const cards = expanded ? stops.filter(stop => category === "Tất cả" || stop.category === category) : firstStops;
+  const nextStop = journey.find(item => !item.done(progress));
+
+  return <div className="loc" data-reduced={reduced}>
+    <div inert={Boolean(destination)}>
+    <header className="site-header">
+      <div className="header-inner">
+        <a className="brand" href="#ban-do" aria-label="LỘC, về bản đồ"><span className="seal"><span>✿</span></span>
+          <span><strong>LỘC</strong><small>VẠN GIỚI KHAI XUÂN</small></span></a>
+        <nav className="main-nav" aria-label="Điều hướng hội xuân">
+          <a href="#ban-do" className="nav-current">Bản đồ</a>
+          <a href="#hoi-xuan" onClick={() => setExpanded(true)}>Hội xuân</a>
+          <button onClick={() => open({ kind: "journal" })}>Sổ du xuân</button>
+        </nav>
+        <div className="header-tools">
+          <button className="balance" onClick={() => open({ kind: "journal" })} aria-label={`${progress.coins} Xu Lộc, mở sổ du xuân`}>
+            <span className="coin">◈</span><b>{progress.coins.toLocaleString("vi-VN")}</b> <span className="coin-label">Xu Lộc</span>
+          </button>
+          <button className="icon-btn" onClick={() => open({ kind: "settings" })} aria-label="Tùy chọn">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <main className="wrap" id="ban-do">
+      <div className="world-band"><div className="intro">
+        <div>
+          <p className="overline"><span>✧</span> TẾT ĐINH MÙI 2027</p>
+          <h1>Vạn Giới <em>Khai Xuân</em></h1>
+        </div>
+        <p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p>
+      </div>
+      <WorldMap key={skin} onVisit={visit} visited={progress.visited} reduced={reduced} active={!destination}
+        skin={skins[skin]} phase={phase} time={time} setTime={updateTime} suggested={nextStop?.id} />
+      </div>
+      <div className="map-footer">
+        <span><span className="footer-dot">✦</span> <b>{progress.visited.length}/{stops.length}</b> điểm dừng đã ghé</span>
+        <button onClick={() => open({ kind: "greeting" })}>Gửi lời chúc <span aria-hidden="true">↗</span></button>
+      </div>
+      <section className="journey-strip" aria-label="Chuyến du xuân">
+        <div className="journey-title">
+          <span aria-hidden="true">✦</span>
+          <div><h2>Chuyến du xuân</h2><p>{rideComplete ? "Đã nhận Dấu Du Xuân" : "Ghé bốn điểm để nhận Dấu Du Xuân"}</p></div>
+        </div>
+        <div className="journey-stops">{journey.map((step, index) => {
+          const stop = stops.find(item => item.id === step.id)!;
+          return <button key={step.id} data-done={step.done(progress)} data-next={step.id === nextStop?.id} onClick={() => visit(stop)}>
+            <span aria-hidden="true">{step.done(progress) ? "✓" : index + 1}</span>{step.title}
+          </button>;
+        })}</div>
+      </section>
+
+      <section className="activities-section" id="hoi-xuan" aria-labelledby="activities-title">
+        <div className="section-head">
+          <div><p className="overline">✧ &nbsp; ĐÓN TẾT CÙNG LỘC</p><h2 id="activities-title">Hội xuân làng Việt</h2></div>
+          <button className="text-link" onClick={() => { setExpanded(!expanded); setCategory("Tất cả"); }}>
+            {expanded ? "Thu gọn" : "Xem mọi điểm dừng"} <span aria-hidden="true">{expanded ? "↑" : "↗"}</span>
+          </button>
+        </div>
+        {expanded && <div className="filters" aria-label="Lọc hoạt động">{categories.map(value =>
+          <button className="option" key={value} onClick={() => setCategory(value)} aria-pressed={value === category}>{value}</button>
+        )}</div>}
+        <div className="card-grid">
+          {cards.map(stop => <button key={stop.id} className="stop-card" onClick={() => visit(stop)}>
+            <span className={`card-picture art-${stop.art}`}>
+              <span className="card-type">{stop.category}</span>
+              {progress.visited.includes(stop.id) && <span className="stamp" title="Đã ghé">✓</span>}
+            </span>
+            <span className="card-content">
+              <span className="stop-name">{stop.name}</span>
+              <strong>{stop.action}</strong><span className="card-note">{stop.notes}</span>
+              <span className="card-go" aria-hidden="true">↗</span>
+            </span>
+          </button>)}
+        </div>
+      </section>
+      <section className="festival-letter">
+        <div className="letter-emblem" aria-hidden="true">✿</div>
+        <div><h2>Gửi nhau một lời lành</h2><p>Chọn lời chúc đầu năm và gửi tới người bạn thương.</p></div>
+        <button className="primary" onClick={() => open({ kind: "greeting" })}>Viết thiệp xuân <span aria-hidden="true">↗</span></button>
+      </section>
+    </main>
+    <footer className="site-footer"><span>✿ &nbsp; LỘC</span><span>Vạn Giới Khai Xuân · Tết Việt 2027</span><button onClick={() => open({ kind: "settings" })}>Tùy chọn</button></footer>
+    </div>
+    {destination && <LocationScene key={destination.id} stop={destination} progress={progress} update={setProgress}
+      phase={phase} sound={sound} draft={draft} share={share} back={closeScene} visit={visit} message={toast} shareFallback={shareFallback} />}
+
+    <dialog ref={dialog} className="activity-dialog" aria-labelledby="dialog-title"
+      onClose={() => { setModal(null); setShareFallback(""); }} onClick={event => { if (event.target === dialog.current) dialog.current?.close(); }}>
+      {modal && <div className="dialog-shell">
+        <button className="close-btn" autoFocus onClick={() => dialog.current?.close()} aria-label="Đóng">×</button>
+        <div className="dialog-body">
+          <p className="overline">LỘC · VẠN GIỚI KHAI XUÂN</p>
+          <h2 id="dialog-title">{modal.kind === "journal" ? "Sổ du xuân" : modal.kind === "settings" ? "Tùy chọn" : "Thiệp chúc Tết"}</h2>
+          {modal.kind === "journal" && <>
+            <p className="dialog-intro">{progress.coins.toLocaleString("vi-VN")} Xu Lộc · {progress.visited.length}/{stops.length} điểm dừng</p>
+            <div className="filters journal-tabs">{journalTabs.map(tab => <button key={tab} className="option" aria-pressed={journal === tab} onClick={() => setJournal(tab)}>{tab}</button>)}</div>
+            {journal === "Dấu xuân" && <div className="journal-rows">
+              {progress.visited.length ? stops.filter(stop => progress.visited.includes(stop.id)).map(stop => <button className="journal-row" key={stop.id} onClick={() => visit(stop)}><span>{stop.icon}</span>{stop.name}<i>↗</i></button>)
+                : <p>Ghé một điểm trên bản đồ để ghi dấu đầu tiên.</p>}
+              {progress.letters.length > 0 && <p><b>Chữ đã xin</b> · {progress.letters.join(", ")}</p>}
+              {progress.fortunes.length > 0 && <p><b>Quẻ đã rút</b> · {progress.fortunes.join(", ")}</p>}
+            </div>}
+            {journal === "Hồ cá" && <div className="journal-rows"><p>Đã gặp {Object.keys(progress.fish).length}/{fish.length} loài cá thần.</p>
+              {fish.map(([name, icon]) => progress.fish[name] ? <div className="journal-row" key={name}><span>{icon}</span>{name}<i>×{progress.fish[name]}</i></div> : null)}
+              {!Object.keys(progress.fish).length && <p>Câu cá ở Long Ngư Hồ rồi đưa cá về đây.</p>}
+            </div>}
+            {journal === "Bảo vật" && <div className="journal-rows">
+              {progress.treasures.length ? progress.treasures.map(item => <div className="journal-row" key={item}><span>✦</span>{item}</div>) : <p>Thử gói bánh, chơi hội hoặc tìm bảo vật bên cổng làng.</p>}
+            </div>}
+            {journal === "Điều ước" && <div className="journal-rows">
+              {progress.wishes.length ? [...progress.wishes].reverse().map((wish, index) => <div className="journal-wish" key={index}><b>{wish.place}{wish.letter ? ` · Chữ ${wish.letter}` : ""}</b><p>{wish.text}</p></div>) : <p>Treo dải lụa hoặc thả hoa đăng để lưu điều ước.</p>}
+              {progress.earlierWishes > 0 && <p>{progress.earlierWishes} lượt thả đèn từ bản trước.</p>}
+            </div>}
+          </>}
+          {modal.kind === "greeting" && <form onSubmit={(event: FormEvent) => { event.preventDefault(); if (blessing.trim()) void share(blessing.trim()); }}>
+            <label className="field-label" htmlFor="greeting-text">Lời chúc của bạn</label>
+            <textarea id="greeting-text" rows={3} maxLength={220} value={blessing} onChange={event => setBlessing(event.target.value)} />
+            <div className="action-row"><button className="primary" disabled={!blessing.trim()}>Chia sẻ lời chúc</button>
+              <button type="button" className="outline" onClick={() => setBlessing(pick(greetings.filter(value => value !== blessing)))}>Đổi gợi ý</button></div>
+          </form>}
+          {modal.kind === "settings" && <div className="settings">
+            <label><span><b>Khung cảnh làng</b><small>Cùng các điểm đến và tiến độ du xuân.</small></span>
+              <select value={skin} onChange={event => updateSkin(event.target.value as SkinId)}>
+                {Object.entries(skins).map(([id, value]) => <option key={id} value={id}>{value.name}</option>)}
+              </select>
+            </label>
+            <label><span><b>Âm thanh</b><small>Tiếng trống và hiệu ứng tương tác.</small></span><input type="checkbox" checked={sound} onChange={event => setPreference("sound", event.target.checked)} /></label>
+            <label><span><b>Giảm chuyển động</b><small>Tắt chuyển động nền và hiệu ứng dài.</small></span><input type="checkbox" checked={reduced} onChange={event => setPreference("reduced", event.target.checked)} /></label>
+          </div>}
+          {shareFallback && <div className="share-fallback"><label className="field-label" htmlFor="share-copy">Sao chép lời chúc bên dưới</label>
+            <textarea id="share-copy" readOnly value={shareFallback} onFocus={event => event.currentTarget.select()} /></div>}
+          <div className="dialog-status" role="status">{toast}</div>
+        </div>
+      </div>}
+    </dialog>
+    {!modal && !destination && toast && <div className="toast" role="status">{toast}</div>}
+  </div>;
+}
+
