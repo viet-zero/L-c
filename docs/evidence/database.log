@@ -1,0 +1,13 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test:db
+> node --test tests/wallet.test.mjs
+
+✔ baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreSQL in memory (2904.2758ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3124.7828

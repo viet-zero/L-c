@@ -1,0 +1,350 @@
+{
+  "recordedAt": "2026-12-09T11:53:31.789Z",
+  "sourceBranch": "loc/wave1-verified",
+  "files": [
+    {
+      "path": "package-lock.json",
+      "sha256": "4a1be6ca4914ecd4de82f15f98827fe70215b3b541dadcbf1827b302547607e4"
+    },
+    {
+      "path": "package.json",
+      "sha256": "6c93570125fec24177a5f58014d4a423854805c8b7cbe447fe05504afd800d32"
+    },
+    {
+      "path": "public/assets/asset-manifest.json",
+      "sha256": "3e70f850a05321a2b4b52ca617885841bb067cc17d4046ccc624aa6b36b6dd56"
+    },
+    {
+      "path": "public/assets/fish-atlas.webp",
+      "sha256": "a234289dc5f2695f0d447ca3efe002b67734a3869dbce477c4e676c2a4638e51"
+    },
+    {
+      "path": "public/assets/items-atlas.webp",
+      "sha256": "f66497741c257da15e25015ef7dc910fddda33a6be866e9da324a3fb0f31347d"
+    },
+    {
+      "path": "public/assets/lang-xuan-island.webp",
+      "sha256": "979905183b214130073aa69e71d9ee1b006d05dfb1f66ca55db18facf73b68b1"
+    },
+    {
+      "path": "public/assets/lang-xuan.webp",
+      "sha256": "5681ff6be0dc0821e351153c3583b59952f545b97343785b98965562a9d4fa1a"
+    },
+    {
+      "path": "public/assets/lantern.webp",
+      "sha256": "5cba86316b9babee976bb6410db437433e9d69bba30a8b60b7829e2604b13726"
+    },
+    {
+      "path": "public/assets/letters.webp",
+      "sha256": "99d515ccc48023177455fea440c84a7650a2785ffd6a48ca5e52fc2d232d9747"
+    },
+    {
+      "path": "public/assets/lion.webp",
+      "sha256": "f723e3ad4f214df08648408951a5fcc4dc6ef22e960cc7be143fd9176db78f6d"
+    },
+    {
+      "path": "public/assets/loc-192.png",
+      "sha256": "e65d36ee3122ab97665484f63539cf03263e4702c2457ac3886a63fe9e46d768"
+    },
+    {
+      "path": "public/assets/loc-512.png",
+      "sha256": "53b64aacecc1d05c93d7b002ae71a43818fecdb01202a26c2f1e919059bb107c"
+    },
+    {
+      "path": "public/assets/loc-goat.webp",
+      "sha256": "ce54437bf256955177d5fc09f4953e9b4098cfab26ac1dd3f04935fba478dee0"
+    },
+    {
+      "path": "public/assets/loc-player.webp",
+      "sha256": "e84be660001f433798a8835f3b09e062cd45453dc0d29123f3b034527365f4f3"
+    },
+    {
+      "path": "public/assets/loc-scholar.webp",
+      "sha256": "edcdf462dec0915c15f82db07aba311969efd021b98896742bc234552827d20e"
+    },
+    {
+      "path": "public/assets/loc-vendor.webp",
+      "sha256": "592a4284bce97aa710cbf106f854043f6bb9a08c50a48f7883f4aa9b5a8f43f4"
+    },
+    {
+      "path": "public/assets/market.webp",
+      "sha256": "31bc2ed44071c4992104152225382e7bec7c7fe62a6453d8c6be5036fe042097"
+    },
+    {
+      "path": "public/assets/npc-atlas.webp",
+      "sha256": "0dcb0978714e255a488b6bdb1583825c7a7ecc6a995d0b85701a7253c92b88c8"
+    },
+    {
+      "path": "public/assets/props-atlas.webp",
+      "sha256": "070a45d7fcddbee22a1c46dc0e639fc79f3d838a5cc88aba65c5ccee3900d8f8"
+    },
+    {
+      "path": "public/assets/scene-fishing.webp",
+      "sha256": "5536b16c0c1c9fff4f18f3463f77258d02abcf3b33c6d0f8c9d0df948f66cee5"
+    },
+    {
+      "path": "public/assets/scene-fortune.webp",
+      "sha256": "fe2865712f993e519277014e09a85f7f40ce43c3e863894153216aaccda20c08"
+    },
+    {
+      "path": "public/assets/scene-incense.webp",
+      "sha256": "b24fdf25597674610426b6fe0187fef87cfaee7c76d555479c423c9e83457a4f"
+    },
+    {
+      "path": "public/assets/scene-luck.webp",
+      "sha256": "a1d417ca0457249cb289a34ccb2c444b93dac220edd4fdae22af41c078685d8e"
+    },
+    {
+      "path": "public/assets/scene-pond-night.webp",
+      "sha256": "3415f41def78d13645a1de3d6145e957597010804ac0a3ad1af29e21e4d206a5"
+    },
+    {
+      "path": "public/assets/ui-frame.svg",
+      "sha256": "f4e60755d565d0df3455608a0154aa322e3c63aa4a638047d9be5fae58e22a59"
+    },
+    {
+      "path": "public/loc.webmanifest",
+      "sha256": "b5f5353490486aa1119a68a0a6f977c286d7d118f237587bc713b2be21bf033a"
+    },
+    {
+      "path": "public/sw.js",
+      "sha256": "8b4ee1cbf1573e146a6f2451d47889304c52652d1860c6653d1e5211f4506b3e"
+    },
+    {
+      "path": "src/app/api/auth/login/route.ts",
+      "sha256": "0a57c7648ea7144721109d6877d796bdda11e1e52211549e289b3d6daf6c4c5a"
+    },
+    {
+      "path": "src/app/api/auth/logout/route.ts",
+      "sha256": "c2dfac9fa3280a46c61878a0b872d1a2e97c2e9293b3b533d978db33db68fa11"
+    },
+    {
+      "path": "src/app/api/auth/password/route.ts",
+      "sha256": "67e6cc65fb566ea3132820ab6f62a4b8b212e27c2ae5c6c22f01c6bab905949f"
+    },
+    {
+      "path": "src/app/api/auth/recovery/route.ts",
+      "sha256": "b8852e8d543dec8d1fc0b33a0cb7f614a4cfe7a7f857c3591caa8eabc396e28e"
+    },
+    {
+      "path": "src/app/api/auth/session/route.ts",
+      "sha256": "d970fb34b05868b418c5f75410962943b1336952238f2b8723e98a62ef2743f3"
+    },
+    {
+      "path": "src/app/api/auth/signup/route.ts",
+      "sha256": "73ed781145800377d1b1d2d38e00917ee74b36f4a1070190c1e8fc8210bb2be6"
+    },
+    {
+      "path": "src/app/api/events/route.ts",
+      "sha256": "ff31e573f51d8af42247bbc43a160a1fdc01a30d89a447c1c6b33f59d30a5f80"
+    },
+    {
+      "path": "src/app/api/fortune/interpret/route.ts",
+      "sha256": "f67eedb5f940e110ec93fa2b5b2a74d0620b3bff325bc18d977943f5a1b36b88"
+    },
+    {
+      "path": "src/app/api/profile/route.ts",
+      "sha256": "1ff29df7d8cc39580c13c8f0d75bb448d529a694fb55bd93afd9aaf73e2f96bb"
+    },
+    {
+      "path": "src/app/api/wallet/daily/route.ts",
+      "sha256": "52035e1ebe2f8fb3ed55d61a1e4f4ddc7f2c02b6656053b44925802af08f2d17"
+    },
+    {
+      "path": "src/app/api/wallet/history/route.ts",
+      "sha256": "a74856d6734472445e932ebfe4e3d17b33b59c0799b68d8d55c6dff839edf547"
+    },
+    {
+      "path": "src/app/api/wallet/route.ts",
+      "sha256": "c5878e3f7c9ac29d7cf9ae988ea203d54e1c2f9ea9ae8ca318ff90d113104ace"
+    },
+    {
+      "path": "src/app/api/wallet/transfer/route.ts",
+      "sha256": "fadbf4370fc8e820d274fda6482e0cfbce9666a96131c368b0cf6f01eff22655"
+    },
+    {
+      "path": "src/app/auth/callback/route.ts",
+      "sha256": "1f5198021b4efd2beec51631fbf52d66cb9fbac9800206b46db455dbc2879731"
+    },
+    {
+      "path": "src/app/layout.tsx",
+      "sha256": "8ea87982ada05f8630b6ba258f7111fc8f1acb1e206950c871572d2a7751b359"
+    },
+    {
+      "path": "src/app/living-world.css",
+      "sha256": "75a15b62d3852982b6498915fa496a0b02672293b2aa683931cc5ac12925528c"
+    },
+    {
+      "path": "src/app/page.tsx",
+      "sha256": "c62f2c5dbbc8dbdc494b99760bc201be199dbbcc114d810bf3c3688634520ae4"
+    },
+    {
+      "path": "src/app/spring.css",
+      "sha256": "8afd013d147e1970e9e48f755c8152dc0993c93a27886fd71cb17d9f13399b65"
+    },
+    {
+      "path": "src/contracts/activities.ts",
+      "sha256": "91d6886e7b6a4469191a865b474af50b25d3bf4182cbc2b3304c3ababd63c437"
+    },
+    {
+      "path": "src/contracts/loc.ts",
+      "sha256": "546175cfe341ee3c5edd469b05eb36513f20e3f78c6364232290acb3f2a718f3"
+    },
+    {
+      "path": "src/festival/Activity.tsx",
+      "sha256": "6a822e321121808fbe3f94c989185f7a2161e56aab0be231710524212ae599d4"
+    },
+    {
+      "path": "src/festival/AtlasSprite.tsx",
+      "sha256": "e759865f4abccafbd3aa0ca63f03c73c78197bce512dbfe3da67bc0ab0204005"
+    },
+    {
+      "path": "src/festival/Festival.tsx",
+      "sha256": "1affaedec6f1922c0e7852193d39328a2985bd9af79d692298d1c612b33ef64c"
+    },
+    {
+      "path": "src/festival/LocationScene.tsx",
+      "sha256": "984f9741ac8b9e2c6ce4914540bc11d9a12eb914ba8b610475ba430c7ddb460f"
+    },
+    {
+      "path": "src/festival/MapActors.tsx",
+      "sha256": "594a3287293b2ba7980c349a74a1cf2544920f180eda3c3eb7f5413ae33815b7"
+    },
+    {
+      "path": "src/festival/MotionAction.tsx",
+      "sha256": "d1e17a25020117d5481c51338a3428bc3ddc51c4bed1ffe98de2b7d72937d080"
+    },
+    {
+      "path": "src/festival/WorldMap.tsx",
+      "sha256": "bfeb181b59bac42833f2cbddee055d6aae125e5415215cd7dae89c40974b9287"
+    },
+    {
+      "path": "src/festival/audio.ts",
+      "sha256": "5bb1b75a9408c7e96168ce8c4ee805ada4a6ca195258791e55f2134ef5db071c"
+    },
+    {
+      "path": "src/festival/content.ts",
+      "sha256": "9691eea05e900af3aceb52fb72c0116497c08a7074d5a230314d350e1a2f229d"
+    },
+    {
+      "path": "src/festival/environment.ts",
+      "sha256": "070791eaf611b5cfc9de9a23b3b0f2b9c1a901fd994f19943ec5fa61ef135263"
+    },
+    {
+      "path": "src/festival/festival-games/EventBanner.tsx",
+      "sha256": "5cfa0e41ee16149ac18208534f9bc45143138e5b65ed6e9fecb2bda3ef45c4d3"
+    },
+    {
+      "path": "src/festival/festival-games/config.ts",
+      "sha256": "bb31fc95e914076560f2505e4519b1e803b3e2e1e60174a349c5b3d4b0d347cb"
+    },
+    {
+      "path": "src/festival/festival-games/events.ts",
+      "sha256": "c9a0387e487b99f3f4382f84ba5cf8473084becf99d852cd84d363a6a4bca2a1"
+    },
+    {
+      "path": "src/festival/fishing/FishingActivity.tsx",
+      "sha256": "5d6789830057e7bb3411c539e997dc2bd9310bc1314b6a4004f3f5c550cc2c6a"
+    },
+    {
+      "path": "src/festival/fishing/catalog.ts",
+      "sha256": "74dc151cdb67e8d477b360434133ecd859a618ce35e472572a1f0b964ca956d1"
+    },
+    {
+      "path": "src/festival/fishing/inventory-adapter.ts",
+      "sha256": "40483df7644c14428a1930f41a581da4a32937d18910f4723a4b704fe2d15198"
+    },
+    {
+      "path": "src/festival/fishing/model.test.ts",
+      "sha256": "502a2158a67f8185dde4af5c22f5e5b36f84a5e6703245654c8a7ac2bd320425"
+    },
+    {
+      "path": "src/festival/fishing/model.ts",
+      "sha256": "26721d9973790236b88727576fd10457b1e10848936b3f9b5086e78441f0e865"
+    },
+    {
+      "path": "src/festival/fortune/FortuneActivity.tsx",
+      "sha256": "40b890d0155e5840b3a1e16d6342b8e1adb80676bf0e6ed1731af81aaa64de04"
+    },
+    {
+      "path": "src/festival/fortune/decks.ts",
+      "sha256": "b9fa1b10f6a1942bb9dd66aca143bc5f2ca75ab872e878ba56720a4b4b72abbd"
+    },
+    {
+      "path": "src/festival/fortune/engine.ts",
+      "sha256": "a466d8954542a6372547c2a7374051d6e3fa2bf5835c4c29d7eea5acbb202b04"
+    },
+    {
+      "path": "src/festival/fortune/fortune.module.css",
+      "sha256": "58bb2f1148fad8ffb5694c9cbda4d4a9b6df8fe4ce4323b8c6a306b736e91f02"
+    },
+    {
+      "path": "src/festival/fortune/journal.ts",
+      "sha256": "ced35672cfe334f74ebe853aac25e4465cea2c7eb93b6703b98badaab89649c8"
+    },
+    {
+      "path": "src/festival/journey.ts",
+      "sha256": "4e364737240309a93fa120bcf499d839e792e80f14148765b93d7ac35f59fbc0"
+    },
+    {
+      "path": "src/festival/progress.ts",
+      "sha256": "051610c3e7b6ca6be15258b6bc9b5ef6c38f86651215db1f89cc53f3aa090d32"
+    },
+    {
+      "path": "src/festival/ritual/actions.ts",
+      "sha256": "6939c8aeebdd37578f13a222c12d66f224497edb2328cfdce25bd842f563b8b3"
+    },
+    {
+      "path": "src/festival/ritual/pet.ts",
+      "sha256": "8e9f7ba0e8dba593697673b2e711c9d1684a92cf35c01fa790b4ce0109b9599e"
+    },
+    {
+      "path": "src/festival/ritual/privacy.test.ts",
+      "sha256": "949d1f9ad2bdd0a8a43cfac1980bdca9b40215b26e5b2c921158bcfbd1c89454"
+    },
+    {
+      "path": "src/festival/ritual/wishes.ts",
+      "sha256": "2e5ba8251d628f9698d208092bb3344b25e0ad5becb53e982388841b75789a76"
+    },
+    {
+      "path": "src/festival/scenes.ts",
+      "sha256": "dc4e7ef42210a25ef4533d42cba2246e5c550ad9b27decf4cbe3f6e101f7c4a7"
+    },
+    {
+      "path": "src/festival/world.ts",
+      "sha256": "d0d3ef513cb39259e70ab1777d0538e521051d456b8b3847c1632699f3590ead"
+    },
+    {
+      "path": "src/lib/api-handler.ts",
+      "sha256": "efdf6817916179de3a23c02d7a331b740f4664a15aa9502562797594dd7922c9"
+    },
+    {
+      "path": "src/lib/supabase.ts",
+      "sha256": "8e80a963e0c9d7fd84514f90725dbc1e80a8f4e2da27337928def3a68d154ba6"
+    },
+    {
+      "path": "supabase/migrations/202612090001_loc_foundation.sql",
+      "sha256": "973b2ba14825ece8662fd471804892c336d98581950ede5ec0afeeea6efa68b8"
+    },
+    {
+      "path": "supabase/migrations/202612090002_wallet_auth_rewards.sql",
+      "sha256": "6537dc5652037cef9c6f85f47bfa9e69361f92d5eb76ce57c72196644d4c1558"
+    },
+    {
+      "path": "supabase/migrations/202612090003_account_progress_inventory.sql",
+      "sha256": "a4caf8cdf005c495f1d666f1ac071453ea3234a7f3157a05a07c7a70f0405d7e"
+    },
+    {
+      "path": "supabase/migrations/202612090004_guard_activity_reward_authority.sql",
+      "sha256": "1ce764cac2a95810d17b8545ea2ce9039b4949c4b1eae18311b64296ce37ac74"
+    },
+    {
+      "path": "supabase/seed.sql",
+      "sha256": "2237b9a217ab01babdad4de353e47cc8fae1783a3ff2c5182d5825f3d3432e94"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "5a492801a139488f458ccf986a652ff81a7338c14c30b990d2d12f1d71309e3b"
+    }
+  ]
+}

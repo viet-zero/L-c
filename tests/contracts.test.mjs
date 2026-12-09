@@ -5,7 +5,7 @@ import { guestAuth, locationIds, unavailableWallet } from "../src/contracts/loc.
 import { activityDefinitions } from "../src/contracts/activities.ts";
 import { locations, stops, fish } from "../src/festival/content.ts";
 import { phaseAt } from "../src/festival/environment.ts";
-import { readProgress, writeProgress, vietnamDay } from "../src/festival/progress.ts";
+import { normalizeProgress, readProgress, writeProgress, vietnamDay } from "../src/festival/progress.ts";
 import { scenes, sceneSkinFor } from "../src/festival/scenes.ts";
 import { mapSkinManifest } from "../src/festival/world.ts";
 
@@ -82,3 +82,10 @@ test("offline online-wallet adapter returns unavailable instead of a fake receip
     assert.ok(result.error.requestId);
   }
 });
+
+ test("corrupt guest saves preserve valid fields without crashing scene or journal render", () => {
+   const safe = normalizeProgress({ coins: -10, visited: null, fortunes: 42, letters: ["An", null], fish: { carp: -2, koi: 1 }, wishes: [null, { text: "An", place: "Hồ" }] });
+   assert.equal(safe.coins, 120); assert.deepEqual(safe.visited, []); assert.deepEqual(safe.fortunes, []);
+   assert.deepEqual(safe.letters, ["An"]); assert.deepEqual(safe.fish, { koi: 1 }); assert.equal(safe.wishes.length, 1);
+   assert.doesNotThrow(() => normalizeProgress(null));
+ });

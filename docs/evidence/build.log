@@ -3,18 +3,18 @@
 > next build
 
 ▲ Next.js 16.5.1 (Turbopack)
-✓ Running next.config took 19ms
+✓ Running next.config took 50ms
 
   Creating an optimized production build ...
-✓ Compiled successfully in 497ms
+✓ Compiled successfully in 1139ms
   Running TypeScript ...
-  Finished TypeScript in 2.7s ...
+  Finished TypeScript in 6.7s ...
   Collecting page data using 15 workers ...
-  Generating static pages using 15 workers (0/17) ...
-  Generating static pages using 15 workers (4/17) 
-  Generating static pages using 15 workers (8/17) 
-  Generating static pages using 15 workers (12/17) 
-✓ Generating static pages using 15 workers (17/17) in 434ms
+  Generating static pages using 15 workers (0/15) ...
+  Generating static pages using 15 workers (3/15) 
+  Generating static pages using 15 workers (7/15) 
+  Generating static pages using 15 workers (11/15) 
+✓ Generating static pages using 15 workers (15/15) in 1081ms
   Finalizing page optimization ...
 
 Route (app)
@@ -28,15 +28,11 @@ Route (app)
 ├ ƒ /api/auth/signup
 ├ ƒ /api/events
 ├ ƒ /api/fortune/interpret
-├ ƒ /api/shop/catalog
-├ ƒ /api/shop/purchase
-├ ƒ /api/social/blocks
-├ ƒ /api/social/friends
-├ ƒ /api/social/friends/[id]
-├ ƒ /api/social/gifts
-├ ƒ /api/social/inbox
-├ ƒ /api/social/reports
-├ ƒ /api/social/users/[id]
+├ ƒ /api/profile
+├ ƒ /api/wallet
+├ ƒ /api/wallet/daily
+├ ƒ /api/wallet/history
+├ ƒ /api/wallet/transfer
 └ ƒ /auth/callback
 
 

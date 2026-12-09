@@ -30,6 +30,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
       await setTimeout(100);
     }
     browser = await chromium.launch({ channel: "msedge" });
+    console.log(`Browser: Edge ${browser.version()} / Windows; mobile viewport 390x844 and desktop 1440x1000; emulation only.`);
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
@@ -37,7 +38,15 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     page.on("pageerror", error => errors.push(error.message));
     const artifacts = process.env.LOC_TEST_ARTIFACTS || "docs/evidence/screenshots";
     await mkdir(artifacts, { recursive: true });
+    await page.addInitScript(() => {
+      if (window.DeviceMotionEvent) Object.defineProperty(window.DeviceMotionEvent, "requestPermission", { value: async () => "denied", configurable: true });
+    });
     await page.goto(origin);
+    const wallet = await context.request.get(origin + "/api/wallet");
+    assert.equal(wallet.status(), 401);
+    assert.match(wallet.headers()["cache-control"], /no-store/);
+    const crossOrigin = await context.request.post(origin + "/api/auth/login", { headers: { Origin: "https://invalid.example" }, data: {} });
+    assert.equal(crossOrigin.status(), 403);
     const events = await context.request.get(origin + "/api/events");
     assert.equal(events.headers()["cache-control"], "no-store");
     assert.ok(["active", "upcoming", "ended"].includes((await events.json()).status));
@@ -45,7 +54,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await page.getByLabel("Thời điểm trong làng").selectOption("day");
     await page.screenshot({ path: join(artifacts, "map-390.png") });
-    assert.equal(await page.locator(".map-layer button").count() >= 14, true);
+    assert.equal(await page.locator(".map-pin").count(), 14);
 
     const scene = page.locator(".location-scene");
     const button = name => scene.getByRole("button", { name, exact: true });
@@ -104,19 +113,21 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     for (let i = 1; i <= 6; i++) await press(`Gieo hào ${i}/6`);
     await scene.getByRole("heading", { name: /Mã cấu trúc \d+/ }).waitFor();
     await page.screenshot({ path: join(artifacts, "fortune-390.png") });
-    await press("Miếu nhân duyên · vui");
+    await press("Rút chỉ đỏ · vui");
     await press("Rút số duyên vui");
     await press("Chia sẻ thiệp");
     await close();
     await visit("Lắc cây tài lộc");
+    await press("Dùng cảm biến lắc");
+    await scene.getByText("Cảm biến chưa sẵn sàng. Bạn có thể dùng nút chạm.", { exact: true }).waitFor();
     await press("Chạm cây tài lộc");
     await button("Chia sẻ lời chúc").waitFor();
     await close();
     await visit("Thắp hương tượng trưng");
     await press("Chạm lư hương");
     await scene.locator(".scene-smoke").waitFor({ state: "attached" });
-    await choices("Dâng hoa", "Thỉnh chuông", "Thả sen");
-    await scene.getByText(/Đã thực hiện 4\/4 nghi thức/).waitFor();
+    await choices("Dâng hoa", "Thỉnh chuông", "Thắp nến", "Thả hoa đăng");
+    await scene.getByText(/Đã thực hiện 5\/5 nghi thức/).waitFor();
     await close();
     await visit("Chơi bầu cua");
     await choices("🦀 Cua", "Lắc ba mặt");
@@ -143,6 +154,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await page.getByText("14/14", { exact: true }).waitFor();
     const utility = name => page.getByRole("button", { name, exact: true });
     const dialog = page.getByRole("dialog");
+    const savedProgress = await page.evaluate(() => JSON.parse(localStorage.getItem("loc-progress-v2")));
     await utility("Tùy chọn").first().click();
     await dialog.getByLabel(/Khung cảnh làng/).selectOption("lakeside");
     await dialog.getByRole("button", { name: "Đóng", exact: true }).click();
@@ -156,6 +168,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     assert.equal(await scene.count(), 0);
     await page.reload();
     await page.getByText("Đã nhận Dấu Du Xuân", { exact: true }).waitFor();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("loc-progress-v2"))), savedProgress);
     await utility("Sổ du xuân").click();
     await dialog.getByRole("button", { name: "Điều ước", exact: true }).click();
     await dialog.getByText("Bến Hoa Đăng · Chữ An", { exact: true }).waitFor();

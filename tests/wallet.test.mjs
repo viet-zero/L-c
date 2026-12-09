@@ -18,7 +18,7 @@ test("baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreS
       create role anon;
       create role service_role bypassrls;
       create schema auth;
-      create table auth.users(id uuid primary key);
+      create table auth.users(id uuid primary key, raw_user_meta_data jsonb not null default '{}'::jsonb);
       create function auth.uid() returns uuid language sql as $$
         select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
       $$;
@@ -26,6 +26,7 @@ test("baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreS
     `);
     await db.exec(await readFile("supabase/migrations/202612090001_loc_foundation.sql", "utf8"));
     await db.exec(await readFile("supabase/migrations/202612090002_wallet_auth_rewards.sql", "utf8"));
+    await db.exec(await readFile("supabase/migrations/202612090003_account_progress_inventory.sql", "utf8"));
     await db.exec(await readFile("supabase/migrations/202612090004_guard_activity_reward_authority.sql", "utf8"));
     await db.exec(await readFile("supabase/seed.sql", "utf8"));
     await query("insert into auth.users (id) values ($1),($2)", [a, b]);
