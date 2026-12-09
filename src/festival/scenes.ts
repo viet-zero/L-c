@@ -10,7 +10,7 @@ export const scenes = {
   market: { art: "market", theme: "jade", layout: "studio", nearby: ["letters", "lion"], sound: 2 },
   lion: { art: "lion", theme: "vermilion", layout: "hall", nearby: ["bau", "choi"], sound: 0 },
   lantern: { art: "lantern", theme: "lotus", layout: "water", nearby: ["fishing", "tree"], sound: 4 },
-  tree: { art: "lang-xuan-island", theme: "lotus", layout: "garden", nearby: ["lantern", "letters"], sound: 4 },
+  tree: { art: "lang-xuan", theme: "lotus", layout: "garden", nearby: ["lantern", "letters"], sound: 4 },
   fishing: { art: "scene-fishing", theme: "jade", layout: "water", nearby: ["lantern", "lim"], sound: 3 },
   fortune: { art: "scene-fortune", theme: "ink", layout: "studio", nearby: ["letters", "incense"], sound: 2 },
   luck: { art: "scene-luck", theme: "vermilion", layout: "garden", nearby: ["market", "fortune"], sound: 3 },
@@ -24,11 +24,14 @@ export const scenes = {
 export function sceneFor(id: SceneId): Scene {
   return scenes[id];
 }
-export function sceneSkinFor(id: SceneId): SceneSkinManifest {
+export function sceneSkinFor(id: SceneId, phase?: string): SceneSkinManifest {
   const scene = sceneFor(id);
-  const asset = `/assets/${scene.art}.webp`;
+  const defaultAsset = `/assets/${scene.art}.webp`;
+  const nightPond = (id === "lantern" || id === "fishing") && phase === "night";
+  const assets = [...new Set([nightPond ? "/assets/scene-pond-night.webp" : defaultAsset, defaultAsset, "/assets/lang-xuan-island.webp"])];
+  const asset = assets[0];
   return {
-    sceneId: id, themeId: scene.theme, assets: [asset],
+    sceneId: id, themeId: scene.theme, assets,
     layers: [{ id: "painting", kind: "background", asset }, { id: "time", kind: "lighting" }, { id: "activity", kind: "effect" }],
   };
 }

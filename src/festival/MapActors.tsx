@@ -30,9 +30,10 @@ export default function MapActors({ skin, walk, reduced, active }: {
       const cast: { actor: PhaserType.GameObjects.Container; route: Point[] }[] = [];
 
       function character(scene: PhaserType.Scene, sprite: string, player = false) {
-        const image = scene.add.image(0, 2, sprite).setOrigin(0.5, 1);
-        if (!scene.textures.exists(sprite)) image.setVisible(false);
-        const height = sprite === "goat" ? 23 : player ? 48 : 39;
+        const frame = ({ player: 0, vendor: 1, scholar: 4, goat: 6 } as const)[sprite as "player" | "vendor" | "scholar" | "goat"];
+        const image = scene.add.image(0, 2, "npc-atlas", frame).setOrigin(0.5, 1);
+        if (!scene.textures.exists("npc-atlas")) image.setVisible(false);
+        const height = sprite === "goat" ? 28 : player ? 44 : 38;
         const width = image.width / image.height * height;
         if (image.visible) image.setDisplaySize(width, height);
         const shadow = scene.add.ellipse(0, 2, player ? 25 : 18, 9, 0x1a211c, 0.36);
@@ -56,7 +57,7 @@ export default function MapActors({ skin, walk, reduced, active }: {
       const scene = {
         preload(this: PhaserType.Scene) {
           this.load.image("painting", skin.image);
-          for (const sprite of ["player", "scholar", "vendor", "goat"]) this.load.image(sprite, `/assets/loc-${sprite}.webp`);
+          this.load.spritesheet("npc-atlas", "/assets/npc-atlas.webp", { frameWidth: 384, frameHeight: 384 });
         },
         create(this: PhaserType.Scene) {
           const image = this.textures.get("painting").getSourceImage();

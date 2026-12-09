@@ -1,0 +1,4 @@
+import { apiRoute } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rest, rpc } from "@/lib/supabase";
+export async function GET(){return apiRoute(async()=>{const {user,accessToken}=await requireUser();return rest(`loc_inbox?select=id,kind,payload,created_at,read_at&recipient_id=eq.${user.id}&order=created_at.desc&limit=100`,accessToken);});}
+export async function PATCH(request:Request){return apiRoute(async()=>{requireSameOrigin(request);const {user,accessToken}=await requireUser();const body=await request.json() as {id?:unknown};if(!Number.isSafeInteger(body.id)||Number(body.id)<1)throw new Error('invalid_inbox_id');await rest(`loc_inbox?id=eq.${body.id}&recipient_id=eq.${user.id}`,accessToken,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({read_at:new Date().toISOString()})});return {read:true};});}

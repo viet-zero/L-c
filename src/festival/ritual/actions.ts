@@ -1,4 +1,4 @@
-export type RitualAction = "incense" | "flower" | "bell" | "lotus";
+export type RitualAction = "incense" | "flower" | "bell" | "candle" | "lotus";
 export type RitualState = { completed: RitualAction[]; heldAction?: "incense" };
 export const initialRitualState: RitualState = { completed: [] };
 export type RitualEvent =

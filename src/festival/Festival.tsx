@@ -1,23 +1,32 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import AtlasSprite from "./AtlasSprite";
+import { fishCatalog } from "./fishing/catalog";
+import EventBanner from "./festival-games/EventBanner";
 import LocationScene from "./LocationScene";
+import AccountPanel, { type OnlineProfile } from "./AccountPanel";
 import WorldMap from "./WorldMap";
-import { featured, fish, greetings, stops, type Stop } from "./content";
-import { initial, addUnique, pick, readProgress, writeProgress } from "./progress";
+import { featured, greetings, stops, type Stop } from "./content";
+import { initial, addUnique, mergeOnlineProgress, pick, readProgress, writeProgress } from "./progress";
 import { tone } from "./audio";
 import { phases, useSky, type TimeSetting } from "./environment";
 import { skins, validateSkins, type SkinId } from "./world";
 import { journey, journeyReward } from "./journey";
 import { sceneFor } from "./scenes";
 
-type Modal = { kind: "journal" | "greeting" | "settings" };
+type Modal = { kind: "journal" | "greeting" | "settings" | "account" };
+type OnlineState = { status: "guest" | "authenticated"; onlineAvailable: boolean; profile?: OnlineProfile; wallet?: { balance: number } };
 const categories = ["Tất cả", "Phong tục", "Trò chơi", "Thư giãn"];
 const journalTabs = ["Dấu xuân", "Hồ cá", "Bảo vật", "Điều ước"];
 const firstStops = featured.flatMap(id => stops.filter(stop => stop.id === id));
 
 export default function Festival() {
   const [progress, setProgress] = useState(initial);
+  const [onlineProfile, setOnlineProfile] = useState<OnlineProfile | null>(null);
+  const [onlineBalance, setOnlineBalance] = useState<number | null>(null);
+  const [onlineAvailable, setOnlineAvailable] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [sound, setSound] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -37,6 +46,8 @@ export default function Festival() {
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const progressSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const importingProgress = useRef(false);
 
   useEffect(() => {
     const skinIssues = validateSkins(["assets/lang-xuan-island.webp", "assets/lang-xuan.webp"]);
@@ -63,10 +74,9 @@ export default function Festival() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const scene = params.get("scene");
-    if (!scene) return;
     const stop = stops.find(item => item.id === scene);
     if (stop) setDestination(stop);
-    else {
+    else if (scene) {
       notify("Không tìm thấy cảnh này. Đã trở về bản đồ làng.");
       params.delete("scene");
       const query = params.toString();
@@ -79,7 +89,44 @@ export default function Festival() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    void fetch("/api/auth/session", { cache: "no-store" }).then(response => response.json()).then(async (session: OnlineState) => {
+      if (cancelled) return;
+      setOnlineAvailable(Boolean(session.onlineAvailable));
+      if (session.status === "authenticated" && session.profile) await applyOnlineSession(session);
+    }).catch(() => { if (!cancelled) setOnlineAvailable(false); });
+    return () => { cancelled = true; };
+  }, [hydrated]);
+  useEffect(() => {
+    const status = new URLSearchParams(window.location.search).get("auth");
+    if (!status) return;
+    if (status === "recovery") { setRecoveryMode(true); setModal({ kind: "account" }); }
+    else if (status === "confirmed") notify("Email đã xác nhận. Hãy đăng nhập để tiếp tục.");
+    else notify("Liên kết tài khoản không hợp lệ hoặc đã hết hạn.");
+    const params = new URLSearchParams(window.location.search);
+    params.delete("auth");
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${params.size ? `?${params}` : ""}${window.location.hash}`);
+  }, []);
   useEffect(() => { if (hydrated) writeProgress(progress); }, [progress, hydrated]);
+  useEffect(() => {
+    if (!hydrated || !onlineProfile || importingProgress.current) return;
+    if (progressSyncTimer.current) clearTimeout(progressSyncTimer.current);
+    progressSyncTimer.current = setTimeout(() => {
+      const snapshot = progress;
+      void fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ progress: snapshot }), cache: "no-store" })
+        .then(response => response.ok ? response.json() : null)
+        .then(result => {
+          if (!result?.progress) return;
+          setProgress(current => {
+            const merged = mergeOnlineProgress(current, result.progress);
+            return JSON.stringify(merged) === JSON.stringify(current) ? current : merged;
+          });
+        }).catch(() => {});
+    }, 500);
+    return () => { if (progressSyncTimer.current) clearTimeout(progressSyncTimer.current); };
+  }, [progress, onlineProfile, hydrated]);
   const rideComplete = journey.every(item => item.done(progress));
   useEffect(() => {
     if (hydrated && rideComplete && !progress.treasures.includes(journeyReward)) {
@@ -99,6 +146,32 @@ export default function Festival() {
     setShareFallback("");
     setModal(modal);
   }
+  async function applyOnlineSession(session: OnlineState) {
+    setOnlineAvailable(session.onlineAvailable);
+    if (session.status !== "authenticated" || !session.profile) {
+      setOnlineProfile(null); setOnlineBalance(null); return;
+    }
+    setOnlineProfile(session.profile);
+    setOnlineBalance(session.wallet?.balance ?? 0);
+    importingProgress.current = true;
+    try {
+      const local = readProgress();
+      let guestId = localStorage.getItem("loc-guest-id");
+      if (!guestId) { guestId = crypto.randomUUID(); localStorage.setItem("loc-guest-id", guestId); }
+      const imported = await fetch("/api/progress/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ guestId, progress: local }), cache: "no-store" });
+      if (!imported.ok) throw new Error("guest_import_failed");
+      const importedData = await imported.json();
+      let merged = mergeOnlineProgress(local, importedData.progress ?? {});
+      const synced = await fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ progress: merged }), cache: "no-store" });
+      if (synced.ok) merged = mergeOnlineProgress(merged, (await synced.json()).progress ?? {});
+      setProgress(current => {
+        const result = mergeOnlineProgress(current, merged);
+        writeProgress(result);
+        return result;
+      });
+    } catch { notify("Đăng nhập được, nhưng chưa đồng bộ tiến độ. Hãy thử lại khi có mạng."); }
+    finally { importingProgress.current = false; }
+  }
   function visit(stop: Stop) {
     if (!destination) {
       returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -112,7 +185,7 @@ export default function Festival() {
     setDestination(stop);
     const params = new URLSearchParams(window.location.search);
     params.set("scene", stop.id);
-    window.history.pushState({ scene: stop.id }, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+    window.history[destination ? "replaceState" : "pushState"]({ scene: stop.id }, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
   }
   function closeScene() {
     setDestination(null);
@@ -174,11 +247,14 @@ export default function Festival() {
           <a href="#ban-do" className="nav-current">Bản đồ</a>
           <a href="#hoi-xuan" onClick={() => setExpanded(true)}>Hội xuân</a>
           <button onClick={() => open({ kind: "journal" })}>Sổ du xuân</button>
+          <a href="/community">Bạn bè & cửa hàng</a>
         </nav>
         <div className="header-tools">
-          <button className="balance" onClick={() => open({ kind: "journal" })} aria-label={`${progress.coins} Xu Lộc, mở sổ du xuân`}>
-            <span className="coin">◈</span><b>{progress.coins.toLocaleString("vi-VN")}</b> <span className="coin-label">Xu Lộc</span>
+          {onlineProfile && <button className="account-open" onClick={() => open({ kind: "account" })}>Tài khoản</button>}
+          <button className="balance" onClick={() => onlineProfile ? open({ kind: "account" }) : open({ kind: "journal" })} aria-label={`${(onlineProfile ? onlineBalance ?? 0 : progress.coins).toLocaleString("vi-VN")} Xu Lộc, mở ví`}>
+            <span className="coin">◈</span><b>{(onlineProfile ? onlineBalance ?? 0 : progress.coins).toLocaleString("vi-VN")}</b> <span className="coin-label">Xu Lộc{onlineProfile ? "" : " khách"}</span>
           </button>
+          {!onlineProfile && <button className="account-open" onClick={() => open({ kind: "account" })}>Đăng nhập</button>}
           <button className="icon-btn" onClick={() => open({ kind: "settings" })} aria-label="Tùy chọn">⚙</button>
         </div>
       </div>
@@ -190,7 +266,7 @@ export default function Festival() {
           <p className="overline"><span>✧</span> TẾT ĐINH MÙI 2027</p>
           <h1>Vạn Giới <em>Khai Xuân</em></h1>
         </div>
-        <p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p>
+        <div><p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p><EventBanner /></div>
       </div>
       <WorldMap key={skin} onVisit={visit} visited={progress.visited} reduced={reduced || savePower} active={!destination}
         skin={skins[skin]} phase={phase} time={time} setTime={updateTime} suggested={nextStop?.id} />
@@ -253,9 +329,11 @@ export default function Festival() {
         <button className="close-btn" autoFocus onClick={() => dialog.current?.close()} aria-label="Đóng">×</button>
         <div className="dialog-body">
           <p className="overline">LỘC · VẠN GIỚI KHAI XUÂN</p>
-          <h2 id="dialog-title">{modal.kind === "journal" ? "Sổ du xuân" : modal.kind === "settings" ? "Tùy chọn" : "Thiệp chúc Tết"}</h2>
+          <h2 id="dialog-title">{modal.kind === "journal" ? "Sổ du xuân" : modal.kind === "settings" ? "Tùy chọn" : modal.kind === "account" ? "Tài khoản và ví" : "Thiệp chúc Tết"}</h2>
+          {modal.kind === "account" && <AccountPanel profile={onlineProfile} onlineAvailable={onlineAvailable} balance={onlineBalance}
+            recoveryMode={recoveryMode} onChange={session => { setRecoveryMode(false); void applyOnlineSession(session); }} />}
           {modal.kind === "journal" && <>
-            <p className="dialog-intro">{progress.coins.toLocaleString("vi-VN")} Xu Lộc · {progress.visited.length}/{stops.length} điểm dừng</p>
+            <p className="dialog-intro">{(onlineProfile ? onlineBalance ?? 0 : progress.coins).toLocaleString("vi-VN")} Xu Lộc · {progress.visited.length}/{stops.length} điểm dừng</p>
             <div className="filters journal-tabs">{journalTabs.map(tab => <button key={tab} className="option" aria-pressed={journal === tab} onClick={() => setJournal(tab)}>{tab}</button>)}</div>
             {journal === "Dấu xuân" && <div className="journal-rows">
               {progress.visited.length ? stops.filter(stop => progress.visited.includes(stop.id)).map(stop => <button className="journal-row" key={stop.id} onClick={() => visit(stop)}><span>{stop.icon}</span>{stop.name}<i>↗</i></button>)
@@ -263,15 +341,27 @@ export default function Festival() {
               {progress.letters.length > 0 && <p><b>Chữ đã xin</b> · {progress.letters.join(", ")}</p>}
               {progress.fortunes.length > 0 && <p><b>Quẻ đã rút</b> · {progress.fortunes.join(", ")}</p>}
             </div>}
-            {journal === "Hồ cá" && <div className="journal-rows"><p>Đã gặp {Object.keys(progress.fish).length}/{fish.length} loài cá thần.</p>
-              {fish.map(([name, icon]) => progress.fish[name] ? <div className="journal-row" key={name}><span>{icon}</span>{name}<i>×{progress.fish[name]}</i></div> : null)}
+            {journal === "Hồ cá" && <div className="journal-rows"><p>Đã gặp {Object.keys(progress.fish).length}/{fishCatalog.length} loài cá thần.</p>
+              <div className="personal-fish-pond" role="group" aria-label="Hồ cá cá nhân">
+                {fishCatalog.filter(item => progress.fish[item.name]).map(item => <AtlasSprite key={item.id} atlas="fish" index={item.atlasIndex} label={item.name} size={45} />)}
+                {!Object.keys(progress.fish).length && <span>Cá của bạn sẽ bơi ở đây khi được đưa vào hồ.</span>}
+              </div>
+              {fishCatalog.map(item => progress.fish[item.name] ? <div className="journal-row" key={item.id}><AtlasSprite atlas="fish" index={item.atlasIndex} label={item.name} size={48} />{item.name}<i>×{progress.fish[item.name]}</i></div> : null)}
               {!Object.keys(progress.fish).length && <p>Câu cá ở Long Ngư Hồ rồi đưa cá về đây.</p>}
             </div>}
             {journal === "Bảo vật" && <div className="journal-rows">
-              {progress.treasures.length ? progress.treasures.map(item => <div className="journal-row" key={item}><span>✦</span>{item}</div>) : <p>Thử gói bánh, chơi hội hoặc tìm bảo vật bên cổng làng.</p>}
+              {progress.treasures.length ? progress.treasures.map(item => <div className="journal-row" key={item}><AtlasSprite atlas="items" index={progress.treasures.indexOf(item) % 30} label="Bảo vật" size={48} />{item}</div>) : <p>Thử gói bánh, chơi hội hoặc tìm bảo vật bên cổng làng.</p>}
             </div>}
             {journal === "Điều ước" && <div className="journal-rows">
-              {progress.wishes.length ? [...progress.wishes].reverse().map((wish, index) => <div className="journal-wish" key={index}><b>{wish.place}{wish.letter ? ` · Chữ ${wish.letter}` : ""}</b><p>{wish.text}</p></div>) : <p>Treo dải lụa hoặc thả hoa đăng để lưu điều ước.</p>}
+              {progress.wishes.length ? [...progress.wishes].reverse().map((wish, index) => {
+                const originalIndex = progress.wishes.length - 1 - index;
+                return <div className="journal-wish" key={wish.id ?? `${wish.place}-${originalIndex}`}>
+                  <b>{wish.place}{wish.letter ? ` · Chữ ${wish.letter}` : ""}</b>
+                  <small>{wish.visibility === "public" ? "Đã đồng ý công khai · chưa đồng bộ" : "Riêng tư"}</small>
+                  <p>{wish.text}</p>
+                  <button type="button" className="outline" aria-label="Xóa điều ước" onClick={() => setProgress(current => ({ ...current, wishes: current.wishes.filter((_, itemIndex) => itemIndex !== originalIndex) }))}>Xóa</button>
+                </div>;
+              }) : <p>Treo dải lụa hoặc thả hoa đăng để lưu điều ước.</p>}
               {progress.earlierWishes > 0 && <p>{progress.earlierWishes} lượt thả đèn từ bản trước.</p>}
             </div>}
           </>}

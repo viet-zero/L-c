@@ -48,6 +48,32 @@ h1, h2, h3 { font-family: var(--serif); line-height: 1.18; }
 .coin { color: #ffd176; font-size: 20px; line-height: 1; }
 .balance b { color: #ffdeb0; font-size: 13px; }
 .coin-label { font-size: 11px; }
+.account-open { min-height: 42px; padding: 0 11px; border: 1px solid #e7bb723d; border-radius: 8px; background: #f3c37a13; color: #f1d4a1; font-size: 12px; }
+.account-panel { display: grid; gap: 12px; }
+.account-tabs { margin: 0 0 12px; }
+.account-player { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 12px; border: 1px solid #e5cfad; border-radius: 9px; background: #fffaf0; }
+.account-avatar { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: #8d2937; color: #f7d78f; font-size: 25px; }
+.account-player strong, .account-player small { display: block; }
+.account-player small { color: var(--muted); font-size: 10px; }
+.account-qr { display: grid; justify-items: center; gap: 3px; }
+.account-qr small { font-size: 9px; }
+.player-qr { width: 82px; height: 82px; padding: 3px; border: 1px solid #ded0bd; border-radius: 4px; }
+.profile-form { display: grid; gap: 7px; padding-bottom: 12px; border-bottom: 1px solid #ead7ba; }
+.profile-form .field-label { margin: 0; }
+.account-wallet { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; border-radius: 8px; background: #f5e9d3; color: #702e37; }
+.account-inline { display: grid; grid-template-columns: 1fr auto; gap: 7px; }
+.transfer-form { display: grid; gap: 7px; }
+.transfer-form h3, .account-history h3 { color: #642f37; font-size: 17px; }
+.transfer-form .field-label { margin: 3px 0 0; }
+.account-history { display: grid; gap: 7px; padding-top: 9px; border-top: 1px solid #ead7ba; }
+.account-history > div:first-child { display: flex; justify-content: space-between; align-items: center; }
+.account-history-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #ead7ba; padding: 6px 0; font-size: 11px; }
+.account-history-row b { color: #8d2937; }
+.account-history-row b[data-credit="true"] { color: #31724e; }
+.account-logout { justify-self: start; }
+.account-error { color: #a32132; font-size: 12px; }
+.account-terms { color: #786759; font-size: 10px; }
+.account-scanner { width: 100%; max-height: 220px; border-radius: 8px; background: #21171d; object-fit: cover; }
 .icon-btn { width: 42px; padding: 0; font-size: 18px; }
 
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding: 43px 0 25px; color: var(--cream); }
@@ -158,6 +184,9 @@ textarea { resize: vertical; }
 .journal-row span { color: #95503a; }
 .journal-row i { margin-left: auto; color: var(--muted); font-style: normal; }
 .journal-wish { padding: 8px 11px; border-radius: 7px; background: #f5e7d2; overflow-wrap: anywhere; }
+.journal-wish small { display: block; color: #78655c; font-size: 10px; }
+.personal-fish-pond { min-height: 76px; display: flex; align-items: center; justify-content: space-evenly; gap: 7px; flex-wrap: wrap; padding: 8px; border-radius: 10px; border: 1px solid #75958a; background: repeating-radial-gradient(ellipse at 35% 75%, transparent 0 22px, #d2ebd332 23px 24px, transparent 27px 44px), linear-gradient(135deg,#35666a,#20484e); color: #ffefd3; }
+.personal-fish-pond .atlas-sprite { animation: pet-idle 2s ease-in-out infinite alternate; }
 .journal-wish b { color: #813a46; font-size: 12px; }
 .settings label { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 15px 0; border-bottom: 1px solid #ead7ba; }
 .settings small, .gift-strip small { display: block; color: var(--muted); font-size: 11px; }
@@ -170,10 +199,38 @@ textarea { resize: vertical; }
 .gift-strip button { margin-left: auto; }
 .calligraphy { width: fit-content; margin: 0 auto 10px; padding: 7px 26px 10px; outline: 1px solid #d1a156; outline-offset: -5px; background: #a63238; color: #ffe3a2; font: 700 39px var(--serif); transform: rotate(-4deg); }
 .ritual-symbol, .rhythm-display, .pet-portrait { background: #f1e3c9; display: grid; place-items: center; color: #8b3d47; height: 82px; border: 1px solid #e4c8a7; border-radius: 8px; font: 700 31px var(--serif); margin: 10px 0; }
-.pond { position: relative; display: grid; place-items: center; height: 100px; border-radius: 7px; color: #ffd396; border: 1px solid #567b75; background: repeating-radial-gradient(ellipse at center, #315c6355 0 12px, #86baa024 13px 15px, transparent 16px 34px), #386269; font-size: 26px; touch-action: none; }
-.pond[data-mode="waiting"] span { animation: bob .85s alternate infinite; }
-.pond[data-mode="bite"] { background-color: #587c52; }
-.pond[data-mode="bite"] span { color: #ffe47e; animation: bob .16s alternate infinite; }
+.pond { position: relative; display: grid; place-items: center; height: clamp(180px, 28dvh, 290px); overflow: hidden; border-radius: 10px; color: #ffd396; border: 1px solid #567b75; background: linear-gradient(#406a6a99,#23494cbb), url("/assets/scene-pond-night.webp") center 58%/cover, #386269; font-size: 26px; touch-action: none; isolation: isolate; }
+.pond-water { position: absolute; z-index: -1; inset: 0; background: repeating-radial-gradient(ellipse at 42% 72%, transparent 0 24px, #d2ebd318 25px 27px, transparent 29px 48px); animation: water-drift 7s ease-in-out infinite alternate; }
+.pond-water i { position: absolute; height: 2px; width: 26%; left: 12%; top: 67%; border-radius: 50%; background: #d5f1d17a; filter: blur(1px); animation: lake-ripple 4s ease-out infinite; }
+.pond-water i:nth-child(2) { left: 57%; top: 81%; animation-delay: -1.7s; }
+.pond-water i:nth-child(3) { left: 35%; top: 53%; animation-delay: -2.8s; }
+@keyframes water-drift { to { transform: translateX(9px) scale(1.015); filter: hue-rotate(12deg); } }
+.pond-swimmers span { position: absolute; left: 22%; top: 68%; width: 22px; height: 10px; border-radius: 70% 35% 55% 45%; background: #ffcc89; box-shadow: 0 0 9px #ffe9ac7a; animation: pond-swim 9s ease-in-out infinite; }
+.pond-swimmers span::after { content: ""; position: absolute; right: -6px; top: 1px; border: 5px solid transparent; border-left-color: #e89c61; }
+.pond-swimmers span:nth-child(2) { top: 76%; left: 61%; animation-delay: -3s; }
+.pond-swimmers span:nth-child(3) { top: 58%; left: 42%; animation-delay: -6s; }
+@keyframes pond-swim { 50% { transform: translate(42px,-12px) scaleX(-1); } }
+.fishing-rod { position: absolute; z-index: 2; right: 13%; top: 9%; width: 34%; height: 73%; transform: rotate(-7deg); transform-origin: top right; pointer-events: none; }
+.fishing-rod > i { position: absolute; right: 0; top: 0; width: 5px; height: 84%; border-radius: 5px; background: linear-gradient(90deg,#6d3d2d,#c99359); transform: rotate(19deg); transform-origin: top; }
+.fishing-line { position: absolute; right: 11%; top: 4%; height: 94%; width: 1px; background: #f5e6c5; transform: rotate(4deg); transform-origin: top; opacity: .84; }
+.fishing-float { position: absolute; right: 8%; bottom: -4%; height: 20px; width: 9px; border-radius: 7px; background: linear-gradient(#d93d43 0 45%,#fff0c9 46%); box-shadow: 0 0 8px #ffdda1; animation: bob .8s ease-in-out infinite alternate; }
+.pond[data-mode="bite"] .fishing-float { animation-duration: .16s; box-shadow: 0 0 18px 7px #ffe47e; }
+.pond[data-mode="reel"] .fishing-line { animation: reel-line .4s ease-in both; }
+@keyframes reel-line { to { height: 43%; transform: rotate(-3deg); } }
+.pond-star { color: #ffe3a5; text-shadow: 0 0 20px #ffe5a7; }
+.pond[data-mode="cast"] .pond-star { animation: splash .5s ease-out; }
+@keyframes splash { 50% { transform: scale(1.8); opacity: .35; } }
+.pond[data-mode="bite"] { filter: saturate(1.2); }
+.thantai-scene .wealth-host { position: absolute; z-index: 1; left: 6%; bottom: 38px; display: grid; justify-items: center; gap: 2px; color: #ffe7b5; font: 700 11px var(--serif); text-shadow: 0 1px 5px #32161d; }
+.wealth-host .atlas-sprite { filter: drop-shadow(0 4px 3px #28131c9c); }
+.money-rain { position: absolute; z-index: 2; inset: 0; overflow: hidden; pointer-events: none; }
+.money-rain i { position: absolute; top: -24px; left: calc(29% + var(--coin-index) * 7%); color: #ffe685; font-style: normal; opacity: 0; }
+.thantai-scene[data-blessing="true"] .money-rain i { animation: coin-fall 1.2s ease-in calc(var(--coin-index) * 55ms) both; }
+@keyframes coin-fall { 15% { opacity: 1; } to { opacity: 0; transform: translateY(170px) rotate(240deg); } }
+.ritual-display { min-height: 68px; position: relative; display: flex; gap: 14px; align-items: center; justify-content: center; margin: 10px 0; border-radius: 9px; background: linear-gradient(180deg,#efe1cc,#f9eedb); }
+.ritual-display span { font: 700 30px var(--serif); color: #a1474e; animation: glow 1s ease-out; }
+.ritual-display .ritual-candle { color: #c4873f; text-shadow: 0 0 15px #ffca67; }
+.ritual-display .ritual-smoke { color: #87777b; animation: incense-drift 2.5s ease-out infinite; }
 @keyframes bob { to { transform: translateY(6px); } }
 .wish-glow { font-size: 28px; display: inline-block; animation: glow 1s ease-out both; }
 @keyframes glow { from { opacity: .4; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -250,3 +307,17 @@ textarea { resize: vertical; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
+.atlas-sprite { display: inline-block; flex-shrink: 0; vertical-align: middle; background-repeat: no-repeat; }
+.npc .atlas-sprite { float: left; margin-right: 12px; }
+.event-banner { color: var(--red, #8D1C2B); font-size: 12px; line-height: 1.6; }
+.event-showcase { position: relative; min-height: 28px; overflow: hidden; }
+.event-celebration { position: absolute; right: 0; top: 0; bottom: 0; display: flex; align-items: center; gap: 8px; color: #8d1c2b; pointer-events: none; }
+.event-lantern { padding: 3px 6px; border: 1px solid #d4ad59; border-radius: 8px 8px 12px 12px; background: #a92a37; color: #ffe7b4; font: 700 7px var(--sans); animation: lantern-sway 2.6s ease-in-out infinite alternate; }
+.event-lion { font: 700 8px var(--serif); color: #a12b37; animation: lion-bob .6s ease-in-out infinite alternate; }
+.event-firework { position: absolute; color: #d4ad59; opacity: 0; animation: fireworks 1.9s ease-out infinite; }
+.firework-one { right: 92px; top: 2px; }.firework-two { right: 46px; top: 8px; animation-delay: .5s; }.firework-three { right: 10px; top: 0; animation-delay: 1s; }
+@keyframes lantern-sway { to { transform: rotate(8deg) translateY(2px); } }
+@keyframes lion-bob { to { transform: translateY(-2px); } }
+@keyframes fireworks { 20% { opacity: 1; transform: scale(.6); } 80%,100% { opacity: 0; transform: scale(1.7); } }
+.scene-load-status { position: absolute; top: 12px; left: 12px; padding: 8px 12px; background: #f8eacde8; color: #8D1C2B; border-radius: 8px; }
+.result { background-image: url('/assets/ui-frame.svg'); background-size: 100% 100%; }

@@ -1,0 +1,3 @@
+import { apiRoute } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rpc } from "@/lib/supabase";
+export async function PATCH(request:Request){return apiRoute(async()=>{requireSameOrigin(request);const {accessToken}=await requireUser();const body=await request.json() as {displayName?:unknown;publicSpace?:unknown;friendVisits?:unknown};if(typeof body.displayName!=='string'||body.displayName.trim().length<2||body.displayName.trim().length>32||typeof body.publicSpace!=='boolean'||typeof body.friendVisits!=='boolean')throw new Error('invalid_profile');await rpc('loc_set_space_settings',accessToken,{is_public:body.publicSpace,friend_visits:body.friendVisits,new_display_name:body.displayName.trim()});return {updated:true};});}

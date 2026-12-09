@@ -1,0 +1,3 @@
+import { apiRoute } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rpc } from "@/lib/supabase";
+export async function POST(request:Request){return apiRoute(async()=>{requireSameOrigin(request);const {accessToken}=await requireUser();const body=await request.json() as {playerId?:unknown;category?:unknown;details?:unknown};if(typeof body.playerId!=='string'||!/^\d{8}$/.test(body.playerId)||typeof body.category!=='string'||typeof body.details!=='string')throw new Error('invalid_report');return rpc('loc_report_player',accessToken,{player_code:body.playerId,report_category:body.category,report_details:body.details});},201);}

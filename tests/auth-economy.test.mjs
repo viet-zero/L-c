@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+
+test("auth economy migrations: private wallets, idempotent transfer, guest import, profile, shop and gifting", { timeout: 30000 }, async () => {
+  const db = new PGlite();
+  const [a,b,c,g] = [1,2,3,4].map(n=>`20000000-0000-0000-0000-${String(n).padStart(12,"0")}`);
+  const [requestKey,guestKey,shopKey,giftKey] = [11,12,13,14].map(n=>`20000000-0000-0000-0000-${String(n).padStart(12,"0")}`);
+  const run = (sql,params=[]) => db.query(sql,params);
+  const assume = id => db.exec(`reset role; set role authenticated; set request.jwt.claim.sub to '${id}'`);
+  try {
+    await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
+      create table auth.users(id uuid primary key,raw_user_meta_data jsonb not null default '{}'::jsonb);
+      create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      grant usage on schema auth to authenticated,anon;`);
+    for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql"])
+      await db.exec(await readFile(`supabase/migrations/${path}`,"utf8"));
+    await run("insert into auth.users(id,raw_user_meta_data) values ($1,$4),($2,'{}'),($3,'{}'),($5,'{}')",[a,b,c,JSON.stringify({display_name:"Người A"}),g]);
+    const allProfiles=(await run("select id,public_id from loc_profiles")).rows;
+    const profileA=allProfiles.find(row=>row.id===a).public_id;
+    const profileB=allProfiles.find(row=>row.id===b).public_id;
+    await assume(a);
+    assert.match(profileA,/^\d{8}$/); assert.match(profileB,/^\d{8}$/); assert.notEqual(profileA,profileB);
+    const sent = await run("select (loc_send_gift_by_code($1,50,$2,'Chúc xuân')).id",[profileB,requestKey]);
+    assert.deepEqual(await run("select (loc_send_gift_by_code($1,50,$2,'Chúc xuân')).id",[profileB,requestKey]),sent);
+    await assert.rejects(run("select loc_send_gift_by_code($1,40,$2,'Chúc xuân')",[profileB,requestKey]),/idempotency_conflict/);
+    await assert.rejects(run("select loc_send_gift_by_code($1,1000,$2,'')",[profileB,"20000000-0000-0000-0000-000000000015"]),/insufficient_balance/);
+    await run("select loc_sync_progress($1::jsonb)",[JSON.stringify({coins:999999,giftDate:"2099-01-01",visited:["market"],fish:{carp:2}})]);
+    const progress = (await run("select data from loc_progress where player_id=$1",[a])).rows[0].data;
+    assert.equal(progress.visited[0],"market"); assert.deepEqual(progress.coins,undefined); assert.deepEqual(progress.giftDate,undefined);
+    const importOnce=await run("select * from loc_import_guest_progress($1,$2::jsonb)",[guestKey,JSON.stringify({letters:["An"],coins:50000})]);
+    assert.equal(importOnce.rows[0].imported,true);
+    const importAgain=await run("select * from loc_import_guest_progress($1,$2::jsonb)",[guestKey,JSON.stringify({letters:["Phúc"],coins:50000})]);
+    assert.equal(importAgain.rows[0].imported,false);
+    const merged = (await run("select data from loc_progress where player_id=$1",[a])).rows[0].data;
+    assert.deepEqual(merged.letters,["An"]);
+    assert.equal((await run("select balance from loc_wallets where player_id=$1",[a])).rows[0].balance,70);
+    await run("select loc_shop_purchase('lantern-red',2,$1)",[shopKey]);
+    await run("select loc_shop_purchase('lantern-red',2,$1)",[shopKey]);
+    assert.equal(Number((await run("select quantity from loc_inventory where player_id=$1 and item_id='lantern-red'",[a])).rows[0].quantity),2);
+    await run("select loc_gift_item($1,'lantern-red',1,$2)",[profileB,giftKey]);
+    await run("select loc_gift_item($1,'lantern-red',1,$2)",[profileB,giftKey]);
+    assert.equal(Number((await run("select quantity from loc_inventory where player_id=$1 and item_id='lantern-red'",[a])).rows[0].quantity),1);
+    await run("select loc_request_friend($1)",[profileB]);
+    await assume(b);
+    await run("select loc_accept_friend(1)");
+    assert.equal((await run("select * from loc_list_friends()")).rows.length,1);
+    await db.exec("reset role; set role anon");
+    await assert.rejects(run("select * from loc_wallets"),/permission denied/);
+  } finally { await db.close(); }
+});
