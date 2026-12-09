@@ -18,8 +18,9 @@ Real browser screenshots captured in Microsoft Edge at 320×740, 390×844, 768×
 
 ## Verification
 
-- `node --import ./tests/register.mjs --test tests/contracts.test.mjs tests/engines.test.mjs`: 9 passed. Includes both skins, all 14 hotspot IDs, normalized bounds, scene and activity registries, local-time phase boundaries, guest save compatibility, and fish atlas references.
-- `node --test tests/wallet.test.mjs`: 1 local PGlite test passed (part of the current shared checkout).
+- `npm test`: 16 passed, including the map/scene/activity contracts, environment phase boundaries, guest save compatibility, and game engine checks.
+- `npm run test:db`: 1 local PGlite test passed. `node --import ./tests/register.mjs --test tests/fortune.test.mjs`: 7 passed.
+- `npm run lint`: passed. `npm run build`: passed, including TypeScript and production page generation.
+- `npm run test:e2e`: passed the Edge flow for all 14 guest activities, progress across skins, reload, and offline play.
 - Browser smoke check confirmed 14 pins, no horizontal overflow at the four viewport sizes, no page errors during skin/scene switching, the pond night art selection, and the map image fallback.
-- `npm run typecheck` currently reports errors in the concurrently edited `src/contracts/activity-rewards.ts`; those errors are outside this map/art change. A clean build of the wider in-progress integration has not been rerun after those edits.
-- Screenshots use the development server and include its small Next.js badge.
+- Screenshots were captured in Microsoft Edge against the production server. Viewport checks use CSS dimensions; no physical handset testing is claimed.
