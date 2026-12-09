@@ -46,6 +46,7 @@
 [data-phase="dawn"] .map-mist { opacity: .73; }
 [data-phase="day"] .map-mist, [data-phase="sunset"] .map-mist { opacity: .23; }
 .world-frame[data-active="false"] .map-atmosphere * { animation-play-state: paused; }
+.world-frame[data-visible="false"] .map-atmosphere * { animation-play-state: paused; }
 .map-waypoint {
   z-index: 1; width: 28px; height: 13px; border: 2px solid #fff1a8;
   box-shadow: 0 0 8px #fbe17d; opacity: 0; animation: lake-ripple 1.18s ease-out;
@@ -58,7 +59,7 @@
 .map-pin { background: #23181be9; text-shadow: 0 1px 4px #251018; }
 .map-pin[data-next="true"] { border-color: #fff1a6; box-shadow: 0 0 0 3px #ffe89d6b, 0 4px 13px #21161975; }
 .map-pin[data-pending="true"] { background: #773144; }
-.map-pin[data-secondary="true"] { width: 37px; height: 37px; min-height: 0; padding: 0; justify-content: center; }
+.map-pin[data-secondary="true"] { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
 .map-pin[data-secondary="true"] .pin-name { display: none; }
 .map-pin[data-secondary="true"] .pin-emblem { width: 26px; height: 26px; text-shadow: none; }
 .map-pin .pin-emblem { text-shadow: none; }
@@ -232,7 +233,7 @@ html:has(.location-scene) { overflow: hidden; }
 }
 @media (max-width: 760px) {
   .world-frame { height: clamp(425px, 85vw, 500px); }
-  .map-pin[data-secondary="true"] { width: 34px; height: 34px; }
+  .map-pin[data-secondary="true"] { width: 44px; height: 44px; }
   .map-pin[data-secondary="true"] .pin-emblem { width: 23px; height: 23px; }
   .scene-bar { min-height: 55px; }
   .scene-location { font-size: 10px; }

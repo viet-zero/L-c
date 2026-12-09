@@ -6,7 +6,7 @@ import { type Stop, stops } from "./content";
 import { type Phase } from "./environment";
 import { journey, journeyReward } from "./journey";
 import type { Progress } from "./progress";
-import { sceneFor, type Moment } from "./scenes";
+import { sceneFor, sceneSkinFor, type Moment } from "./scenes";
 
 export default function LocationScene({ stop, progress, update, phase, sound, draft, share, back, visit, message, shareFallback }: {
   stop: Stop; progress: Progress; update: Dispatch<SetStateAction<Progress>>; phase: Phase; sound: boolean;
@@ -17,7 +17,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
   const [effect, setEffect] = useState<{ kind: Moment; count: number }>({ kind: "idle", count: 0 });
   const heading = useRef<HTMLHeadingElement>(null);
   const frame = useRef<HTMLElement>(null);
-  const [sceneArt, setSceneArt] = useState(config.art);
+  const [sceneArt, setSceneArt] = useState(sceneSkinFor(stop.id).assets[0]);
   const nearby = (config.nearby ?? []).flatMap(id => stops.filter(item => item.id === id));
   const inJourney = journey.findIndex(item => item.id === stop.id);
   const complete = journey.every(item => item.done(progress));
@@ -50,8 +50,9 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
     </header>
     <div className="scene-field">
       <div className="scene-landscape" data-moment={effect.kind}>
-        <img className="scene-painting" src={`/assets/${sceneArt}.webp`} alt="" onError={() => {
-          if (sceneArt !== stop.art) setSceneArt(stop.art);
+        <img className="scene-painting" src={sceneArt} alt="" onError={() => {
+          const fallback = `/assets/${stop.art}.webp`;
+          if (sceneArt !== fallback) setSceneArt(fallback);
         }} />
         <div className="scene-color" />
         <div className="scene-animation" key={effect.count} aria-hidden="true">

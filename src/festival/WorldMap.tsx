@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as MapPointer } from "react";
+import type { PointerEvent as MapPointer } from "react";
 import { stops, type Stop } from "./content";
 import MapActors, { walkerPosition, type Walk } from "./MapActors";
-import { nearestPath, pointDistance, walkRoute, type MapSkin, type Point } from "./world";
+import { locationRegistry, nearestPath, pointDistance, walkRoute, type MapSkin, type Point } from "./world";
 import { phases, type Phase, type TimeSetting } from "./environment";
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
@@ -25,21 +25,45 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
   const pendingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, setPending] = useState<Stop>();
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [visible, setVisible] = useState(true);
   const [camera, setCamera] = useState(reset);
+  const [mapImage, setMapImage] = useState(skin.image);
   const [waypoint, setWaypoint] = useState<Point>();
   const [walk, setWalk] = useState<Walk>(() => ({ route: [skin.paths[skin.start]], duration: 0, started: 0 }));
 
+  useEffect(() => {
+    const updateVisibility = () => setVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       if (!entry.contentRect.width) return;
       setSize({ width: entry.contentRect.width, height: entry.contentRect.height });
-      setCamera(reset);
+      setCamera(current => {
+        const mapWidth = entry.contentRect.width <= 600
+          ? entry.contentRect.width
+          : Math.max(entry.contentRect.width, entry.contentRect.height * skin.ratio);
+        const mapHeight = mapWidth / skin.ratio;
+        return {
+          x: clamp(current.x, -Math.max(0, (mapWidth * current.zoom - entry.contentRect.width) / 2), Math.max(0, (mapWidth * current.zoom - entry.contentRect.width) / 2)),
+          y: clamp(current.y, -Math.max(0, (mapHeight * current.zoom - entry.contentRect.height) / 2), Math.max(0, (mapHeight * current.zoom - entry.contentRect.height) / 2)),
+          zoom: current.zoom,
+        };
+      });
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const image = new Image();
+    image.onerror = () => setMapImage("/assets/lang-xuan-island.webp");
+    image.onload = () => setMapImage(skin.image);
+    image.src = skin.image;
+  }, [skin]);
   useEffect(() => () => { if (pendingTimer.current) clearTimeout(pendingTimer.current); }, []);
   useEffect(() => {
     if (active || !pendingTimer.current) return;
@@ -48,7 +72,7 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
     setPending(undefined);
   }, [active]);
 
-  const width = Math.max(size.width, size.height * skin.ratio);
+  const width = size.width <= 600 ? size.width : Math.max(size.width, size.height * skin.ratio);
   const height = width / skin.ratio;
   function bound(x: number, y: number, zoom: number) {
     const maxX = Math.max(0, (width * zoom - size.width) / 2);
@@ -57,11 +81,6 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
   }
   function zoomBy(amount: number) {
     setCamera(current => bound(current.x, current.y, clamp(current.zoom + amount, 1, 2.25)));
-  }
-  function pinX(point: Point, margin: number) {
-    if (!width || size.width > 760 || camera.zoom !== 1 || camera.x !== 0) return point.x;
-    const limit = ((width - size.width) / 2 + margin) / width * 100;
-    return clamp(point.x, limit, 100 - limit);
   }
   function travel(point: Point, stop?: Stop) {
     if (pendingTimer.current) clearTimeout(pendingTimer.current);
@@ -112,7 +131,7 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
     travel(skin.paths[nearestPath(skin, target)]);
   }
 
-  return <div className="world-frame" data-phase={phase} data-active={active}>
+  return <div className="world-frame" data-phase={phase} data-active={active} data-visible={visible}>
     <div className="map-window" ref={viewport} tabIndex={0} aria-label="Bản đồ làng xuân. Chạm đường làng để đi dạo hoặc chọn một điểm đến."
       onPointerDown={down} onPointerMove={move} onPointerUp={up}
       onPointerCancel={event => pointers.current.delete(event.pointerId)}
@@ -130,9 +149,9 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
         transform: `translate(calc(-50% + ${camera.x}px), calc(-50% + ${camera.y}px)) scale(${camera.zoom})`,
       }}>
         <div className="map-stage">
-          <div className="map-painting" style={{ backgroundImage: `url(${skin.image})` }} />
+          <div className="map-painting" style={{ backgroundImage: `url(${mapImage})` }} />
           {waypoint && <span className="map-waypoint" key={`${walk.started}`} style={{ left: `${waypoint.x}%`, top: `${waypoint.y}%` }} />}
-          <MapActors skin={skin} walk={walk} reduced={reduced} active={active} />
+          {active && visible && <MapActors skin={skin} walk={walk} reduced={reduced} active />}
         </div>
         <div className="map-atmosphere" aria-hidden="true">
           {skin.lanterns.map((p, i) => <i className="map-lamp" key={i} style={{ left: `${p.x}%`, top: `${p.y}%` }} />)}
@@ -140,14 +159,16 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
           {Array.from({ length: 8 }, (_, i) => <i className="map-petal" key={i} style={{ left: `${17 + i * 9}%`, animationDelay: `${-i * 1.05}s` }} />)}
           <div className="map-mist" />
         </div>
-        {skin.places.map(location => {
-          const stop = stops.find(item => item.id === location.id);
-          if (!stop) return null;
+        {skin.hotspots.map(hotspot => {
+          const location = skin.places.find(item => item.id === hotspot.locationId);
+          const registry = locationRegistry.find(item => item.id === hotspot.locationId && item.enabled);
+          const stop = stops.find(item => item.id === registry?.id);
+          if (!location || !stop) return null;
           const small = secondary.includes(stop.id);
           return <button type="button" className="map-pin" key={stop.id}
             data-visited={visited.includes(stop.id)} data-secondary={small}
             data-next={stop.id === suggested} data-pending={pending?.id === stop.id}
-            style={{ left: `${pinX(location.pin, small ? 22 : 66)}%`, top: `${location.pin.y}%`, "--counter-scale": 1 / camera.zoom } as CSSProperties}
+            style={{ left: `${(hotspot.x + hotspot.w / 2) * 100}%`, top: `${(hotspot.y + hotspot.h / 2) * 100}%` }}
             aria-label={`${stop.name} · ${stop.action}`} title={stop.name}
             onClick={() => travel(location.approach, stop)}>
             <span className="pin-emblem" aria-hidden="true">{stop.icon}</span><span className="pin-name">{location.label ?? stop.name}</span>

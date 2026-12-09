@@ -1,16 +1,18 @@
-import type { Stop } from "./content";
+import { stops, type Stop } from "./content";
+import type { MapSkinManifest } from "../contracts/loc";
 
 export type Point = { x: number; y: number };
 export type MapStop = { id: Stop["id"]; pin: Point; approach: Point; label?: string };
+export type MapHotspot = { locationId: Stop["id"]; x: number; y: number; w: number; h: number };
 export type Occlusion = { outline: Point[]; base: number };
 export type MapSkin = {
   name: string; image: string; ratio: number; start: number;
-  places: MapStop[]; paths: Point[]; links: [number, number][];
+  places: MapStop[]; hotspots: MapHotspot[]; paths: Point[]; links: [number, number][];
   actors: { sprite: "scholar" | "vendor" | "goat"; route: number[] }[];
   lanterns: Point[]; water: Point[]; occlusion: Occlusion[];
 };
 const p = (x: number, y: number): Point => ({ x, y });
-const place = (id: string, x: number, y: number, px: number, py: number, label?: string): MapStop =>
+const place = (id: Stop["id"], x: number, y: number, px: number, py: number, label?: string): MapStop =>
   ({ id, pin: p(x, y), approach: p(px, py), label });
 
 export const skins = {
@@ -19,6 +21,7 @@ export const skins = {
     image: "/assets/lang-xuan-island.webp",
     ratio: 1.5,
     start: 0,
+    hotspots: [] as MapHotspot[],
     places: [
       place("letters", 15, 32, 17, 37, "Nhà Ông Đồ"),
       place("market", 77, 29, 72, 37, "Chợ Tết"),
@@ -30,6 +33,10 @@ export const skins = {
       place("fortune", 29, 23, 31, 32, "Thiên Cơ Các"),
       place("luck", 61, 24, 60, 29, "Miếu Thần Tài"),
       place("incense", 87, 41, 83, 37, "Miếu An Nhiên"),
+      place("bau", 32, 65, 33, 69, "Chiếu Bầu Cua"),
+      place("lim", 69, 59, 66, 61, "Bến Quan Họ"),
+      place("choi", 39, 44, 39, 48, "Chòi Xuân"),
+      place("treasure", 12, 48, 17, 48, "Cổng Làng"),
     ],
     paths: [
       p(34, 72), p(39, 60), p(41, 52), p(49, 51), p(60, 51), p(67, 48), p(69, 40),
@@ -52,7 +59,8 @@ export const skins = {
     image: "/assets/lang-xuan.webp",
     ratio: 1.5,
     start: 0,
-    places: [
+    hotspots: [] as MapHotspot[],
+      places: [
       place("letters", 24, 34, 24, 50, "Nhà Ông Đồ"),
       place("market", 78, 35, 76, 48, "Chợ Tết"),
       place("lion", 25, 68, 35, 73, "Sân Hội Xuân"),
@@ -63,6 +71,10 @@ export const skins = {
       place("fortune", 35, 29, 34, 44, "Thiên Cơ Các"),
       place("luck", 64, 34, 63, 50, "Miếu Thần Tài"),
       place("incense", 86, 47, 76, 48, "Miếu An Nhiên"),
+      place("bau", 26, 56, 35, 62, "Chiếu Bầu Cua"),
+      place("lim", 53, 40, 55, 49, "Bến Quan Họ"),
+      place("choi", 34, 62, 37, 57, "Chòi Xuân"),
+      place("treasure", 13, 55, 24, 50, "Cổng Làng"),
     ],
     paths: [p(43, 70), p(35, 73), p(37, 57), p(24, 50), p(34, 44), p(48, 64), p(61, 53), p(63, 50), p(76, 48), p(80, 58), p(66, 57), p(59, 70)],
     links: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 4], [2, 0], [0, 5], [5, 6], [6, 7], [7, 8], [8, 9], [10, 9], [10, 6], [5, 11]],
@@ -75,6 +87,52 @@ export const skins = {
   },
 } satisfies Record<string, MapSkin>;
 export type SkinId = keyof typeof skins;
+
+/** Normalize the painted map's percentage coordinates at the public contract boundary. */
+export function mapSkinManifest(id: SkinId): MapSkinManifest {
+  const skin = skins[id];
+  return {
+    id, version: 1, background: skin.image, width: 1536, height: 1024, audio: null,
+    hotspots: skin.places.map(({ id: locationId, pin }) => {
+      const w = 0.09, h = 0.05;
+      return { locationId, x: pin.x / 100 - w / 2, y: pin.y / 100 - h / 2, w, h };
+    }),
+    layers: [{ id: "painting", kind: "background", asset: skin.image }, { id: "depth", kind: "foreground" },
+      { id: "time", kind: "lighting" }, { id: "weather", kind: "effect" }],
+  };
+}
+
+// Normalized hit areas travel with each skin and stay aligned with its painted buildings.
+for (const skin of Object.values(skins)) {
+  skin.hotspots = skin.places.map(({ id, pin }) => ({ locationId: id, x: pin.x / 100 - 0.0225, y: pin.y / 100 - 0.0225, w: 0.045, h: 0.045 }));
+}
+
+export const locationRegistry = stops.map(stop => ({
+  id: stop.id,
+  title: stop.name,
+  sceneId: stop.id,
+  activityIds: [stop.id],
+  enabled: true,
+}));
+
+export function validateSkins(assets: string[] = []) {
+  const issues: string[] = [];
+  const known = new Set(locationRegistry.map(location => location.id));
+  for (const [skinId, skin] of Object.entries(skins)) {
+    const seen = new Set<string>();
+    for (const hotspot of skin.hotspots ?? []) {
+      if (!known.has(hotspot.locationId)) issues.push(`${skinId}: unknown location ${hotspot.locationId}`);
+      if (seen.has(hotspot.locationId)) issues.push(`${skinId}: duplicate hotspot ${hotspot.locationId}`);
+      seen.add(hotspot.locationId);
+      if (hotspot.x < 0 || hotspot.y < 0 || hotspot.w <= 0 || hotspot.h <= 0 || hotspot.x + hotspot.w > 1 || hotspot.y + hotspot.h > 1) {
+        issues.push(`${skinId}: hotspot outside normalized bounds (${hotspot.locationId})`);
+      }
+    }
+    for (const id of known) if (!seen.has(id)) issues.push(`${skinId}: missing hotspot ${id}`);
+    if (assets.length && !assets.includes(skin.image.replace(/^\//, ""))) issues.push(`${skinId}: missing map asset ${skin.image}`);
+  }
+  return issues;
+}
 
 export const pointDistance = (a: Point, b: Point) => Math.hypot((a.x - b.x) * 1.5, a.y - b.y);
 

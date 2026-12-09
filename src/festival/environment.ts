@@ -17,7 +17,13 @@ export function useSky(setting: TimeSetting): Phase {
     }
     read();
     const timer = setInterval(read, 30000);
-    return () => clearInterval(timer);
+    document.addEventListener("visibilitychange", read);
+    window.addEventListener("focus", read);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", read);
+      window.removeEventListener("focus", read);
+    };
   }, []);
   return setting === "auto" ? clock : setting;
 }

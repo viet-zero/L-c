@@ -7,7 +7,7 @@ import { featured, fish, greetings, stops, type Stop } from "./content";
 import { initial, addUnique, pick, readProgress, writeProgress } from "./progress";
 import { tone } from "./audio";
 import { phases, useSky, type TimeSetting } from "./environment";
-import { skins, type SkinId } from "./world";
+import { skins, validateSkins, type SkinId } from "./world";
 import { journey, journeyReward } from "./journey";
 import { sceneFor } from "./scenes";
 
@@ -21,6 +21,7 @@ export default function Festival() {
   const [hydrated, setHydrated] = useState(false);
   const [sound, setSound] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const [savePower, setSavePower] = useState(false);
   const [skin, setSkin] = useState<SkinId>("island");
   const [time, setTime] = useState<TimeSetting>("auto");
   const phase = useSky(time);
@@ -38,11 +39,17 @@ export default function Festival() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    const skinIssues = validateSkins(["assets/lang-xuan-island.webp", "assets/lang-xuan.webp"]);
+    if (skinIssues.length) {
+      console.error("Invalid map skin configuration", skinIssues);
+      setSkin("island");
+    }
     setProgress(readProgress());
     try {
       setSound(localStorage.getItem("loc-sound") === "on");
       const setting = localStorage.getItem("loc-reduced");
       setReduced(setting ? setting === "on" : matchMedia("(prefers-reduced-motion: reduce)").matches);
+      setSavePower(localStorage.getItem("loc-save-power") === "on");
       if (localStorage.getItem("loc-skin") === "lakeside") setSkin("lakeside");
       const storedTime = localStorage.getItem("loc-time");
       if (storedTime && Object.hasOwn(phases, storedTime)) setTime(storedTime as TimeSetting);
@@ -52,6 +59,25 @@ export default function Festival() {
       void navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
     return () => { if (toastTimer.current) clearTimeout(toastTimer.current); };
+  }, []);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const scene = params.get("scene");
+    if (!scene) return;
+    const stop = stops.find(item => item.id === scene);
+    if (stop) setDestination(stop);
+    else {
+      notify("Không tìm thấy cảnh này. Đã trở về bản đồ làng.");
+      params.delete("scene");
+      const query = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    }
+    const onPopState = () => {
+      const current = new URLSearchParams(window.location.search).get("scene");
+      setDestination(stops.find(item => item.id === current) ?? null);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
   useEffect(() => { if (hydrated) writeProgress(progress); }, [progress, hydrated]);
   const rideComplete = journey.every(item => item.done(progress));
@@ -84,9 +110,21 @@ export default function Festival() {
     tone(sceneFor(stop.id).sound, sound);
     setProgress(current => ({ ...current, visited: addUnique(current.visited, stop.id) }));
     setDestination(stop);
+    const params = new URLSearchParams(window.location.search);
+    params.set("scene", stop.id);
+    window.history.pushState({ scene: stop.id }, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
   }
   function closeScene() {
     setDestination(null);
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("scene")) {
+      if (window.history.state?.scene) window.history.back();
+      else {
+        params.delete("scene");
+        const query = params.toString();
+        window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+      }
+    }
     setToast("");
     setShareFallback("");
     requestAnimationFrame(() => {
@@ -107,6 +145,10 @@ export default function Festival() {
     else setReduced(value);
     try { localStorage.setItem(`loc-${type}`, value ? "on" : "off"); } catch { /* Session preference still applies. */ }
   }
+  function updateSavePower(value: boolean) {
+    setSavePower(value);
+    try { localStorage.setItem("loc-save-power", value ? "on" : "off"); } catch { /* Session preference still applies. */ }
+  }
   async function share(text: string) {
     const payload = `${text}\n— LỘC · Vạn Giới Khai Xuân`;
     if (navigator.share) {
@@ -122,7 +164,7 @@ export default function Festival() {
   const cards = expanded ? stops.filter(stop => category === "Tất cả" || stop.category === category) : firstStops;
   const nextStop = journey.find(item => !item.done(progress));
 
-  return <div className="loc" data-reduced={reduced}>
+  return <div className="loc" data-reduced={reduced || savePower}>
     <div inert={Boolean(destination)}>
     <header className="site-header">
       <div className="header-inner">
@@ -150,7 +192,7 @@ export default function Festival() {
         </div>
         <p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p>
       </div>
-      <WorldMap key={skin} onVisit={visit} visited={progress.visited} reduced={reduced} active={!destination}
+      <WorldMap key={skin} onVisit={visit} visited={progress.visited} reduced={reduced || savePower} active={!destination}
         skin={skins[skin]} phase={phase} time={time} setTime={updateTime} suggested={nextStop?.id} />
       </div>
       <div className="map-footer">
@@ -247,6 +289,7 @@ export default function Festival() {
             </label>
             <label><span><b>Âm thanh</b><small>Tiếng trống và hiệu ứng tương tác.</small></span><input type="checkbox" checked={sound} onChange={event => setPreference("sound", event.target.checked)} /></label>
             <label><span><b>Giảm chuyển động</b><small>Tắt chuyển động nền và hiệu ứng dài.</small></span><input type="checkbox" checked={reduced} onChange={event => setPreference("reduced", event.target.checked)} /></label>
+            <label><span><b>Tiết kiệm pin</b><small>Tạm dừng hoạt ảnh nhân vật và hiệu ứng nền.</small></span><input type="checkbox" checked={savePower} onChange={event => updateSavePower(event.target.checked)} /></label>
           </div>}
           {shareFallback && <div className="share-fallback"><label className="field-label" htmlFor="share-copy">Sao chép lời chúc bên dưới</label>
             <textarea id="share-copy" readOnly value={shareFallback} onFocus={event => event.currentTarget.select()} /></div>}
