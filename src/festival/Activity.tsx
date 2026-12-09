@@ -5,6 +5,9 @@ import { fish, fortunes, greetings, words, type Stop } from "./content";
 import { addUnique, pick, vietnamDay, type Progress } from "./progress";
 import { tone } from "./audio";
 import type { Moment } from "./scenes";
+import FortuneActivity from "./fortune/FortuneActivity";
+import type { ActivityId } from "../contracts/loc";
+import { activityDefinitions } from "../contracts/activities";
 
 type Props = {
   stop: Stop; state: Progress; update: Dispatch<SetStateAction<Progress>>;
@@ -27,17 +30,35 @@ function Shake({ action, title }: { action: () => void; title: string }) {
   const [hint, setHint] = useState("");
   const handler = useRef<((event: DeviceMotionEvent) => void) | null>(null);
   const mounted = useRef(false);
+  const lastTrigger = useRef(0);
+  const baseline = useRef<{ beta: number; gamma: number } | null>(null);
   const timer = useTimer();
   function stop() {
     if (handler.current) window.removeEventListener("devicemotion", handler.current);
+    window.removeEventListener("deviceorientation", orientationHandler);
     handler.current = null;
+    baseline.current = null;
     timer.clear();
+  }
+  function trigger() {
+    const now = Date.now();
+    if (now - lastTrigger.current < 1200) return;
+    lastTrigger.current = now;
+    stop(); setHint(""); action();
+  }
+  function orientationHandler(event: DeviceOrientationEvent) {
+    if (event.beta == null || event.gamma == null) return;
+    if (!baseline.current) { baseline.current = { beta: event.beta, gamma: event.gamma }; return; }
+    const delta = Math.hypot(event.beta - baseline.current.beta, event.gamma - baseline.current.gamma);
+    if (delta >= 12) trigger();
+    else baseline.current = { beta: event.beta, gamma: event.gamma };
   }
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
       if (handler.current) window.removeEventListener("devicemotion", handler.current);
+      window.removeEventListener("deviceorientation", orientationHandler);
     };
   }, []);
   async function enable() {
@@ -47,16 +68,15 @@ function Shake({ action, title }: { action: () => void; title: string }) {
       if (!window.isSecureContext || !motion) throw new Error("unavailable");
       if (motion.requestPermission && await motion.requestPermission() !== "granted") throw new Error("denied");
       if (!mounted.current) return;
-      setHint("Lắc nhẹ điện thoại trong 8 giây tới.");
+      setHint("Nghiêng nhẹ hoặc lắc nhẹ trong 8 giây tới.");
       handler.current = event => {
         const { acceleration } = event;
-        if (!acceleration || Math.hypot(acceleration.x ?? 0, acceleration.y ?? 0, acceleration.z ?? 0) < 12) return;
-        stop();
-        setHint("");
-        action();
+        if (!acceleration || Math.hypot(acceleration.x ?? 0, acceleration.y ?? 0, acceleration.z ?? 0) < 2.5) return;
+        trigger();
       };
       window.addEventListener("devicemotion", handler.current);
-      timer.schedule(() => { stop(); setHint("Chưa nhận được chuyển động. Bạn có thể chạm nút bên trái."); }, 8000);
+      window.addEventListener("deviceorientation", orientationHandler);
+      timer.schedule(() => { stop(); setHint("Chưa nhận được chuyển động. Dùng nút chạm hoặc kéo để tiếp tục."); }, 8000);
     } catch {
       if (mounted.current) setHint("Cảm biến chưa sẵn sàng. Bạn có thể chạm nút bên trái.");
     }
@@ -64,19 +84,6 @@ function Shake({ action, title }: { action: () => void; title: string }) {
   return <><div className="action-row"><button className="primary" data-scene-action onClick={() => { stop(); setHint(""); action(); }}>{title}</button>
     <button className="outline" onClick={() => void enable()}>Dùng cảm biến lắc</button></div>
     {hint && <p className="subtle" role="status">{hint}</p>}</>;
-}
-
-function Fortune({ update, sound, moment }: Props) {
-  const [card, setCard] = useState<typeof fortunes[number]>();
-  return <><Shake title="Chạm để rút quẻ" action={() => {
-    const next = pick(fortunes);
-    tone(3, sound);
-    setCard(next);
-    moment("draw");
-    update(p => ({ ...p, fortunes: addUnique(p.fortunes, next.name) }));
-  }} />
-  {card && <Result><span className="overline">QUẺ SÁNG TÁC</span><h3>{card.name}</h3><p className="verse">{card.verse}</p><p>{card.action}</p></Result>}
-  <p className="subtle">Quẻ Khai Xuân là lời gợi ý để suy ngẫm đầu năm.</p></>;
 }
 
 function Letters({ update, share, sound }: Props) {
@@ -244,7 +251,14 @@ function Incense({ sound, moment }: Props) {
 
 function Luck({ sound, share, moment }: Props) {
   const [message, setMessage] = useState("");
-  return <><Shake title="Chạm để lắc cây" action={() => { setMessage(pick(greetings)); moment("shake"); tone(3, sound); }} />
+  const [joy, setJoy] = useState(0);
+  function bless() { setMessage(pick(greetings)); setJoy(value => Math.min(100, value + 17)); moment("shake"); tone(3, sound); }
+  return <><div className="thantai-scene" aria-label="Cảnh Thần Tài, cây tiền và tụ bảo bồn">
+      <div className="money-tree" aria-hidden="true"><span className="tree-crown">✿</span><span className="tree-trunk">♣</span><i>◈</i><i>✦</i><i>◈</i><i>✦</i></div>
+      <div className="treasure-basin" aria-hidden="true">◈ ◈ ◈</div>
+      <div className="joy-meter"><label htmlFor="joy-meter">Thang đo vui vẻ · {joy}/100</label><meter id="joy-meter" min="0" max="100" value={joy}>{joy}</meter></div>
+    </div><p className="subtle">Thang đo chỉ ghi nhận niềm vui trong cảnh, không dự báo tài lộc hay kết quả tương lai.</p>
+    <Shake title="Chạm để rung cây tiền" action={bless} />
     {message && <Result><p>{message}</p><button className="outline" onClick={() => void share(message)}>Chia sẻ lời chúc</button></Result>}</>;
 }
 
@@ -306,13 +320,13 @@ function Pet({ state, update, sound }: Props) {
   </>;
 }
 
-const activities: Record<string, React.ComponentType<Props>> = {
+const activities: Record<ActivityId, React.ComponentType<Props>> = {
   letters: Letters, market: Market, lion: Lion, lantern: Wish, tree: Wish, fishing: Fishing,
-  fortune: Fortune, luck: Luck, incense: Incense, bau: BauCua, lim: Puzzle, choi: Puzzle,
+  fortune: FortuneActivity, luck: Luck, incense: Incense, bau: BauCua, lim: Puzzle, choi: Puzzle,
   pet: Pet, treasure: Puzzle,
 };
 export default function Activity(props: Props) {
-  const Component = activities[props.stop.id];
+  const Component = activities[activityDefinitions[props.stop.id].id];
   return <Component {...props} />;
 }
 
