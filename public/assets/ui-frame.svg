@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4D996"/><stop offset=".48" stop-color="#A96A37"/><stop offset="1" stop-color="#E7C67C"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="20" y1="20" x2="490" y2="490" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8E8"/><stop offset="1" stop-color="#F4E4C5"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="30" fill="url(#paper)" stroke="#7F2937" stroke-width="12"/>
+  <rect x="24" y="24" width="464" height="464" rx="21" stroke="url(#gold)" stroke-width="5"/>
+  <rect x="37" y="37" width="438" height="438" rx="15" stroke="#B7834E" stroke-width="1.5"/>
+  <g stroke="url(#gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M39 114V64q0-25 25-25h50M39 86l22-22M39 62l23 23M87 39 64 62M39 472v-50q0-25 25-25h50M39 450l22-22M39 426l23 23M87 403l-23 23"/>
+    <path d="M473 114V64q0-25-25-25h-50M473 86l-22-22M473 62l-23 23M425 39l23 23M473 472v-50q0-25-25-25h-50M473 450l-22-22M473 426l-23 23M425 403l23 23"/>
+  </g>
+  <g fill="#D4AD59" stroke="#8D1C2B" stroke-width="2">
+    <path d="M62 50c8-12 16-12 24 0-8 12-16 12-24 0Zm-12 12c12-8 12-16 0-24-12 8-12 16 0 24Zm36 0c12-8 12-16 0-24-12 8-12 16 0 24Z"/>
+    <path d="M426 50c8-12 16-12 24 0-8 12-16 12-24 0Zm-12 12c12-8 12-16 0-24-12 8-12 16 0 24Zm36 0c12-8 12-16 0-24-12 8-12 16 0 24Z"/>
+    <path d="M62 462c8-12 16-12 24 0-8 12-16 12-24 0Zm-12-12c12-8 12-16 0-24-12 8-12 16 0 24Zm36 0c12-8 12-16 0-24-12 8-12 16 0 24Z"/>
+    <path d="M426 462c8-12 16-12 24 0-8 12-16 12-24 0Zm-12-12c12-8 12-16 0-24-12 8-12 16 0 24Zm36 0c12-8 12-16 0-24-12 8-12 16 0 24Z"/>
+  </g>
+</svg>
