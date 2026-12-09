@@ -1,5 +1,5 @@
 import { apiRoute, requireAdmin } from "@/lib/api-handler";
-import { requireSameOrigin, requireUser, rest, rpc } from "@/lib/supabase";
+import { requireSameOrigin, rest, rpc } from "@/lib/supabase";
 
 export async function GET(request: Request) {
   return apiRoute(async () => {

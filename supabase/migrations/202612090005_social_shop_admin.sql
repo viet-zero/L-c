@@ -1,34 +1,7 @@
--- Wave 1 social mailbox, privacy settings, reports, and server controlled admin content.
--- Extends the existing 202612090003 account/friend/shop schema without duplicating it.
+-- Wave 1 admin content/versioning and small additions to the existing 003 social/shop schema.
+-- Friend, report, inbox, inventory, and shop tables/RPCs already live in 202612090003_account_progress_inventory.sql.
 
-alter table public.loc_profiles
-  add column if not exists public_space_enabled boolean not null default false,
-  add column if not exists allow_friend_visits boolean not null default false;
-alter table public.loc_item_catalog
-  add column if not exists category text not null default 'collectible' check(category in ('outfit','decoration','pet_food','fish_tank','fish','collectible')),
-  add column if not exists description text not null default '' check(char_length(description)<=300),
-  add column if not exists asset text not null default '';
-alter table public.loc_item_gifts add column if not exists greeting text not null default '' check(char_length(greeting)<=140);
-
-create table public.loc_inbox (
- id bigint generated always as identity primary key,
- recipient_id uuid not null references public.loc_profiles(id) on delete cascade,
- sender_id uuid references public.loc_profiles(id) on delete set null,
- kind text not null check(kind in ('xu','item','friend','system')),
- payload jsonb not null default '{}'::jsonb,
- created_at timestamptz not null default now(),
- read_at timestamptz
-);
-create index loc_inbox_recipient on public.loc_inbox(recipient_id,created_at desc);
-create table public.loc_user_reports (
- id bigint generated always as identity primary key,
- reporter_id uuid not null references public.loc_profiles(id) on delete cascade,
- reported_id uuid not null references public.loc_profiles(id) on delete cascade,
- category text not null check(category in ('harassment','spam','impersonation','other')),
- details text not null default '' check(char_length(details)<=500),
- status text not null default 'open' check(status in ('open','reviewing','resolved','dismissed')),
- created_at timestamptz not null default now(), check(reporter_id<>reported_id)
-);
+alter table public.loc_social_reports add column status text not null default 'open' check(status in ('open','reviewing','resolved','dismissed'));
 create table public.loc_admins(user_id uuid primary key references public.loc_profiles(id) on delete cascade,granted_at timestamptz not null default now());
 create table public.loc_admin_content (
  id bigint generated always as identity primary key,
@@ -47,89 +20,63 @@ create table public.loc_admin_audit (
  content_type text, content_key text, version integer, details jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now()
 );
-
-alter table public.loc_inbox enable row level security;
-alter table public.loc_user_reports enable row level security;
 alter table public.loc_admins enable row level security;
 alter table public.loc_admin_content enable row level security;
 alter table public.loc_admin_audit enable row level security;
-revoke all on public.loc_inbox,public.loc_user_reports,public.loc_admins,public.loc_admin_content,public.loc_admin_audit from anon,authenticated;
-grant select on public.loc_inbox,public.loc_user_reports to authenticated;
+revoke all on public.loc_admins,public.loc_admin_content,public.loc_admin_audit from anon,authenticated;
 grant select on public.loc_admins to authenticated;
 grant select on public.loc_admin_content to anon,authenticated;
-create policy loc_inbox_owner on public.loc_inbox for select to authenticated using(recipient_id=(select auth.uid()));
-create policy loc_report_owner on public.loc_user_reports for select to authenticated using(reporter_id=(select auth.uid()));
-create policy loc_admin_owner on public.loc_admins for select to authenticated using(user_id=(select auth.uid()));
-create policy loc_admin_published on public.loc_admin_content for select to anon,authenticated using(status='published');
+create policy loc_admin_self on public.loc_admins for select to authenticated using(user_id=(select auth.uid()));
+create policy loc_content_published on public.loc_admin_content for select to anon,authenticated using(status='published');
 
 create function public.loc_is_admin() returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.loc_admins where user_id=auth.uid()); $$;
 revoke all on function public.loc_is_admin() from public,anon;
 grant execute on function public.loc_is_admin() to authenticated;
 create policy loc_admin_content_read_all on public.loc_admin_content for select to authenticated using(public.loc_is_admin());
 
-create function public.loc_inbox_transfer() returns trigger language plpgsql security definer set search_path='' as $$
-begin insert into public.loc_inbox(recipient_id,sender_id,kind,payload) values(new.recipient_id,new.sender_id,'xu',jsonb_build_object('amount',new.amount,'greeting',new.greeting,'transferId',new.id)); return new; end $$;
-create trigger loc_transfer_inbox after insert on public.loc_transfers for each row execute function public.loc_inbox_transfer();
-create function public.loc_inbox_item_gift() returns trigger language plpgsql security definer set search_path='' as $$
-begin insert into public.loc_inbox(recipient_id,sender_id,kind,payload) values(new.recipient_id,new.sender_id,'item',jsonb_build_object('giftId',new.id,'itemId',new.item_id,'quantity',new.quantity,'greeting',new.greeting)); return new; end $$;
-create trigger loc_item_gift_inbox after insert on public.loc_item_gifts for each row execute function public.loc_inbox_item_gift();
-create function public.loc_inbox_friend_request() returns trigger language plpgsql security definer set search_path='' as $$
-declare recipient uuid;
-begin
- if tg_op='INSERT' then recipient:=new.recipient_id; insert into public.loc_inbox(recipient_id,sender_id,kind,payload) values(recipient,new.requester_id,'friend',jsonb_build_object('event','request'));
- elsif old.accepted_at is null and new.accepted_at is not null then recipient:=new.requester_id; insert into public.loc_inbox(recipient_id,sender_id,kind,payload) values(recipient,new.recipient_id,'friend',jsonb_build_object('event','accepted'));
- end if; return new;
-end $$;
-create trigger loc_friend_request_inbox after insert or update on public.loc_friend_requests for each row execute function public.loc_inbox_friend_request();
-
-create function public.loc_block_player(player_code text) returns void language plpgsql security definer set search_path='' as $$
+create or replace function public.loc_unblock_player(player_code text) returns boolean language plpgsql security definer set search_path='' as $$
 declare actor uuid:=auth.uid(); target uuid;
-begin if actor is null then raise exception 'authentication_required'; end if; select id into target from public.loc_profiles where public_id=player_code; if target is null or target=actor then raise exception 'invalid_block'; end if;
- insert into public.loc_user_blocks(blocker_id,blocked_id) values(actor,target) on conflict do nothing;
- delete from public.loc_friendships where player_low=least(actor,target) and player_high=greatest(actor,target);
- delete from public.loc_friend_requests where (requester_id=actor and recipient_id=target) or (requester_id=target and recipient_id=actor);
-end $$;
-create function public.loc_unblock_player(player_code text) returns void language plpgsql security definer set search_path='' as $$
-declare target uuid;
-begin select id into target from public.loc_profiles where public_id=player_code; if target is null then raise exception 'recipient_not_found'; end if; delete from public.loc_user_blocks where blocker_id=auth.uid() and blocked_id=target; end $$;
-create function public.loc_report_player(player_code text,report_category text,report_details text default '') returns bigint language plpgsql security definer set search_path='' as $$
-declare actor uuid:=auth.uid(); target uuid; report_id bigint;
-begin if actor is null then raise exception 'authentication_required'; end if; select id into target from public.loc_profiles where public_id=player_code;
- if target is null or target=actor or report_category not in('harassment','spam','impersonation','other') or char_length(coalesce(report_details,''))>500 then raise exception 'invalid_report'; end if;
- insert into public.loc_user_reports(reporter_id,reported_id,category,details) values(actor,target,report_category,coalesce(report_details,'')) returning id into report_id; return report_id;
-end $$;
-create function public.loc_remove_friend(player_code text) returns void language plpgsql security definer set search_path='' as $$
-declare target uuid;
-begin select id into target from public.loc_profiles where public_id=player_code; if target is null then raise exception 'recipient_not_found'; end if; delete from public.loc_friendships where player_low=least(auth.uid(),target) and player_high=greatest(auth.uid(),target); delete from public.loc_friend_requests where (requester_id=auth.uid() and recipient_id=target) or (requester_id=target and recipient_id=auth.uid()); end $$;
-create function public.loc_set_space(is_public boolean,friend_visits boolean) returns void language plpgsql security definer set search_path='' as $$
-begin if auth.uid() is null then raise exception 'authentication_required'; end if; update public.loc_profiles set public_space_enabled=is_public,allow_friend_visits=friend_visits where id=auth.uid(); end $$;
-create function public.loc_set_space_settings(is_public boolean,friend_visits boolean,new_display_name text) returns void language plpgsql security definer set search_path='' as $$
 begin
- if auth.uid() is null then raise exception 'authentication_required'; end if;
- if new_display_name is null or char_length(trim(new_display_name)) not between 2 and 32 then raise exception 'invalid_profile'; end if;
- update public.loc_profiles set public_space_enabled=is_public,allow_friend_visits=friend_visits,display_name=trim(new_display_name) where id=auth.uid();
-end $$;
-create function public.loc_view_space(player_code text) returns jsonb language plpgsql stable security definer set search_path='' as $$
-declare target uuid; result jsonb;
-begin
- if auth.uid() is null then raise exception 'authentication_required'; end if;
- select id into target from public.loc_profiles where public_id=player_code and public_space_enabled;
- if target is null then raise exception 'space_unavailable'; end if;
- if target<>auth.uid() and (not exists(select 1 from public.loc_profiles where id=target and allow_friend_visits) or not exists(select 1 from public.loc_friendships where player_low=least(auth.uid(),target) and player_high=greatest(auth.uid(),target))) then raise exception 'space_private'; end if;
- select jsonb_build_object('publicId',p.public_id,'displayName',p.display_name,'avatarId',p.avatar_id,'progress',coalesce(g.data,'{}'::jsonb),'inventory',coalesce((select jsonb_agg(jsonb_build_object('itemId',i.item_id,'name',c.display_name,'category',c.category,'asset',c.asset,'quantity',i.quantity)) from public.loc_inventory i join public.loc_item_catalog c using(item_id) where i.player_id=target and i.quantity>0),'[]'::jsonb)) into result from public.loc_profiles p left join public.loc_progress g on g.player_id=p.id where p.id=target;
- return result;
+ if actor is null then raise exception 'authentication_required'; end if;
+ select id into target from public.loc_profiles where public_id=player_code;
+ if target is null then raise exception 'recipient_not_found'; end if;
+ delete from public.loc_user_blocks where blocker_id=actor and blocked_id=target;
+ return true;
 end $$;
 
-create function public.loc_gift_item_message(player_code text,item text,item_count integer,idempotency_key uuid,note text default '') returns uuid language plpgsql security definer set search_path='' as $$
-declare gift_id uuid;
+-- Friend request notifications share the existing outbox/read-receipt contract.
+create function public.loc_enqueue_friend_events() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if char_length(coalesce(note,''))>140 then raise exception 'invalid_item_gift'; end if;
- gift_id:=public.loc_gift_item(player_code,item,item_count,idempotency_key);
- update public.loc_item_gifts set greeting=coalesce(note,'') where id=gift_id and (greeting='' or greeting=coalesce(note,''));
- if not found then raise exception 'idempotency_conflict'; end if;
- update public.loc_inbox set payload=jsonb_set(payload,'{greeting}',to_jsonb(coalesce(note,'')),true) where (payload->>'giftId')=gift_id::text;
- return gift_id;
+ if tg_op='INSERT' then
+  insert into public.loc_notification_outbox(recipient_id,event_type,payload) values(new.recipient_id,'friend.request.received',jsonb_build_object('playerId',(select public_id from public.loc_profiles where id=new.requester_id)));
+ elsif old.accepted_at is null and new.accepted_at is not null then
+  insert into public.loc_notification_outbox(recipient_id,event_type,payload) values(new.requester_id,'friend.request.accepted',jsonb_build_object('playerId',(select public_id from public.loc_profiles where id=new.recipient_id)));
+ end if;
+ return new;
 end $$;
+create trigger loc_friend_request_outbox after insert or update on public.loc_friend_requests for each row execute function public.loc_enqueue_friend_events();
+
+create or replace function public.loc_enqueue_item_gift()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.loc_notification_outbox(recipient_id,event_type,payload)
+  values(new.recipient_id,'inventory.gift.received',jsonb_build_object('giftId',new.id,'itemId',new.item_id,'quantity',new.quantity,'message',new.message));
+  return new;
+end;
+$$;
+
+create or replace function public.loc_enqueue_transfer_events()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.sender_id is not null and new.recipient_id is not null then
+    insert into public.loc_audit_events(actor_id,event_type,reference_id)
+    values(new.sender_id,'wallet.transfer',new.id::text);
+    insert into public.loc_notification_outbox(recipient_id,event_type,payload)
+    values(new.recipient_id,'wallet.transfer.received',jsonb_build_object('transferId',new.id,'message',new.greeting));
+  end if;
+  return new;
+end;
+$$;
 
 create function public.loc_admin_write(content_kind text,content_slug text,content jsonb) returns integer language plpgsql security definer set search_path='' as $$
 declare actor uuid:=auth.uid(); next_version integer;
@@ -159,19 +106,36 @@ begin
  if candidate.content_type='reward' and (jsonb_typeof(candidate.payload->'cap')<>'number' or (candidate.payload->>'cap')::integer<0 or (candidate.payload->>'cap')::integer>1000) then raise exception 'invalid_reward'; end if;
  update public.loc_admin_content set status='rolled_back' where content_type=content_kind and content_key=content_slug and status='published';
  update public.loc_admin_content set status='published' where id=candidate.id;
- if candidate.content_type='item' then insert into public.loc_item_catalog(item_id,display_name,price,tradeable,enabled,category,description,asset) values(candidate.content_key,candidate.payload->>'name',(candidate.payload->>'price')::integer,coalesce((candidate.payload->>'tradeable')::boolean,true),true,candidate.payload->>'category',coalesce(candidate.payload->>'description',''),coalesce(candidate.payload->>'asset','')) on conflict(item_id) do update set display_name=excluded.display_name,price=excluded.price,tradeable=excluded.tradeable,enabled=true,category=excluded.category,description=excluded.description,asset=excluded.asset;
+ if candidate.content_type='item' then insert into public.loc_item_catalog(item_id,display_name,price,tradeable,enabled,category,description,asset) values(candidate.content_key,candidate.payload->>'name',(candidate.payload->>'price')::integer,coalesce((candidate.payload->>'tradeable')::boolean,true),true,candidate.payload->>'category',coalesce(candidate.payload->>'description',''),coalesce(candidate.payload->>'asset','/assets/items-atlas.webp')) on conflict(item_id) do update set display_name=excluded.display_name,price=excluded.price,tradeable=excluded.tradeable,enabled=true,category=excluded.category,description=excluded.description,asset=excluded.asset;
  end if;
  insert into public.loc_admin_audit(actor_id,action,content_type,content_key,version) values(actor,'publish',content_kind,content_slug,target_version);
 end $$;
 create function public.loc_admin_rollback(content_kind text,content_slug text,target_version integer) returns void language plpgsql security definer set search_path='' as $$
 begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; perform public.loc_admin_publish(content_kind,content_slug,target_version); insert into public.loc_admin_audit(actor_id,action,content_type,content_key,version) values(auth.uid(),'rollback',content_kind,content_slug,target_version); end $$;
-create function public.loc_admin_reports() returns setof public.loc_user_reports language plpgsql stable security definer set search_path='' as $$
-begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; return query select * from public.loc_user_reports order by created_at desc limit 200; end $$;
+create function public.loc_admin_reports() returns setof public.loc_social_reports language plpgsql stable security definer set search_path='' as $$
+begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; return query select * from public.loc_social_reports order by created_at desc limit 200; end $$;
 create function public.loc_admin_report_update(report_id bigint,new_status text) returns void language plpgsql security definer set search_path='' as $$
-begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; if new_status not in('reviewing','resolved','dismissed') then raise exception 'invalid_report_status'; end if; update public.loc_user_reports set status=new_status where id=report_id; insert into public.loc_admin_audit(actor_id,action,details) values(auth.uid(),'report.update',jsonb_build_object('reportId',report_id,'status',new_status)); end $$;
+begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; if new_status not in('reviewing','resolved','dismissed') then raise exception 'invalid_report_status'; end if; update public.loc_social_reports set status=new_status where id=report_id; insert into public.loc_admin_audit(actor_id,action,details) values(auth.uid(),'report.update',jsonb_build_object('reportId',report_id,'status',new_status)); end $$;
 create function public.loc_admin_audit_list() returns setof public.loc_admin_audit language plpgsql stable security definer set search_path='' as $$
 begin if auth.uid() is null or not exists(select 1 from public.loc_admins where user_id=auth.uid()) then raise exception 'admin_required'; end if; return query select * from public.loc_admin_audit order by created_at desc limit 200; end $$;
 
-revoke all on function public.loc_block_player(text),public.loc_unblock_player(text),public.loc_report_player(text,text,text),public.loc_remove_friend(text),public.loc_set_space(boolean,boolean),public.loc_set_space_settings(boolean,boolean,text),public.loc_view_space(text),public.loc_gift_item_message(text,text,integer,uuid,text),public.loc_admin_write(text,text,jsonb),public.loc_admin_publish(text,text,integer),public.loc_admin_rollback(text,text,integer),public.loc_admin_reports(),public.loc_admin_report_update(bigint,text),public.loc_admin_audit_list() from public,anon;
-grant execute on function public.loc_block_player(text),public.loc_unblock_player(text),public.loc_report_player(text,text,text),public.loc_remove_friend(text),public.loc_set_space(boolean,boolean),public.loc_set_space_settings(boolean,boolean,text),public.loc_view_space(text),public.loc_gift_item_message(text,text,integer,uuid,text) to authenticated;
+-- The existing public profile RPC returns consent-filtered progress. Extend it with verified inventory contents.
+drop function public.loc_public_profile(text);
+create function public.loc_public_profile(player_code text)
+returns table(public_id text,display_name text,avatar_id text,progress jsonb,inventory jsonb)
+language plpgsql security definer set search_path='' as $$
+declare actor uuid:=auth.uid(); profile public.loc_profiles; safe_progress jsonb;
+begin
+ select * into profile from public.loc_profiles p where p.public_id=player_code;
+ if not found then raise exception 'recipient_not_found'; end if;
+ if actor is distinct from profile.id and not profile.public_space_enabled and (actor is null or not profile.allow_friend_visits or not exists(select 1 from public.loc_friendships f where f.player_low=least(actor,profile.id) and f.player_high=greatest(actor,profile.id))) then raise exception 'profile_private'; end if;
+ if actor is not null and exists(select 1 from public.loc_user_blocks b where (b.blocker_id=actor and b.blocked_id=profile.id) or (b.blocker_id=profile.id and b.blocked_id=actor)) then raise exception 'profile_private'; end if;
+ select jsonb_build_object('visited',coalesce(p.data->'visited','[]'::jsonb),'letters',coalesce(p.data->'letters','[]'::jsonb),'fortunes',coalesce(p.data->'fortunes','[]'::jsonb),'fish',coalesce(p.data->'fish','{}'::jsonb),'treasures',coalesce(p.data->'treasures','[]'::jsonb),'wishes',coalesce(p.data->'wishes','[]'::jsonb),'petName',coalesce(p.data->'petName','"Bé Mùi"'::jsonb),'petCare',coalesce(p.data->'petCare','0'::jsonb)) into safe_progress from public.loc_progress p where p.player_id=profile.id;
+ return query select profile.public_id,profile.display_name,profile.avatar_id,coalesce(safe_progress,'{}'::jsonb),coalesce((select jsonb_agg(jsonb_build_object('item_id',i.item_id,'name',c.display_name,'category',c.category,'asset',c.asset,'quantity',i.quantity)) from public.loc_inventory i join public.loc_item_catalog c using(item_id) where i.player_id=profile.id and i.quantity>0),'[]'::jsonb);
+end $$;
+
+revoke all on function public.loc_unblock_player(text),public.loc_is_admin(),public.loc_admin_write(text,text,jsonb),public.loc_admin_publish(text,text,integer),public.loc_admin_rollback(text,text,integer),public.loc_admin_reports(),public.loc_admin_report_update(bigint,text),public.loc_admin_audit_list() from public,anon;
+grant execute on function public.loc_unblock_player(text) to authenticated;
+grant execute on function public.loc_is_admin() to authenticated;
 grant execute on function public.loc_admin_write(text,text,jsonb),public.loc_admin_publish(text,text,integer),public.loc_admin_rollback(text,text,integer),public.loc_admin_reports(),public.loc_admin_report_update(bigint,text),public.loc_admin_audit_list() to authenticated;
+grant execute on function public.loc_public_profile(text) to anon,authenticated;
