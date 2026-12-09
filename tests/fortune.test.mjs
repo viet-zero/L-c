@@ -112,14 +112,12 @@ test("AI endpoint applies a per-process request limit", { concurrency: false }, 
   process.env.OPENAI_MODEL = "test-model";
   globalThis.fetch = async () => Response.json({ output: [{ content: [{ type: "output_text", text: "Một gợi ý nhỏ để suy ngẫm." }] }] });
   const statuses = [];
-  const cards = ["khai-xuan-1", "loc-01", "loc-02", "an-01", "an-02", "hoc-01", "hoc-02", "duyen-01", "duyen-02"];
+  const cards = ["khai-xuan-1", "loc-01", "loc-02", "an-01", "an-02", "hoc-02", "duyen-01", "duyen-02", "cuoi-01"];
   for (const cardId of cards) {
     const response = await route.POST(new Request("http://localhost/api/fortune/interpret", {
       method: "POST", headers: { "content-type": "application/json", "x-real-ip": "rate-limit-test" },
       body: JSON.stringify({ cardId }),
     }));
-    const debugBody = await response.clone().json();
-    console.log("rate-test", cardId, response.status, debugBody.cached);
     statuses.push(response.status);
   }
   assert.deepEqual(statuses, [200, 200, 200, 200, 200, 200, 200, 200, 429]);

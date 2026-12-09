@@ -88,7 +88,6 @@ export async function POST(request: Request) {
   if (cached) return json({ ok: true, text: cached, cached: true, disclaimer: fallbackDisclaimer }, 200);
   const ip = getRateKey(request);
   const allowed = takeRateToken(ip);
-  console.log("fortune-rate-debug", ip, rates.get(ip)?.count, allowed);
   if (!allowed) return json({ ok: false, code: "RATE_LIMITED", fallback, disclaimer: fallbackDisclaimer }, 429, { "Retry-After": "60" });
   const today = new Date().toISOString().slice(0, 10);
   if (today !== providerCallDay) { providerCallDay = today; providerCallCount = 0; }
