@@ -15,8 +15,13 @@ export default function MapActors({ skin, walk, reduced, active }: {
   skin: MapSkin; walk: Walk; reduced: boolean; active: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const gameRef = useRef<PhaserType.Game | undefined>(undefined);
   const live = useRef({ walk, reduced, active });
-  useEffect(() => { live.current = { walk, reduced, active }; }, [walk, reduced, active]);
+  useEffect(() => {
+    live.current = { walk, reduced, active };
+    if (active) gameRef.current?.resume();
+    else gameRef.current?.pause();
+  }, [walk, reduced, active]);
 
   useEffect(() => {
     let disposed = false;
@@ -105,13 +110,19 @@ export default function MapActors({ skin, walk, reduced, active }: {
         },
       };
       game = new Phaser.Game({
-        type: Phaser.CANVAS, parent: host.current, width: worldSize, height,
+        type: Phaser.AUTO, parent: host.current, width: worldSize, height,
         transparent: true, scene, fps: { target: 30, limit: 30 },
         audio: { noAudio: true }, input: { mouse: false, touch: false, keyboard: false },
         banner: false,
       });
+      gameRef.current = game;
+      if (!live.current.active) game.pause();
     }).catch(() => {});
-    return () => { disposed = true; game?.destroy(true); };
+    return () => {
+      disposed = true;
+      if (gameRef.current === game) gameRef.current = undefined;
+      game?.destroy(true);
+    };
   }, [skin]);
 
   return <div className="map-actors" ref={host} aria-hidden="true" />;

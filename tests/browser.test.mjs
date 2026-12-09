@@ -35,7 +35,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     page.setDefaultTimeout(7500);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    const artifacts = process.env.LOC_TEST_ARTIFACTS || "docs/evidence/screenshots";
+    const artifacts = process.env.LOC_TEST_ARTIFACTS || "test-results/screenshots";
     await mkdir(artifacts, { recursive: true });
     await page.goto(origin);
     const events = await context.request.get(origin + "/api/events");
@@ -186,7 +186,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await scene.locator(".scene-painting").evaluate(image => image.decode());
     await press("Thả cần ở đây"); await press("Kéo cần!"); await press("Thả về hồ");
     await close();
-    await context.setOffline(false);
+    await context.close();
     const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const desktopPage = await desktop.newPage();
     desktopPage.on("pageerror", error => errors.push(error.message));
@@ -202,7 +202,15 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await desktop.close();
     assert.deepEqual(errors, []);
   } finally {
-    await browser?.close();
-    server.kill();
+    try {
+      await browser?.close();
+    } finally {
+      if (server.exitCode === null && server.signalCode === null) {
+        await new Promise(resolveExit => {
+          server.once("close", resolveExit);
+          if (!server.kill()) resolveExit();
+        });
+      }
+    }
   }
 });

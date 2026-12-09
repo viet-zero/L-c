@@ -3,14 +3,16 @@
   "version": "0.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node scripts/loc-run.mjs dev",
+    "build": "node scripts/loc-run.mjs build",
+    "start": "node scripts/loc-run.mjs start",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src tests public/sw.js eslint.config.mjs",
-    "test": "node --import ./tests/register.mjs --test tests/contracts.test.mjs tests/engines.test.mjs src/festival/fishing/model.test.ts src/festival/ritual/privacy.test.ts",
-    "test:db": "node --test tests/wallet.test.mjs",
-    "test:e2e": "node --test tests/browser.test.mjs"
+    "lint": "eslint src tests scripts public/sw.js eslint.config.mjs",
+    "test": "node scripts/loc-run.mjs unit",
+    "test:module": "node scripts/loc-run.mjs module",
+    "test:db": "node scripts/loc-run.mjs db",
+    "test:e2e": "node scripts/loc-run.mjs e2e",
+    "resources:status": "node scripts/loc-run.mjs status"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
