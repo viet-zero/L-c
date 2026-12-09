@@ -1,0 +1,4 @@
+import { apiRoute } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rest, rpc } from "@/lib/supabase";
+export async function GET(){return apiRoute(async()=>{const {user,accessToken}=await requireUser();return rest(`loc_inventory?select=sku,quantity,acquired_at&player_id=eq.${user.id}&quantity=gt.0`,accessToken);});}
+export async function POST(request:Request){return apiRoute(async()=>{requireSameOrigin(request);const {accessToken}=await requireUser();const body=await request.json() as {sku?:unknown,quantity?:unknown,requestKey?:unknown};if(typeof body.sku!=='string'||!Number.isSafeInteger(body.quantity)||typeof body.requestKey!=='string'||!/^[0-9a-f-]{36}$/i.test(body.requestKey))throw new Error('invalid_purchase');return rpc('loc_purchase',accessToken,{sku_key:body.sku,item_count:body.quantity,request_id:body.requestKey});},201);}

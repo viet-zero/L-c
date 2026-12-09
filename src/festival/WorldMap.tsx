@@ -5,11 +5,15 @@ import { stops, type Stop } from "./content";
 import MapActors, { walkerPosition, type Walk } from "./MapActors";
 import { locationRegistry, nearestPath, pointDistance, walkRoute, type MapSkin, type Point } from "./world";
 import { phases, type Phase, type TimeSetting } from "./environment";
+import AtlasSprite from "./AtlasSprite";
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const reset = { x: 0, y: 0, zoom: 1 };
-const secondary = ["fortune", "luck", "incense"];
+const mapIcon: Record<Stop["id"], number> = {
+  letters: 4, market: 10, lion: 12, lantern: 16, tree: 21, fishing: 3,
+  fortune: 7, luck: 1, incense: 15, bau: 13, lim: 9, choi: 5, pet: 6, treasure: 2,
+};
 
 type Props = {
   onVisit: (stop: Stop) => void; visited: string[]; reduced: boolean; active: boolean;
@@ -28,6 +32,7 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
   const [visible, setVisible] = useState(true);
   const [camera, setCamera] = useState(reset);
   const [mapImage, setMapImage] = useState(skin.image);
+  const [imageStatus, setImageStatus] = useState<"loading" | "ready" | "fallback" | "error">("loading");
   const [waypoint, setWaypoint] = useState<Point>();
   const [walk, setWalk] = useState<Walk>(() => ({ route: [skin.paths[skin.start]], duration: 0, started: 0 }));
 
@@ -57,13 +62,22 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [skin.ratio]);
   useEffect(() => {
+    let cancelled = false;
+    const fallback = skin.image === "/assets/lang-xuan.webp" ? "/assets/lang-xuan-island.webp" : "/assets/lang-xuan.webp";
     const image = new Image();
-    image.onerror = () => setMapImage("/assets/lang-xuan-island.webp");
-    image.onload = () => setMapImage(skin.image);
+    setImageStatus("loading");
+    setMapImage(skin.image);
+    image.onload = () => { if (!cancelled) setImageStatus(image.src.endsWith(fallback) ? "fallback" : "ready"); };
+    image.onerror = () => {
+      if (cancelled) return;
+      if (image.src.endsWith(skin.image)) { setMapImage(fallback); image.src = fallback; }
+      else setImageStatus("error");
+    };
     image.src = skin.image;
-  }, [skin]);
+    return () => { cancelled = true; image.onload = null; image.onerror = null; };
+  }, [skin.image]);
   useEffect(() => () => { if (pendingTimer.current) clearTimeout(pendingTimer.current); }, []);
   useEffect(() => {
     if (active || !pendingTimer.current) return;
@@ -148,10 +162,10 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
         width: width || "100%", height: height || "100%",
         transform: `translate(calc(-50% + ${camera.x}px), calc(-50% + ${camera.y}px)) scale(${camera.zoom})`,
       }}>
-        <div className="map-stage">
+        <div className="map-stage" data-image-status={imageStatus}>
           <div className="map-painting" style={{ backgroundImage: `url(${mapImage})` }} />
           {waypoint && <span className="map-waypoint" key={`${walk.started}`} style={{ left: `${waypoint.x}%`, top: `${waypoint.y}%` }} />}
-          {active && visible && <MapActors skin={skin} walk={walk} reduced={reduced} active />}
+          {active && visible && !reduced && <MapActors skin={skin} walk={walk} reduced={reduced} active />}
         </div>
         <div className="map-atmosphere" aria-hidden="true">
           {skin.lanterns.map((p, i) => <i className="map-lamp" key={i} style={{ left: `${p.x}%`, top: `${p.y}%` }} />)}
@@ -164,18 +178,20 @@ export default function WorldMap({ onVisit, visited, reduced, active, skin, phas
           const registry = locationRegistry.find(item => item.id === hotspot.locationId && item.enabled);
           const stop = stops.find(item => item.id === registry?.id);
           if (!location || !stop) return null;
-          const small = secondary.includes(stop.id);
           return <button type="button" className="map-pin" key={stop.id}
-            data-visited={visited.includes(stop.id)} data-secondary={small}
+            data-visited={visited.includes(stop.id)} data-label={location.label ?? stop.name}
             data-next={stop.id === suggested} data-pending={pending?.id === stop.id}
             style={{ left: `${(hotspot.x + hotspot.w / 2) * 100}%`, top: `${(hotspot.y + hotspot.h / 2) * 100}%` }}
             aria-label={`${stop.name} · ${stop.action}`} title={stop.name}
-            onClick={() => travel(location.approach, stop)}>
-            <span className="pin-emblem" aria-hidden="true">{stop.icon}</span><span className="pin-name">{location.label ?? stop.name}</span>
+            onClick={() => { if (pendingTimer.current) clearTimeout(pendingTimer.current); pendingTimer.current = null; setPending(undefined); onVisit(stop); }}>
+            <AtlasSprite atlas="items" index={mapIcon[stop.id]} label="" size={27} /><span className="pin-name">{location.label ?? stop.name}</span>
           </button>;
         })}
       </div>
     </div>
+    {imageStatus !== "ready" && <div className="map-image-status" role={imageStatus === "error" ? "alert" : "status"}>
+      {imageStatus === "loading" ? "Đang tải tranh bản đồ…" : imageStatus === "fallback" ? "Đang dùng tranh bản đồ dự phòng." : "Chưa tải được tranh bản đồ. Các điểm đến vẫn dùng được."}
+    </div>}
     <span className="map-tag"><i /> {skin.name}</span>
     <label className="time-switch"><span aria-hidden="true">{phases[phase].icon}</span>
       <select value={time} aria-label="Thời điểm trong làng" onChange={event => setTime(event.target.value as TimeSetting)}>

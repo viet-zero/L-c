@@ -27,6 +27,6 @@ export function transitionFishing(state: FishingState, event: FishingEvent): Fis
 }
 
 export function canRetryFishing(state: FishingState) {
-  return state.phase === "idle" || (state.phase === "result" && state.rewardCommitted);
+  return state.phase === "idle" || (state.phase === "result" && (!state.result || state.rewardCommitted));
 }
 

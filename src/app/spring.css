@@ -250,3 +250,8 @@ textarea { resize: vertical; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
 
+.atlas-sprite { display: inline-block; flex-shrink: 0; vertical-align: middle; background-repeat: no-repeat; }
+.npc .atlas-sprite { float: left; margin-right: 12px; }
+.event-banner { color: var(--red, #8D1C2B); font-size: 12px; line-height: 1.6; }
+.scene-load-status { position: absolute; top: 12px; left: 12px; padding: 8px 12px; background: #f8eacde8; color: #8D1C2B; border-radius: 8px; }
+.result { background-image: url('/assets/ui-frame.svg'); background-size: 100% 100%; }

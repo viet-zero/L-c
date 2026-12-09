@@ -1,0 +1,64 @@
+[
+  {
+    "path": "D:/my_code/app_tet",
+    "head": "fafa3f27e41ffa00ae4f36c172f73eae6e7a0701",
+    "branch": "loc/wave1-integration",
+    "status": [
+      "?? tests/"
+    ],
+    "untracked": [
+      "tests/browser.test.mjs",
+      "tests/contracts.test.mjs",
+      "tests/wallet.test.mjs"
+    ]
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-art/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-6-art",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-festival/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-5-festival",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-fishing/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-4-fishing",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-fortune/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-3-fortune",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-foundation/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-0-foundation",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-map/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-1-map",
+    "status": [],
+    "untracked": []
+  },
+  {
+    "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wallet/app_tet",
+    "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+    "branch": "loc/tab-2-wallet",
+    "status": [],
+    "untracked": []
+  }
+]

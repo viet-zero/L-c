@@ -1,0 +1,17 @@
+.actionArt { display: grid; place-items: center; min-height: 72px; margin: 10px 0; color: #8d1c2b; }
+.tube { display: inline-grid; place-items: center; width: 55px; height: 61px; border: 2px solid #d4ad59; border-radius: 7px 7px 16px 16px; background: linear-gradient(90deg,#8d1c2b,#b43d40,#8d1c2b); color: #f8eacd; font: 700 28px var(--serif); box-shadow: inset 0 0 0 3px #8d1c2b, 0 5px 0 #6b1722; }
+.tube[data-active="true"] { animation: rattle .7s ease-in-out; }
+.coin { display: inline-block; margin-inline: 7px; color: #b78228; font-size: 31px; }
+.coin[data-active="true"] { animation: flip .55s ease-in-out; }
+.scroll { margin: 10px 0; padding: 10px 13px; border: 1px solid #d4ad59; background: #f8eacd; transform-origin: top; animation: unroll .55s ease-out both; }
+.thread { display: grid; place-items: center; margin: 10px 0; color: #a63238; font: 700 25px var(--serif); }
+.thread i { display: block; width: 130px; height: 3px; margin: -8px 0 0; background: #a63238; transform: rotate(-4deg); }
+.journal { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5d2b8; }
+.journalList { display: grid; gap: 7px; padding: 0; list-style: none; }
+.journalItem { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: #f8eacd; border-radius: 7px; }
+.journalItem small { display: block; color: #725c50; }
+.draft { border: 1px dashed #b88648; padding: 8px; border-radius: 7px; color: #674d3f; }
+@keyframes rattle { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(13deg); } 60% { transform: rotate(-9deg); } 80% { transform: rotate(7deg); } }
+@keyframes flip { 0% { transform: rotateY(0) translateY(0); } 45% { transform: rotateY(180deg) translateY(-18px); } 100% { transform: rotateY(360deg) translateY(0); } }
+@keyframes unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .tube[data-active="true"], .coin[data-active="true"], .scroll { animation-duration: .001ms; } }

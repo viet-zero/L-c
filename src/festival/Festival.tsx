@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import AtlasSprite from "./AtlasSprite";
+import { fishCatalog } from "./fishing/catalog";
+import EventBanner from "./festival-games/EventBanner";
 import LocationScene from "./LocationScene";
 import WorldMap from "./WorldMap";
-import { featured, fish, greetings, stops, type Stop } from "./content";
+import { featured, greetings, stops, type Stop } from "./content";
 import { initial, addUnique, pick, readProgress, writeProgress } from "./progress";
 import { tone } from "./audio";
 import { phases, useSky, type TimeSetting } from "./environment";
@@ -63,10 +66,9 @@ export default function Festival() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const scene = params.get("scene");
-    if (!scene) return;
     const stop = stops.find(item => item.id === scene);
     if (stop) setDestination(stop);
-    else {
+    else if (scene) {
       notify("Không tìm thấy cảnh này. Đã trở về bản đồ làng.");
       params.delete("scene");
       const query = params.toString();
@@ -112,7 +114,7 @@ export default function Festival() {
     setDestination(stop);
     const params = new URLSearchParams(window.location.search);
     params.set("scene", stop.id);
-    window.history.pushState({ scene: stop.id }, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+    window.history[destination ? "replaceState" : "pushState"]({ scene: stop.id }, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
   }
   function closeScene() {
     setDestination(null);
@@ -177,7 +179,7 @@ export default function Festival() {
         </nav>
         <div className="header-tools">
           <button className="balance" onClick={() => open({ kind: "journal" })} aria-label={`${progress.coins} Xu Lộc, mở sổ du xuân`}>
-            <span className="coin">◈</span><b>{progress.coins.toLocaleString("vi-VN")}</b> <span className="coin-label">Xu Lộc</span>
+            <span className="coin">◈</span><b>{progress.coins.toLocaleString("vi-VN")}</b> <span className="coin-label">Xu Lộc khách</span>
           </button>
           <button className="icon-btn" onClick={() => open({ kind: "settings" })} aria-label="Tùy chọn">⚙</button>
         </div>
@@ -190,7 +192,7 @@ export default function Festival() {
           <p className="overline"><span>✧</span> TẾT ĐINH MÙI 2027</p>
           <h1>Vạn Giới <em>Khai Xuân</em></h1>
         </div>
-        <p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p>
+        <div><p className="intro-copy">Dạo qua những mái đình, ghé chợ Tết rồi mang lời chúc xuống bến hoa đăng.</p><EventBanner /></div>
       </div>
       <WorldMap key={skin} onVisit={visit} visited={progress.visited} reduced={reduced || savePower} active={!destination}
         skin={skins[skin]} phase={phase} time={time} setTime={updateTime} suggested={nextStop?.id} />
@@ -263,12 +265,12 @@ export default function Festival() {
               {progress.letters.length > 0 && <p><b>Chữ đã xin</b> · {progress.letters.join(", ")}</p>}
               {progress.fortunes.length > 0 && <p><b>Quẻ đã rút</b> · {progress.fortunes.join(", ")}</p>}
             </div>}
-            {journal === "Hồ cá" && <div className="journal-rows"><p>Đã gặp {Object.keys(progress.fish).length}/{fish.length} loài cá thần.</p>
-              {fish.map(([name, icon]) => progress.fish[name] ? <div className="journal-row" key={name}><span>{icon}</span>{name}<i>×{progress.fish[name]}</i></div> : null)}
+            {journal === "Hồ cá" && <div className="journal-rows"><p>Đã gặp {Object.keys(progress.fish).length}/{fishCatalog.length} loài cá thần.</p>
+              {fishCatalog.map(item => progress.fish[item.name] ? <div className="journal-row" key={item.id}><AtlasSprite atlas="fish" index={item.atlasIndex} label={item.name} size={48} />{item.name}<i>×{progress.fish[item.name]}</i></div> : null)}
               {!Object.keys(progress.fish).length && <p>Câu cá ở Long Ngư Hồ rồi đưa cá về đây.</p>}
             </div>}
             {journal === "Bảo vật" && <div className="journal-rows">
-              {progress.treasures.length ? progress.treasures.map(item => <div className="journal-row" key={item}><span>✦</span>{item}</div>) : <p>Thử gói bánh, chơi hội hoặc tìm bảo vật bên cổng làng.</p>}
+              {progress.treasures.length ? progress.treasures.map(item => <div className="journal-row" key={item}><AtlasSprite atlas="items" index={progress.treasures.indexOf(item) % 30} label="Bảo vật" size={48} />{item}</div>) : <p>Thử gói bánh, chơi hội hoặc tìm bảo vật bên cổng làng.</p>}
             </div>}
             {journal === "Điều ước" && <div className="journal-rows">
               {progress.wishes.length ? [...progress.wishes].reverse().map((wish, index) => <div className="journal-wish" key={index}><b>{wish.place}{wish.letter ? ` · Chữ ${wish.letter}` : ""}</b><p>{wish.text}</p></div>) : <p>Treo dải lụa hoặc thả hoa đăng để lưu điều ước.</p>}

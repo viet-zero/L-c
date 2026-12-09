@@ -1,0 +1,6 @@
+import { apiRoute, uuid } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rest, rpc } from "@/lib/supabase";
+export async function GET() { return apiRoute(async()=>{const {user,accessToken}=await requireUser(); return rest(`loc_transfers?select=id,sender_id,recipient_id,amount,greeting,created_at&or=(sender_id.eq.${user.id},recipient_id.eq.${user.id})&order=created_at.desc&limit=100`,accessToken);}); }
+export async function POST(request: Request) { return apiRoute(async()=>{requireSameOrigin(request);const {accessToken}=await requireUser();const body=await request.json() as Record<string,unknown>;if(!uuid(body.target)||!uuid(body.idempotencyKey))throw new Error('invalid_gift');
+ if(body.sku!==undefined){if(typeof body.sku!=='string'||!Number.isSafeInteger(body.quantity)||typeof body.note!=='string')throw new Error('invalid_item_gift');return rpc('loc_gift_item',accessToken,{target:body.target,sku_key:body.sku,item_count:body.quantity,note:body.note,request_id:body.idempotencyKey});}
+ if(!Number.isSafeInteger(body.amount)||typeof body.note!=='string'||(body.note as string).length>140)throw new Error('invalid_gift');return rpc('loc_send_gift',accessToken,{target:body.target,coins:body.amount,idempotency_key:body.idempotencyKey,note:body.note});},201); }

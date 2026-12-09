@@ -7,6 +7,7 @@ import { type Phase } from "./environment";
 import { journey, journeyReward } from "./journey";
 import type { Progress } from "./progress";
 import { sceneFor, sceneSkinFor, type Moment } from "./scenes";
+import AtlasSprite from "./AtlasSprite";
 
 export default function LocationScene({ stop, progress, update, phase, sound, draft, share, back, visit, message, shareFallback }: {
   stop: Stop; progress: Progress; update: Dispatch<SetStateAction<Progress>>; phase: Phase; sound: boolean;
@@ -17,7 +18,10 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
   const [effect, setEffect] = useState<{ kind: Moment; count: number }>({ kind: "idle", count: 0 });
   const heading = useRef<HTMLHeadingElement>(null);
   const frame = useRef<HTMLElement>(null);
-  const [sceneArt, setSceneArt] = useState(sceneSkinFor(stop.id).assets[0]);
+  const preferredArt = stop.id === "fishing" && phase === "night" ? "/assets/scene-pond-night.webp" : sceneSkinFor(stop.id).assets[0];
+  const [sceneArt, setSceneArt] = useState(preferredArt);
+  const [artStatus, setArtStatus] = useState("loading");
+  useEffect(() => { setSceneArt(preferredArt); setArtStatus("loading"); }, [preferredArt]);
   const nearby = (config.nearby ?? []).flatMap(id => stops.filter(item => item.id === id));
   const inJourney = journey.findIndex(item => item.id === stop.id);
   const complete = journey.every(item => item.done(progress));
@@ -50,10 +54,12 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
     </header>
     <div className="scene-field">
       <div className="scene-landscape" data-moment={effect.kind}>
-        <img className="scene-painting" src={sceneArt} alt="" onError={() => {
+        <img className="scene-painting" src={sceneArt} alt="" onLoad={() => setArtStatus("ready")} onError={() => {
           const fallback = `/assets/${stop.art}.webp`;
           if (sceneArt !== fallback) setSceneArt(fallback);
+          setArtStatus("error");
         }} />
+        {artStatus !== "ready" && <p className="scene-load-status" role="status">{artStatus === "loading" ? "Đang mở cảnh…" : "Chưa tải được tranh cảnh. Bạn vẫn có thể chơi bên dưới."}</p>}
         <div className="scene-color" />
         <div className="scene-animation" key={effect.count} aria-hidden="true">
           {config.layout === "water" && <><i className="scene-ripple ripple-one" /><i className="scene-ripple ripple-two" /><i className="scene-ripple ripple-three" /><span className="scene-fish one" /><span className="scene-fish two" /></>}
@@ -75,7 +81,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
       </div>
       <div className="scene-interaction">
         <p className="scene-instruction">{stop.notes}</p>
-        {stop.npc && <blockquote className="npc"><b>{stop.npc}</b><p>“{stop.greeting}”</p></blockquote>}
+        {stop.npc && <blockquote className="npc"><AtlasSprite atlas="npc" index={stop.id === "letters" ? 0 : stop.id === "market" ? 1 : stop.id === "pet" ? 6 : 5} label={stop.npc} /><b>{stop.npc}</b><p>“{stop.greeting}”</p></blockquote>}
         <Activity stop={stop} state={progress} update={update} sound={sound} share={share}
           moment={kind => setEffect(current => ({ kind, count: current.count + 1 }))} travel={travel} draft={draft} />
         {stop.source && <a className="culture-source" href={stop.source} target="_blank" rel="noreferrer">Tìm hiểu phong tục ↗</a>}

@@ -1,10 +1,16 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { fish, fortunes, greetings, words, type Stop } from "./content";
+import { greetings, words, type Stop } from "./content";
 import { addUnique, pick, vietnamDay, type Progress } from "./progress";
 import { tone } from "./audio";
 import type { Moment } from "./scenes";
+import AtlasSprite from "./AtlasSprite";
+import Shake from "./MotionAction";
+import Fishing from "./fishing/FishingActivity";
+import { createWish } from "./ritual/wishes";
+import { initialRitualState, transitionRitual } from "./ritual/actions";
+import { petMoodAt, updatePet, type PetState } from "./ritual/pet";
 import FortuneActivity from "./fortune/FortuneActivity";
 import type { ActivityId } from "../contracts/loc";
 import { activityDefinitions } from "../contracts/activities";
@@ -24,66 +30,6 @@ function useTimer() {
 
 function Result({ children }: { children: React.ReactNode }) {
   return <div className="result" role="status">{children}</div>;
-}
-
-function Shake({ action, title }: { action: () => void; title: string }) {
-  const [hint, setHint] = useState("");
-  const handler = useRef<((event: DeviceMotionEvent) => void) | null>(null);
-  const mounted = useRef(false);
-  const lastTrigger = useRef(0);
-  const baseline = useRef<{ beta: number; gamma: number } | null>(null);
-  const timer = useTimer();
-  function stop() {
-    if (handler.current) window.removeEventListener("devicemotion", handler.current);
-    window.removeEventListener("deviceorientation", orientationHandler);
-    handler.current = null;
-    baseline.current = null;
-    timer.clear();
-  }
-  function trigger() {
-    const now = Date.now();
-    if (now - lastTrigger.current < 1200) return;
-    lastTrigger.current = now;
-    stop(); setHint(""); action();
-  }
-  function orientationHandler(event: DeviceOrientationEvent) {
-    if (event.beta == null || event.gamma == null) return;
-    if (!baseline.current) { baseline.current = { beta: event.beta, gamma: event.gamma }; return; }
-    const delta = Math.hypot(event.beta - baseline.current.beta, event.gamma - baseline.current.gamma);
-    if (delta >= 12) trigger();
-    else baseline.current = { beta: event.beta, gamma: event.gamma };
-  }
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      if (handler.current) window.removeEventListener("devicemotion", handler.current);
-      window.removeEventListener("deviceorientation", orientationHandler);
-    };
-  }, []);
-  async function enable() {
-    stop();
-    try {
-      const motion = window.DeviceMotionEvent as typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> };
-      if (!window.isSecureContext || !motion) throw new Error("unavailable");
-      if (motion.requestPermission && await motion.requestPermission() !== "granted") throw new Error("denied");
-      if (!mounted.current) return;
-      setHint("Nghiêng nhẹ hoặc lắc nhẹ trong 8 giây tới.");
-      handler.current = event => {
-        const { acceleration } = event;
-        if (!acceleration || Math.hypot(acceleration.x ?? 0, acceleration.y ?? 0, acceleration.z ?? 0) < 2.5) return;
-        trigger();
-      };
-      window.addEventListener("devicemotion", handler.current);
-      window.addEventListener("deviceorientation", orientationHandler);
-      timer.schedule(() => { stop(); setHint("Chưa nhận được chuyển động. Dùng nút chạm hoặc kéo để tiếp tục."); }, 8000);
-    } catch {
-      if (mounted.current) setHint("Cảm biến chưa sẵn sàng. Bạn có thể chạm nút bên trái.");
-    }
-  }
-  return <><div className="action-row"><button className="primary" data-scene-action onClick={() => { stop(); setHint(""); action(); }}>{title}</button>
-    <button className="outline" onClick={() => void enable()}>Dùng cảm biến lắc</button></div>
-    {hint && <p className="subtle" role="status">{hint}</p>}</>;
 }
 
 function Letters({ update, share, sound }: Props) {
@@ -166,70 +112,31 @@ function BauCua({ sound }: Props) {
   </>;
 }
 
-function Fishing({ update, share, sound, moment, travel }: Props) {
-  const [mode, setMode] = useState<"ready" | "waiting" | "bite" | "miss" | "caught">("ready");
-  const [catchFish, setCatch] = useState<typeof fish[number]>();
-  const [choice, choose] = useState("");
-  const timer = useTimer();
-  const startPosition = useRef<number | null>(null);
-  function cast() {
-    setCatch(undefined); choose(""); setMode("waiting");
-    moment("cast");
-    timer.schedule(() => {
-      setMode("bite"); moment("bite"); tone(3, sound);
-      timer.schedule(() => { setMode("miss"); moment("idle"); }, 3200);
-    }, 900 + Math.random() * 1200);
-  }
-  function interact() {
-    if (mode === "waiting") { timer.clear(); setMode("miss"); moment("idle"); return; }
-    if (mode !== "bite") { cast(); return; }
-    timer.clear();
-    const next = pick(fish);
-    setCatch(next); setMode("caught"); moment("caught"); tone(4, sound);
-    update(p => ({ ...p, fishBlessing: next[2] }));
-  }
-  const labels = { ready: "Thả cần", waiting: "Đang đợi cá · Kéo sớm sẽ hụt", bite: "Cá cắn! Kéo cần", miss: "Cá bơi mất · Thử lại", caught: "Câu thêm" };
-  return <><div className="pond" data-mode={mode}
-    onPointerDown={event => { startPosition.current = event.clientY; }}
-    onPointerUp={event => {
-      if (startPosition.current !== null && Math.abs(event.clientY - startPosition.current) > 25 && (mode !== "caught" || choice)) interact();
-      startPosition.current = null;
-    }}><span>{catchFish?.[1] ?? "✦"}</span></div>
-    <div className="action-row"><button className="primary" data-scene-action onClick={interact} disabled={mode === "caught" && !choice}>{labels[mode]}</button></div>
-    <p className="subtle">Chạm nút hoặc vuốt trên hồ. Kéo cần khi phao báo cá cắn.</p>
-    {catchFish && <Result><h3>{catchFish[0]}</h3><p>{catchFish[2]}</p>
-      {!choice ? <div className="action-row">
-        <button className="outline" onClick={() => {
-          choose("Đã đưa cá vào bộ sưu tập.");
-          update(p => ({ ...p, fish: { ...p.fish, [catchFish[0]]: (p.fish[catchFish[0]] ?? 0) + 1 } }));
-        }}>Đưa vào hồ cá</button>
-        <button className="outline" onClick={() => choose("Cá đã bơi về hồ.")}>Thả về hồ</button>
-      </div> : <p>{choice}</p>}
-      <button className="outline" onClick={() => void share(catchFish[2])}>Chia sẻ lời chúc</button>
-      <button className="outline" onClick={() => travel("lantern")}>Mang lời cá đến Bến Hoa Đăng ↗</button>
-    </Result>}</>;
-}
-
 function Wish({ stop, state, update, sound, moment, draft }: Props) {
   const [text, setText] = useState(draft);
   const [saved, setSaved] = useState("");
   const [withLetter, setWithLetter] = useState(false);
+  const [publicOptIn, setPublicOptIn] = useState(false);
+  const [wishError, setWishError] = useState("");
   const tree = stop.id === "tree";
   const letter = state.letters.at(-1);
   function save(event: FormEvent) {
     event.preventDefault();
-    const value = text.trim();
-    if (!value) return;
-    update(p => ({ ...p, wishes: [...p.wishes, { text: value, place: stop.name, letter: withLetter ? letter : undefined }].slice(-50) }));
+    const wish = createWish({ id: crypto.randomUUID(), text, place: stop.name, createdAt: new Date().toISOString(), makePublic: publicOptIn });
+    if (!wish) { setWishError("Điều ước trống, quá dài hoặc có vẻ chứa thông tin riêng tư. Hãy sửa nội dung trước khi lưu."); return; }
+    const value = wish.text;
+    update(p => ({ ...p, wishes: [...p.wishes, { ...wish, letter: withLetter ? letter : undefined }].slice(-50) }));
     moment("wish");
-    setText(""); setSaved(value); tone(4, sound);
+    setText(""); setSaved(value); setWishError(""); tone(4, sound);
   }
   return <form onSubmit={save}>
     <label className="field-label" htmlFor="wish-text">Điều ước của bạn</label>
     <textarea id="wish-text" maxLength={140} value={text} onChange={event => setText(event.target.value)} rows={3} placeholder="Năm mới, mình mong…" />
     {!tree && !text && state.fishBlessing && <button className="outline" type="button" onClick={() => setText(state.fishBlessing)}>Dùng lời chúc vừa câu</button>}
     {letter && !tree && <label className="attach-letter"><input type="checkbox" checked={withLetter} onChange={event => setWithLetter(event.target.checked)} /> Gắn chữ {letter} lên đèn</label>}
-    <p className="subtle">Chỉ bạn xem được điều ước trên trình duyệt này.</p>
+    <label className="attach-letter"><input type="checkbox" checked={publicOptIn} onChange={event => setPublicOptIn(event.target.checked)} /> Tôi đồng ý đánh dấu điều ước để công khai</label>
+    <p className="subtle">Mặc định là riêng tư. Bản chơi khách hiện lưu trên thiết bị; điều ước được đánh dấu công khai chưa đồng bộ lên máy chủ.</p>
+    {wishError && <p role="alert" className="subtle">{wishError}</p>}
     <button className="primary" disabled={!text.trim()}>{tree ? "Buộc dải lụa" : "Thả hoa đăng"}</button>
     {saved && <Result><div className="wish-glow">{tree ? "❀" : "🪷"}</div><p>{saved}</p>
       <p>{tree ? "Dải lụa đã treo trên cành đào." : "Hoa đăng đang trôi trên hồ sen."}</p></Result>}
@@ -237,16 +144,37 @@ function Wish({ stop, state, update, sound, moment, draft }: Props) {
 }
 
 function Incense({ sound, moment }: Props) {
-  const [lit, setLit] = useState(false);
+  const [ritual, dispatch] = useReducer(transitionRitual, initialRitualState);
+  const lit = ritual.completed.includes("incense");
+  const offered = useRef(new Set<string>());
   const timer = useTimer();
-  function light() { timer.clear(); setLit(true); moment("lit"); tone(2, sound); }
+  function offer(action: "incense" | "flower" | "bell" | "candle" | "lotus") {
+    if (offered.current.has(action)) return;
+    offered.current.add(action);
+    dispatch({ type: "COMPLETE", action });
+    moment(action === "incense" || action === "candle" ? "lit" : "wish");
+    tone(action === "bell" ? 0 : action === "lotus" ? 4 : 2, sound);
+  }
+  function cancelHold() { timer.clear(); dispatch({ type: "HOLD_CANCEL" }); }
   return <><div className="incense" data-lit={lit}><span /><span /><span /><i /></div>
-    <button className="primary" data-scene-action disabled={lit} onPointerDown={() => timer.schedule(light, 600)}
-      onPointerUp={timer.clear} onPointerLeave={timer.clear} onPointerCancel={timer.clear} onClick={light}>
+    <button className="primary" data-scene-action disabled={lit} onPointerDown={() => {
+      dispatch({ type: "HOLD_START" }); timer.schedule(() => offer("incense"), 600);
+    }} onPointerUp={cancelHold} onPointerLeave={cancelHold} onPointerCancel={cancelHold} onClick={() => offer("incense")}>
       {lit ? "Hương đã thắp" : "Chạm hoặc giữ để thắp hương"}
     </button>
+    <div className="ritual-display" data-actions={ritual.completed.join(" ")} aria-live="polite">
+      {ritual.completed.includes("flower") && <span className="ritual-flower">❀</span>}
+      {ritual.completed.includes("bell") && <span className="ritual-bell">♢</span>}
+      {ritual.completed.includes("candle") && <span className="ritual-candle">🕯</span>}
+      {ritual.completed.includes("lotus") && <span className="ritual-lotus">✿</span>}
+      {ritual.completed.includes("incense") && <span className="ritual-smoke">≈</span>}
+    </div>
+    <div className="action-row">{(["flower", "bell", "candle", "lotus"] as const).map((action, index) =>
+      <button className="outline" key={action} disabled={ritual.completed.includes(action)} onClick={() => offer(action)}>
+        <AtlasSprite atlas="props" index={[12, 15, 10, 11][index]} label="" size={40} />{["Dâng hoa", "Thỉnh chuông", "Thắp nến", "Thả hoa đăng"][index]}
+      </button>)}</div>
     {lit && <Result>Gửi một lời bình an đến những người bạn nhớ.</Result>}
-    <p className="subtle">Hoạt động tượng trưng, dành cho một phút tĩnh lặng.</p></>;
+    <p className="subtle">Hoạt động tượng trưng, dành cho một phút tĩnh lặng. Đã thực hiện {ritual.completed.length}/4 nghi thức.</p></>;
 }
 
 function Luck({ sound, share, moment }: Props) {
@@ -254,8 +182,8 @@ function Luck({ sound, share, moment }: Props) {
   const [joy, setJoy] = useState(0);
   function bless() { setMessage(pick(greetings)); setJoy(value => Math.min(100, value + 17)); moment("shake"); tone(3, sound); }
   return <><div className="thantai-scene" aria-label="Cảnh Thần Tài, cây tiền và tụ bảo bồn">
-      <div className="money-tree" aria-hidden="true"><span className="tree-crown">✿</span><span className="tree-trunk">♣</span><i>◈</i><i>✦</i><i>◈</i><i>✦</i></div>
-      <div className="treasure-basin" aria-hidden="true">◈ ◈ ◈</div>
+      <div className="money-tree" aria-hidden="true"><AtlasSprite atlas="props" index={1} label="Cây mai tài lộc" size={100} /><span className="tree-trunk">♣</span><i>◈</i><i>✦</i><i>◈</i><i>✦</i></div>
+      <div className="treasure-basin"><AtlasSprite atlas="props" index={8} label="Tụ bảo bồn" size={70} /></div>
       <div className="joy-meter"><label htmlFor="joy-meter">Thang đo vui vẻ · {joy}/100</label><meter id="joy-meter" min="0" max="100" value={joy}>{joy}</meter></div>
     </div><p className="subtle">Thang đo chỉ ghi nhận niềm vui trong cảnh, không dự báo tài lộc hay kết quả tương lai.</p>
     <Shake title="Chạm để rung cây tiền" action={bless} />
@@ -300,10 +228,27 @@ function Puzzle({ stop, update, sound }: Props) {
 function Pet({ state, update, sound }: Props) {
   const [name, setName] = useState(state.petName);
   const [status, setStatus] = useState("");
-  function care(message: string) {
-    update(p => ({ ...p, petCare: p.petCare + 1 })); setStatus(message); tone(4, sound);
+  const [pet, setPet] = useState<PetState>({ name: state.petName, careCount: state.petCare, mood: "idle" });
+  const [outfit, setOutfit] = useState(state.petOutfit || "áo xuân đỏ");
+  const [item, setItem] = useState(state.petItems.at(-1) || "khăn lụa");
+  const timer = useTimer();
+  useEffect(() => {
+    const wake = () => setPet(current => ({ ...current, mood: petMoodAt(current, Date.now()) }));
+    const interval = setInterval(wake, 30_000);
+    return () => clearInterval(interval);
+  }, []);
+  function care(message: string, type: "FEED" | "PET") {
+    const at = Date.now();
+    setPet(current => updatePet(current, { type, at }));
+    update(p => ({ ...p, petCare: updatePet({ name: p.petName, careCount: p.petCare, mood: "idle" }, { type, at }).careCount }));
+    setStatus(message); tone(4, sound);
+    timer.schedule(() => setPet(current => updatePet(current, { type: "RESTORE" })), 3000);
   }
-  return <><div className="pet-portrait"><img src="/assets/loc-goat.webp" alt="Linh vật dê Bé Mùi" /></div>
+  function saveOutfit(value: string) { setOutfit(value); update(p => ({ ...p, petOutfit: value })); }
+  function saveItem(value: string) { setItem(value); update(p => ({ ...p, petItems: addUnique(p.petItems, value) })); }
+  return <><div className={`pet-portrait pet-${pet.mood}`}><AtlasSprite atlas="npc" index={pet.mood === "happy" ? 7 : 6} label={`Linh vật dê ${state.petName}`} size={160} />
+      <span className="pet-costume">{outfit} · {item}</span></div>
+    <p className="subtle">“Chào bạn! Mình là {state.petName}. Chúc bạn một mùa xuân vui vẻ.”</p>
     <p>Lượt chăm sóc {state.petCare}</p>
     <form className="name-form" onSubmit={event => {
       event.preventDefault();
@@ -314,8 +259,11 @@ function Pet({ state, update, sound }: Props) {
       <input id="pet-name" maxLength={24} value={name} onChange={event => setName(event.target.value)} />
       <button className="outline" disabled={!name.trim()}>Lưu tên</button>
     </form>
-    <div className="action-row"><button className="primary" onClick={() => care("Bé Mùi đang nhấm nháp lá non.")}>Cho ăn</button>
-      <button className="outline" onClick={() => care("Bé Mùi vui vẻ chạy quanh vườn.")}>Vuốt ve</button></div>
+    <div className="action-row"><button className="primary" onClick={() => care("Bé Mùi đang nhấm nháp lá non.", "FEED")}>Cho ăn</button>
+      <button className="outline" onClick={() => care("Bé Mùi vui vẻ chạy quanh vườn.", "PET")}>Vuốt ve</button></div>
+    <div className="pet-wardrobe"><label>Trang phục<select value={outfit} onChange={event => saveOutfit(event.target.value)}><option>áo xuân đỏ</option><option>áo xanh ngọc</option><option>áo vàng mai</option></select></label>
+      <label>Vật phẩm<select value={item} onChange={event => saveItem(event.target.value)}><option>khăn lụa</option><option>nơ đào</option><option>chuông nhỏ</option></select></label></div>
+    <p className="subtle">Tâm trạng: {pet.mood === "happy" ? "vui vẻ" : pet.mood === "sleep" ? "đang ngủ" : "thảnh thơi"} · {pet.mood === "sleep" ? "Bé Mùi nghỉ ngơi, không mất tiến độ chăm sóc." : "Chúc năm mới nhiều niềm vui!"}</p>
     {status && <Result>{status}</Result>}
   </>;
 }

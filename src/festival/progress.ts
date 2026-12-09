@@ -1,15 +1,16 @@
-export type Wish = { text: string; place: string; letter?: string };
+export type Wish = { id?: string; text: string; place: string; letter?: string; visibility?: "private" | "public"; createdAt?: string };
 export type Progress = {
   coins: number; giftDate: string; visited: string[]; letters: string[];
   fortunes: string[]; fish: Record<string, number>; treasures: string[];
   wishes: Wish[]; earlierWishes: number; petName: string; petCare: number;
   fishBlessing: string;
+  petOutfit: string; petItems: string[];
 };
 const key = "loc-progress-v2";
 export const initial: Progress = {
   coins: 120, giftDate: "", visited: [], letters: [], fortunes: [],
   fish: {}, treasures: [], wishes: [], earlierWishes: 0, petName: "Bé Mùi", petCare: 0,
-  fishBlessing: "",
+  fishBlessing: "", petOutfit: "áo xuân đỏ", petItems: [],
 };
 export function readProgress(): Progress {
   try {

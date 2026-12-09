@@ -1,0 +1,27 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test:e2e
+> node --test tests/browser.test.mjs
+
+✖ Edge: complete 14 guest activities, keep progress across skins and reload offline (23041.2331ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23685.8533
+
+✖ failing tests:
+
+test at tests\browser.test.mjs:18:1
+✖ Edge: complete 14 guest activities, keep progress across skins and reload offline (23041.2331ms)
+  locator.click: Timeout 7500ms exceeded.
+  Call log:
+  [2m  - waiting for locator('.location-scene').getByRole('button', { name: 'Miếu nhân duyên · vui', exact: true })[22m
+  
+      at press (D:\my_code\app_tet\tests\browser.test.mjs:52:40)
+      at TestContext.<anonymous> (D:\my_code\app_tet\tests\browser.test.mjs:107:11) {
+    name: 'TimeoutError',
+    log: [ "  - waiting for locator('.location-scene').getByRole('button', { name: 'Miếu nhân duyên · vui', exact: true })" ]
+  }

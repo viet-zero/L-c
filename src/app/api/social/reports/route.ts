@@ -1,0 +1,3 @@
+import { apiRoute, uuid } from "@/lib/api-handler";
+import { requireSameOrigin, requireUser, rpc } from "@/lib/supabase";
+export async function POST(request: Request) { return apiRoute(async () => { requireSameOrigin(request); const { accessToken }=await requireUser(); const body=await request.json() as {target?:unknown,category?:unknown,details?:unknown}; if(!uuid(body.target)||typeof body.category!=='string'||typeof body.details!=='string') throw new Error('invalid_report'); return rpc('loc_report_user',accessToken,{target:body.target,report_category:body.category,report_details:body.details}); },201); }

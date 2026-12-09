@@ -93,10 +93,7 @@ export function mapSkinManifest(id: SkinId): MapSkinManifest {
   const skin = skins[id];
   return {
     id, version: 1, background: skin.image, width: 1536, height: 1024, audio: null,
-    hotspots: skin.places.map(({ id: locationId, pin }) => {
-      const w = 0.09, h = 0.05;
-      return { locationId, x: pin.x / 100 - w / 2, y: pin.y / 100 - h / 2, w, h };
-    }),
+    hotspots: skin.hotspots,
     layers: [{ id: "painting", kind: "background", asset: skin.image }, { id: "depth", kind: "foreground" },
       { id: "time", kind: "lighting" }, { id: "weather", kind: "effect" }],
   };

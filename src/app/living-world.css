@@ -3,7 +3,7 @@
   background: #526e63;
 }
 .map-stage, .map-atmosphere { position: absolute; inset: 0; }
-.map-stage { transition: filter .65s ease; }
+.map-stage { transition: filter 60s linear; }
 .map-painting { background-image: none; }
 .world-frame[data-phase="dawn"] .map-stage { filter: brightness(.94) saturate(.8) sepia(.09); }
 .world-frame[data-phase="sunset"] .map-stage { filter: brightness(.88) saturate(1.2) sepia(.28); }
@@ -59,10 +59,15 @@
 .map-pin { background: #23181be9; text-shadow: 0 1px 4px #251018; }
 .map-pin[data-next="true"] { border-color: #fff1a6; box-shadow: 0 0 0 3px #ffe89d6b, 0 4px 13px #21161975; }
 .map-pin[data-pending="true"] { background: #773144; }
-.map-pin[data-secondary="true"] { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; }
-.map-pin[data-secondary="true"] .pin-name { display: none; }
-.map-pin[data-secondary="true"] .pin-emblem { width: 26px; height: 26px; text-shadow: none; }
-.map-pin .pin-emblem { text-shadow: none; }
+.map-pin { width: 48px; height: 48px; min-width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+.map-pin .atlas-sprite { filter: drop-shadow(0 1px 1px #391d21); }
+.map-pin .pin-name { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translate(-50%, 3px); opacity: 0; pointer-events: none; border: 1px solid #f2cc89; border-radius: 6px; padding: 4px 8px; background: #21171fec; color: #fff3d9; font-size: 10px; white-space: nowrap; transition: opacity .16s, transform .16s; }
+.map-pin:hover .pin-name, .map-pin:focus-visible .pin-name { opacity: 1; transform: translate(-50%, 0); }
+.map-pin .pin-name { max-width: 190px; }
+.atlas-sprite { display: inline-block; flex: none; vertical-align: middle; background-repeat: no-repeat; }
+.map-image-status { position: absolute; z-index: 4; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 8px 12px; border-radius: 8px; border: 1px solid #f0d29a; background: #21171fec; color: #fff4dc; font-size: 11px; text-align: center; }
+.map-stage[data-image-status="error"] .map-painting { background: radial-gradient(ellipse at 50% 45%, #567263, #253b3a); }
+.map-stage[data-image-status="loading"] .map-painting { filter: brightness(.8); }
 .time-switch { display: flex; align-items: center; padding-block: 3px; }
 .time-switch select, .settings select {
   color: inherit; background: transparent; border: 0; font: inherit; min-height: 32px;
@@ -137,7 +142,7 @@ html:has(.location-scene) { overflow: hidden; }
   box-shadow: 0 14px 60px #0b050d35;
 }
 .scene-painting, .scene-color, .scene-animation { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.scene-painting { object-fit: cover; object-position: 51% center; transition: filter .55s; }
+.scene-painting { object-fit: cover; object-position: 51% center; transition: filter 60s linear, opacity .2s ease; }
 .scene-color { background: linear-gradient(0deg, #140e1bdf, transparent 56%); }
 [data-phase="night"] .scene-painting { filter: brightness(.75) saturate(.95); }
 [data-phase="dawn"] .scene-painting { filter: saturate(.84) brightness(.98); }
@@ -232,9 +237,8 @@ html:has(.location-scene) { overflow: hidden; }
   .world-frame { height: clamp(440px, 64vw, 560px); }
 }
 @media (max-width: 760px) {
-  .world-frame { height: clamp(425px, 85vw, 500px); }
-  .map-pin[data-secondary="true"] { width: 44px; height: 44px; }
-  .map-pin[data-secondary="true"] .pin-emblem { width: 23px; height: 23px; }
+  .world-frame { height: clamp(280px, calc((100vw - 30px) / 1.5 + 70px), 440px); }
+  .map-pin { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
   .scene-bar { min-height: 55px; }
   .scene-location { font-size: 10px; }
   .scene-return { font-size: 11px; }
@@ -247,7 +251,7 @@ html:has(.location-scene) { overflow: hidden; }
   .journey-stops { justify-content: start; flex-wrap: wrap; }
 }
 @media (max-width: 470px) {
-  .world-frame { height: 440px; }
+  .world-frame { height: clamp(280px, calc((100vw - 30px) / 1.5 + 70px), 380px); }
   .map-tag { max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; }
   .map-tag i { flex: none; }
   .time-switch { padding-inline: 6px; }
