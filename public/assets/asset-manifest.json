@@ -7,30 +7,230 @@
     "Entries with sizeBytes 0 are planned art and do not have a delivered file yet."
   ],
   "assets": [
-    { "id": "map-island", "path": "/assets/lang-xuan-island.webp", "type": "map-skin", "sizeBytes": 566906, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "map-lakeside", "path": "/assets/lang-xuan.webp", "type": "map-skin", "sizeBytes": 706494, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-letters", "path": "/assets/letters.webp", "type": "scene-background", "sizeBytes": 81642, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-market", "path": "/assets/market.webp", "type": "scene-background", "sizeBytes": 83212, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-lion-dance", "path": "/assets/lion.webp", "type": "scene-background", "sizeBytes": 98886, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-lantern", "path": "/assets/lantern.webp", "type": "scene-background", "sizeBytes": 81102, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-fishing", "path": "/assets/scene-fishing.webp", "type": "scene-background", "sizeBytes": 150022, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-fortune", "path": "/assets/scene-fortune.webp", "type": "scene-background", "sizeBytes": 123554, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-luck", "path": "/assets/scene-luck.webp", "type": "scene-background", "sizeBytes": 152994, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-incense", "path": "/assets/scene-incense.webp", "type": "scene-background", "sizeBytes": 135232, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "scene-pond-night", "path": "/assets/scene-pond-night.webp", "type": "scene-background-night", "sizeBytes": 291244, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; not yet wired to a scene" },
-    { "id": "npc-goat-be-mui", "path": "/assets/loc-goat.webp", "type": "npc-chibi-mascot", "sizeBytes": 18372, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "npc-player", "path": "/assets/loc-player.webp", "type": "npc-chibi", "sizeBytes": 8064, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "npc-scholar", "path": "/assets/loc-scholar.webp", "type": "npc-chibi", "sizeBytes": 7208, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "npc-vendor", "path": "/assets/loc-vendor.webp", "type": "npc-chibi", "sizeBytes": 9858, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "npc-atlas-6", "path": "/assets/npc-atlas.webp", "type": "npc-chibi-atlas-6", "sizeBytes": 332118, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; six NPC cells" },
-    { "id": "fish-atlas-15", "path": "/assets/fish-atlas.webp", "type": "fish-sprite-atlas-15", "sizeBytes": 482600, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; fifteen fish cells" },
-    { "id": "pet-be-mui-polished", "path": "/assets/npc-atlas.webp", "type": "pet-character-sprites-2", "sizeBytes": 332118, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; two Bé Mùi cells" },
-    { "id": "props-atlas-16", "path": "/assets/props-atlas.webp", "type": "village-prop-atlas-16", "sizeBytes": 616454, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; sixteen props" },
-    { "id": "items-icons-30", "path": "/assets/items-atlas.webp", "type": "item-icon-atlas-30", "sizeBytes": 774210, "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff", "license": "Generated; verify applicable service terms before commercial release", "status": "generated-review; thirty icon cells" },
-    { "id": "ui-frame", "path": "/assets/ui-frame.svg", "type": "ornamental-ui-frame", "sizeBytes": 1819, "source": "Hand-authored SVG created for this task", "license": "Project source", "status": "ready-review; not integrated" },
-    { "id": "bgm-01-to-03", "path": "", "type": "background-music-set-3", "sizeBytes": 0, "source": "To be composed or licensed", "license": "To be established", "status": "needed" },
-    { "id": "sfx-procedural", "path": "src/festival/audio.ts", "type": "procedural-sound-effects", "sizeBytes": 0, "source": "Existing Web Audio oscillator synthesis", "license": "Project code; no audio file", "status": "available-basic-synth-only" },
-    { "id": "pwa-icon-192", "path": "/assets/loc-192.png", "type": "pwa-icon", "sizeBytes": 3950, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" },
-    { "id": "pwa-icon-512", "path": "/assets/loc-512.png", "type": "pwa-icon", "sizeBytes": 11793, "source": "Existing repository file; creator not recorded", "license": "Unknown; release clearance required", "status": "placeholder" }
+    {
+      "id": "map-island",
+      "path": "/assets/lang-xuan-island.webp",
+      "type": "map-skin",
+      "sizeBytes": 566906,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "map-lakeside",
+      "path": "/assets/lang-xuan.webp",
+      "type": "map-skin",
+      "sizeBytes": 706494,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-letters",
+      "path": "/assets/letters.webp",
+      "type": "scene-background",
+      "sizeBytes": 81642,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-market",
+      "path": "/assets/market.webp",
+      "type": "scene-background",
+      "sizeBytes": 83212,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-lion-dance",
+      "path": "/assets/lion.webp",
+      "type": "scene-background",
+      "sizeBytes": 98886,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-lantern",
+      "path": "/assets/lantern.webp",
+      "type": "scene-background",
+      "sizeBytes": 81102,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-fishing",
+      "path": "/assets/scene-fishing.webp",
+      "type": "scene-background",
+      "sizeBytes": 150022,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-fortune",
+      "path": "/assets/scene-fortune.webp",
+      "type": "scene-background",
+      "sizeBytes": 123554,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-luck",
+      "path": "/assets/scene-luck.webp",
+      "type": "scene-background",
+      "sizeBytes": 152994,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-incense",
+      "path": "/assets/scene-incense.webp",
+      "type": "scene-background",
+      "sizeBytes": 135232,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "scene-pond-night",
+      "path": "/assets/scene-pond-night.webp",
+      "type": "scene-background-night",
+      "sizeBytes": 291244,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; wired to fishing night scene"
+    },
+    {
+      "id": "npc-goat-be-mui",
+      "path": "/assets/loc-goat.webp",
+      "type": "npc-chibi-mascot",
+      "sizeBytes": 18372,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "npc-player",
+      "path": "/assets/loc-player.webp",
+      "type": "npc-chibi",
+      "sizeBytes": 8064,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "npc-scholar",
+      "path": "/assets/loc-scholar.webp",
+      "type": "npc-chibi",
+      "sizeBytes": 7208,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "npc-vendor",
+      "path": "/assets/loc-vendor.webp",
+      "type": "npc-chibi",
+      "sizeBytes": 9858,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "npc-atlas-6",
+      "path": "/assets/npc-atlas.webp",
+      "type": "npc-chibi-atlas-6",
+      "sizeBytes": 332118,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; six NPC cells"
+    },
+    {
+      "id": "fish-atlas-15",
+      "path": "/assets/fish-atlas.webp",
+      "type": "fish-sprite-atlas-15",
+      "sizeBytes": 482600,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; fifteen fish cells"
+    },
+    {
+      "id": "pet-be-mui-polished",
+      "path": "/assets/npc-atlas.webp",
+      "type": "pet-character-sprites-2",
+      "sizeBytes": 332118,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; two Bé Mùi cells"
+    },
+    {
+      "id": "props-atlas-16",
+      "path": "/assets/props-atlas.webp",
+      "type": "village-prop-atlas-16",
+      "sizeBytes": 616454,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; sixteen props"
+    },
+    {
+      "id": "items-icons-30",
+      "path": "/assets/items-atlas.webp",
+      "type": "item-icon-atlas-30",
+      "sizeBytes": 774210,
+      "source": "Generated with OpenAI image generation for this task; prompt recorded in handoff",
+      "license": "Generated; verify applicable service terms before commercial release",
+      "status": "generated-review; thirty icon cells"
+    },
+    {
+      "id": "ui-frame",
+      "path": "/assets/ui-frame.svg",
+      "type": "ornamental-ui-frame",
+      "sizeBytes": 1819,
+      "source": "Hand-authored SVG created for this task",
+      "license": "Project source",
+      "status": "ready-review; wired to result frames"
+    },
+    {
+      "id": "bgm-01-to-03",
+      "path": "",
+      "type": "background-music-set-3",
+      "sizeBytes": 0,
+      "source": "To be composed or licensed",
+      "license": "To be established",
+      "status": "needed"
+    },
+    {
+      "id": "sfx-procedural",
+      "path": "src/festival/audio.ts",
+      "type": "procedural-sound-effects",
+      "sizeBytes": 0,
+      "source": "Existing Web Audio oscillator synthesis",
+      "license": "Project code; no audio file",
+      "status": "available-basic-synth-only"
+    },
+    {
+      "id": "pwa-icon-192",
+      "path": "/assets/loc-192.png",
+      "type": "pwa-icon",
+      "sizeBytes": 3950,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    },
+    {
+      "id": "pwa-icon-512",
+      "path": "/assets/loc-512.png",
+      "type": "pwa-icon",
+      "sizeBytes": 11793,
+      "source": "Existing repository file; creator not recorded",
+      "license": "Unknown; release clearance required",
+      "status": "placeholder"
+    }
   ]
 }

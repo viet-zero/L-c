@@ -1,3 +1,4 @@
+import { fishCatalog } from "./fishing/catalog";
 import type { Location, LocationId } from "../contracts/loc";
 
 const tet = "https://vietnam.travel/vi/things-to-do/tet-tradition-reunion-taste/";
@@ -54,20 +55,5 @@ export const greetings = [
   "Chúc xuân này người thương mạnh khỏe, ngày thường thong thả và lòng luôn ấm.",
   "Chúc bạn dũng cảm với điều mới và dịu dàng với chính mình.",
 ];
-export const fish = [
-  ["Cá Chép Vàng", "🐟", "Chúc những dự định nhỏ gặp dòng nước thuận."],
-  ["Cá Sen Hồng", "🐠", "Chúc trong lòng luôn có một góc bình yên."],
-  ["Cá Trăng Non", "🌙", "Chúc bạn ngủ ngon và bắt đầu ngày mai thật nhẹ."],
-  ["Cá Vảy Mai", "🌼", "Chúc niềm vui đơm nụ quanh nhà."],
-  ["Cá Mây Tía", "💜", "Chúc điều mong đợi đến đúng lúc."],
-  ["Cá Lụa Đỏ", "🎏", "Chúc tình thân luôn bền chặt."],
-  ["Cá Đốm Ngọc", "💎", "Chúc bạn tìm được niềm vui trong điều giản dị."],
-  ["Cá Mưa Xuân", "💧", "Chúc việc bạn vun trồng có ngày xanh tốt."],
-  ["Cá Lam Hồ", "🐟", "Chúc những chuyến đi đều có đường về."],
-  ["Cá Chuông Gió", "🔔", "Chúc bạn có người lắng nghe mỗi khi cần."],
-  ["Cá Hoa Đào", "🌸", "Chúc mỗi lần gặp lại đều thêm một chuyện vui."],
-  ["Cá Vân Đồng", "🟠", "Chúc bàn tay chăm chỉ tìm được việc mình yêu."],
-  ["Cá Sao Bạc", "✨", "Chúc bạn luôn nhìn thấy một ánh đèn nơi xa."],
-  ["Cá Vũ Môn", "🐉", "Chúc lần thử tiếp theo vững vàng hơn lần trước."],
-  ["Cá Chép Thần", "🎏", "Chúc cả làng một mùa xuân ấm áp và trọn vẹn."],
-] as const;
+/** Legacy tuple view; the catalog is the single source for fish content. */
+export const fish = fishCatalog.map(item => [item.name, item.asset, item.description] as const);

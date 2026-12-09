@@ -174,7 +174,7 @@ function Incense({ sound, moment }: Props) {
         <AtlasSprite atlas="props" index={[12, 15, 10, 11][index]} label="" size={40} />{["Dâng hoa", "Thỉnh chuông", "Thắp nến", "Thả hoa đăng"][index]}
       </button>)}</div>
     {lit && <Result>Gửi một lời bình an đến những người bạn nhớ.</Result>}
-    <p className="subtle">Hoạt động tượng trưng, dành cho một phút tĩnh lặng. Đã thực hiện {ritual.completed.length}/4 nghi thức.</p></>;
+    <p className="subtle">Hoạt động tượng trưng, dành cho một phút tĩnh lặng. Đã thực hiện {ritual.completed.length}/5 nghi thức.</p></>;
 }
 
 function Luck({ sound, share, moment }: Props) {

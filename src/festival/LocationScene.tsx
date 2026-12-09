@@ -81,7 +81,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
       </div>
       <div className="scene-interaction">
         <p className="scene-instruction">{stop.notes}</p>
-        {stop.npc && <blockquote className="npc"><AtlasSprite atlas="npc" index={stop.id === "letters" ? 0 : stop.id === "market" ? 1 : stop.id === "pet" ? 6 : 5} label={stop.npc} /><b>{stop.npc}</b><p>“{stop.greeting}”</p></blockquote>}
+        {stop.npc && <blockquote className="npc"><AtlasSprite atlas={stop.id === "fishing" ? "fish" : stop.id === "luck" ? "props" : "npc"} index={stop.id === "fishing" ? 14 : stop.id === "luck" ? 8 : stop.id === "letters" ? 0 : stop.id === "market" ? 1 : stop.id === "pet" ? 6 : 5} label={stop.npc} /><b>{stop.npc}</b><p>“{stop.greeting}”</p></blockquote>}
         <Activity stop={stop} state={progress} update={update} sound={sound} share={share}
           moment={kind => setEffect(current => ({ kind, count: current.count + 1 }))} travel={travel} draft={draft} />
         {stop.source && <a className="culture-source" href={stop.source} target="_blank" rel="noreferrer">Tìm hiểu phong tục ↗</a>}
