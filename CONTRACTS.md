@@ -1,31 +1,45 @@
-# CONTRACTS — Tab 0 baseline
+# CONTRACTS — bản tích hợp Wave 1
 
-Trạng thái: hợp đồng ánh xạ từ code hiện có ngày 2026-12-09. Đây là giao diện để phát triển tiếp, không khẳng định backend/API đã tồn tại.
+Nguồn nghiệm thu: branch `loc/wave1-verified`, worktree `C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave1-verified/app_tet`. Các tab đang chạy ở thư mục chính không thuộc snapshot này. Xem `docs/INTEGRATION_HANDOFF.md` và log trong `docs/evidence/`.
 
-## Stable IDs và registry hiện có
-Location/activity IDs lấy từ `src/festival/content.ts` và `src/festival/scenes.ts`: `letters`, `market`, `lion`, `lantern`, `tree`, `fishing`, `fortune`, `luck`, `incense`, `bau`, `lim`, `choi`, `pet`, `treasure` (14). Cùng danh sách hiện được dùng cho điểm dừng và cảnh. Không đổi ID; additions cần cập nhật content, map skin, scene registry và kiểm tra tiến độ cùng lúc.
+## Registry và skin
 
-Scene registry hiện là `scenes` trong `src/festival/scenes.ts`; mỗi entry có art, theme, layout, nearby tùy chọn, sound. Hai skin `island`, `lakeside` trong `src/festival/world.ts`; tọa độ hiện là phần trăm (0..100), paths/links/actors/lanterns/water/occlusion là dữ liệu trình bày. Khi thêm API normalized 0..1 phải có adapter hoặc versioning, không âm thầm diễn giải lại dữ liệu cũ.
+`src/contracts/loc.ts` giữ 14 ID ổn định: letters, market, lion, lantern, tree, fishing, fortune, luck, incense, bau, lim, choi, pet, treasure. Không đổi/recycle ID đã lưu. `src/festival/content.ts` cung cấp `stops`/`locations`; `src/festival/world.ts` cung cấp `locationRegistry`, hai skin `island|lakeside`, `validateSkins` và `mapSkinManifest`. Mỗi skin có đủ 14 hotspot. Tọa độ nội bộ pin/path là 0..100; hotspot công khai là x/y/w/h 0..1. Manifest và UI dùng cùng hit areas. `src/festival/scenes.ts` là scene registry typed theo `SceneId`; `Activity.tsx` dispatch theo `src/contracts/activities.ts`.
 
-## Progress và môi trường
-`Progress` guest ở `src/festival/progress.ts`: coins, giftDate, visited, letters, fortunes, fish, treasures, wishes, earlierWishes, petName, petCare, fishBlessing; storage key `loc-progress-v2`, có nâng cấp từ `loc-coins` và `loc-wishes`. Đây là local guest state, không phải nguồn số dư online.
+Skin chỉ chứa trình bày. Đổi skin giữ nguyên `Progress`; scene dùng query `?scene=ID`. Vào cảnh từ map thêm một history entry, di chuyển giữa cảnh thay entry, back đóng cảnh và giữ camera. ID sai về map có thông báo. Giữ route shell `src/app/page.tsx`, `layout.tsx`, `Festival.tsx`, `LocationScene.tsx` thuộc lead.
 
-`src/festival/environment.ts` định nghĩa phase `dawn|day|sunset|night` và setting `auto` hoặc phase. Hiện auto dùng đồng hồ thiết bị, cập nhật 30 giây; chưa có blend/timezone/reducedMotion/audio trong type này. Hợp đồng mở rộng theo master: `Environment {mode: auto|manual, timezone: IANA string, phase: morning|day|sunset|night, blend: 0..1, reducedMotion: boolean, audioEnabled: boolean}`; adapter map `dawn` cũ thành `morning`.
+## Trạng thái và hoạt động
 
-## Wallet, auth và reward
-Migration hiện tại: `supabase/migrations/202612090001_loc_foundation.sql`; bảng `loc_profiles`, `loc_wallets`, `loc_transfers`, `loc_daily_envelopes`, `loc_ledger`, `loc_fortunes`; RPC `loc_open_wallet()`, `loc_claim_envelope()`, `loc_send_gift(target, coins, idempotency_key, note)`. SQL có welcome 120, daily envelope 20, transfer 1..2000 và giới hạn gửi 5000/ngày. Đây là Supabase SQL contract; app chưa có API route/Auth adapter theo file tree.
+Guest storage `loc-progress-v2`; `normalizeProgress` lọc dữ liệu sai kiểu, `readProgress` giữ khóa v1 `loc-coins`/`loc-wishes`. Guest Xu không đi vào ví online. Fish lưu theo tên cũ tại adapter persistence để tương thích save, ID mới lấy từ `fishing/catalog.ts` (15 loài, atlasIndex 0..14). `FishingActivity.tsx` dùng `transitionFishing` và `commitFishCatch`, mỗi lượt giữ/thả một lần; không chạm ví. Timer dọn khi rời cảnh.
 
-Online wallet request contract (chưa implement): `transfer(receiverId: string, amount: integer, idempotencyKey: UUID, message?: string)`. Balance/history lấy từ server session đã xác thực. Client không gửi balance/reward. Gift/shop cần transaction nguyên tử. Guest balance không được import vào online wallet.
+`ritual/actions.ts` điều phối hương, hoa, chuông, nến, hoa đăng; mỗi offering duy nhất trong cảnh. `ritual/wishes.ts` tạo điều ước private mặc định, UI hiện chỉ lưu private. `ritual/pet.ts` cung cấp care/restore cho Bé Mùi; không trừng phạt bỏ chăm. `MotionAction.tsx` dùng chung cho fortune và luck, xin quyền sau thao tác, dọn listeners/timer, có fallback chạm.
 
-Chuẩn lỗi cho API mới: `{error:{code:string,message:string,requestId:string}}`; code ổn định dạng `AUTH_REQUIRED`, `INVALID_ARGUMENT`, `INSUFFICIENT_BALANCE`, `DAILY_LIMIT`, `IDEMPOTENCY_CONFLICT`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. Không đổi lỗi RPC hiện hữu nếu chưa có adapter mapping.
+`fortune/FortuneActivity.tsx` gọi engine 3 xu/6 hào từ dưới lên, quẻ sáng tác và bộ chủ đề. Chỉ số nhị phân 0..63 hiển thị là mã cấu trúc, không giả số thứ tự Văn Vương. Bộ truyền thống/Tarot vẫn draft. `fortune/journal.ts` giữ lịch sử/yêu thích cục bộ. AI `/api/fortune/interpret` trả unavailable + lời tĩnh nếu thiếu cấu hình; chưa nghiệm thu dịch vụ AI thật.
 
-Auth states: `guest|authenticated|loading`. Email và dữ liệu riêng tư không public. RLS deny-by-default; service key server-only. Hiện chưa thấy Supabase client/server auth integration hoặc `src/app/api` routes.
+## Môi trường và sự kiện
 
-## Route shell và UI adapter
-Route shell hiện có `src/app/page.tsx` và `src/app/layout.tsx`; build sinh `/` và `/_not-found`. Không có route handler API hiện tại. Adapter backend cần trả typed result và explicit unavailable/error state; mock chỉ trong test/dev. Không được trả fake success khi production service chưa cấu hình.
+`environment.ts`: UI phase `dawn|day|sunset|night`, setting phase hoặc auto. `phaseAt` xuất morning/day/sunset/night theo master: 05–10, 10–16, 16–18:30, còn lại đêm. Auto theo giờ thiết bị, cập nhật 30s và resume/focus. Blend liên tục/timezone tùy chỉnh chưa triển khai. Reduced motion/save power thuộc Festival/WorldMap/CSS.
 
-## Event names
-`activity.completed`, `wallet.updated`, `inventory.updated`, `scene.changed`. Event client chỉ cập nhật UI; reward online chỉ do server xác nhận.
+`festival-games/config.ts` là cấu hình sự kiện công khai; `GET /api/events` cung cấp config/serverNow/status, no-store. `EventBanner` gọi `festivalEligibility` bằng giờ server, refresh/resume và báo offline rõ. Cấu hình chỉ trình bày; không phát thưởng.
 
-## Migration allocation
-Prefix đã dùng: `202612090001`. Tab 0 giữ prefix tiếp theo `202612090002` để dành cho migration nền tiếp theo. Chỉ cấp thêm sau khi xác minh lịch sử migration và môi trường đích; không sửa migration đã áp dụng.
+## Asset
+
+`AtlasSprite.tsx` cắt atlas bằng CSS: fish 5x3, NPC 4x2, props 4x4, items 6x5. UI câu cá/sổ cá, NPC/Bé Mùi, nghi thức/Thần Tài, map và bảo vật dùng atlas. Hồ câu ban đêm dùng `scene-pond-night.webp`. Manifest nguồn/quyền ở `public/assets/asset-manifest.json`; chưa phải mọi asset đã được clearance phát hành.
+
+## Auth, API và ví
+
+`src/lib/supabase.ts` xác minh user với provider và cookie HttpOnly; cần `SUPABASE_URL`/`SUPABASE_ANON_KEY`. Không có service key trong client. API hiện có auth signup/login/logout/recovery/password/session, callback, profile, wallet/balance/history/transfer/daily, events và fortune interpret. Error Auth/wallet: `{error:{code,message,requestId}}`, no-store/private. Transfer nhận `{receiverId: mã công khai 8 số, amount: integer 1..2000, idempotencyKey: UUID, message?: <=140}`. History cursor là ledger id thập phân, thứ tự giảm dần, tối đa 50 entries.
+
+Các route tài khoản/ví đã nằm trong build; UI snapshot vẫn là khách và chưa gọi chúng để đồng bộ hoặc chuyển xu. Không tuyên bố đã nghiệm thu online. Shared typed `WalletClient`/`unavailableWallet` trong `src/contracts/loc.ts` không tạo biên nhận thành công giả.
+
+Migration chạy theo thứ tự:
+1. `202612090001_loc_foundation.sql`: ví welcome120, daily20 theo ngày VN, chuyển1..2000, cap5000/ngày, RLS/ledger.
+2. `202612090002_wallet_auth_rewards.sql`: Auth trigger, nonce, rate caps, blocks, audit/outbox.
+3. `202612090003_account_progress_inventory.sql`: public ID8 số, private progress/import không nhận coins, friend/item RPC nền.
+4. `202612090004_guard_activity_reward_authority.sql`: chỉ server role gọi claim activity reward; nonce không phải bằng chứng hoàn thành.
+
+Không sửa các migration đã phát hành. Prefix005 dành Tab2; prefix006 dành Tab7 sau khi hợp đồng schema được lead duyệt. Bản social/shop/admin xung đột schema được bảo toàn tại `integration/pending/tab7/`, không nằm trong runtime/migration chain.
+
+## Event names đích
+
+`activity.completed`, `wallet.updated`, `inventory.updated`, `scene.changed` là shared types. Chưa có event bus dùng xuyên app; event client không cấp thưởng server.

@@ -1,12 +1,7 @@
-# Baseline 2026-12-09
+# Baseline và bằng chứng
 
-Checkout: `D:\my_code\app_tet`.
+Audit hiện tại: Git root hợp lệ, branch lúc bắt đầu `main`,HEAD fdf3ebe.7worktree cũ cùng a714f22 và sạch;root có thay đổi chưa commit đã bảo toàn qua5commit chức năng. Bản kiểm tra cố định tách sang `loc/wave1-verified`;root vẫn đang thay đổi theo user. Lần audit cũ từng thiếu `.git` không còn áp dụng.
 
-- Git status/branch: không chạy được. `git status --short --branch` và `git branch --show-current` đều báo `fatal: not a git repository`; thư mục `.git` không tồn tại.
-- Scripts trong package.json: `dev`, `build`, `start`, `typecheck`; không có lint/test/E2E script.
-- `npm run build`: PASS. Next.js 16.5.1 build production, TypeScript pass trong build; routes `/` và `/_not-found`.
-- `npm run typecheck`: PASS (`tsc --noEmit`).
-- Test suite/unit/integration/E2E: chưa chạy vì không có script.
-- Migration: chỉ thấy `202612090001_loc_foundation.sql`; chưa xác minh trạng thái trên Supabase thật.
-- Route/API: không thấy `src/app/api`; endpoint trong docs là kế hoạch.
-- Thay đổi chưa commit: không thể kiểm tra nếu Git metadata thiếu. Không chạy reset/clean hay xóa file.
+Baseline trước chỉnh tích hợp: `npm run typecheck` đạt,7test fishing/privacy sẵn có đạt. Package chưa có scripts lint/unit/database/E2E mặc dù source test ở commit Wave0 có sẵn; các test Wave0 đã khôi phục có chọn lọc, không merge mù.
+
+Kiểm tra cuối ở worktree độc lập được ghi trong `docs/evidence/*.log`. Xem `docs/INTEGRATION_HANDOFF.md` để biết phạm vi, môi trường, ảnh và blocker. Không coi build thành công là nghiệm thu sản phẩm online.

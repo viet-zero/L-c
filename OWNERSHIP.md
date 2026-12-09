@@ -1,17 +1,14 @@
-# OWNERSHIP — Phân chia file
+# OWNERSHIP — phát triển từ loc/wave1-verified
 
-Quy tắc: không sửa ngoài danh sách nếu chưa được Tab 0 cập nhật hợp đồng. Không có branch/worktree riêng hiện tại vì checkout này không có `.git`.
+Mỗi nhiệm vụ dùng worktree riêng từ cùng commit nghiệm thu. Không ghi trực tiếp vào `D:/my_code/app_tet` để tích hợp. Các worktree Wave0 được giữ nguyên. Handoff phải có commit hash, log, ảnh UI, file list và blocker. Các tab không merge lead/main.
 
-| Tab | Ownership dự kiến |
-|---|---|
-| Tab 0 | `00_MASTER.md`, `CONTRACTS.md`, `OWNERSHIP.md`, `GAP_MATRIX.md`, `BASELINE.md`, `docs/ARCHITECTURE.md`, `package.json`, `package-lock.json`, mọi `supabase/migrations/*` và route/API shared, tích hợp |
-| Tab 1 Map | `src/festival/WorldMap.tsx`, `src/festival/world.ts`, `src/festival/MapActors.tsx`, map CSS (phối hợp Tab 6 trước khi cùng sửa CSS) |
-| Tab 2 Auth/economy | `src/lib/auth/**`, `src/lib/wallet/**`, `src/app/api/wallet/**`, migration chỉ khi Tab 0 cấp prefix; không sửa shared types/lockfile |
-| Tab 3 Fortune | `src/festival/fortune/**` (tạo mới), nội dung quẻ riêng; không sửa `content.ts` nếu chưa điều phối |
-| Tab 4 Fishing/ritual | `src/festival/fishing/**`, `src/festival/ritual/**` (tạo mới) |
-| Tab 5 Festival | `src/festival/festival-games/**` (tạo mới) |
-| Tab 6 Art | `public/assets/**`, manifest nguồn/quyền asset mới; CSS phối hợp Tab 1 |
-| Tab 7 Social/shop/admin | `src/lib/social/**`, `src/lib/shop/**`, `src/app/api/social/**`, `src/app/api/shop/**`, `src/app/admin/**` (sau khi Tab 2 contract sẵn sàng) |
-| Tab 8 QA | Chỉ kiểm tra và ghi báo cáo; không sửa code ngoài khi được giao cụ thể |
+| Nhóm/branch chuẩn bị | Chỉ được sửa | Điều kiện tích hợp |
+|---|---|---|
+| Lead | `src/contracts/**`, `src/festival/{Festival,Activity,LocationScene,AtlasSprite,MotionAction}.tsx`, `src/festival/{content,scenes,progress,environment,world}.ts`, `src/app/{page,layout}.tsx`, `src/app/{spring,living-world}.css`, `public/sw.js`, package/lockfile, docs hợp đồng | Shared registry/shell/CSS chỉ lead tích hợp; tab gửi patch/request nếu cần |
+| `loc/next-map-art` | `src/festival/WorldMap.tsx`, `src/festival/MapActors.tsx`, `src/festival/map/**` mới, `public/assets/**`, `docs/MAP-SKINS.md`, `docs/ART_*` | Asset license/manifest; map data trong world.ts gửi patch cho lead; CSS riêng module ở map/ |
+| `loc/next-wallet` | `src/lib/supabase.ts`, `src/lib/api-handler.ts`, `src/lib/wallet/**`, `src/app/api/auth/**`, `src/app/auth/**`, `src/app/api/profile/**`, `src/app/api/wallet/**`, `src/festival/account/**` mới, migration `202612090005_*` | UI account riêng module; auth thật + guest balance isolation; secret chỉ server |
+| `loc/next-activities` | `src/festival/fortune/**`, `src/festival/fishing/**`, `src/festival/ritual/**`, `src/festival/festival-games/**`, `src/app/api/fortune/**`, `src/app/api/events/**` | Không sửa Activity/Festival/LocationScene/CSS shared; cung cấp exports/props cho lead |
+| `loc/next-qa` | `tests/**`, `docs/evidence/**`, `docs/QA_*` | Không sửa production code; báo lỗi kèm bằng chứng |
+| Tab7 chờ hợp đồng | `integration/pending/tab7/**` để đề xuất; sau duyệt cấp `src/festival/social/**`, `src/app/api/social/**`, `src/app/api/shop/**`, `src/app/admin/**`, migration `202612090006_*` | Không đưa SQL003 draft vào migrations. Phải dùng schema account003 hoặc adapter được duyệt; không tạo trùng loc_friendships/loc_inventory |
 
-Shared types, registry, route shell, migrations và lockfile luôn thuộc Tab 0. Không dùng chung working directory để làm song song; cần Git worktree riêng sau khi khôi phục Git metadata.
+Không trùng ownership giữa các nhóm. Không tự thêm dependency, sửa lockfile, shared types hay migration của nhóm khác. Không sửa/xóa worktree đang có thay đổi của người khác.

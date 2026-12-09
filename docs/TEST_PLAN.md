@@ -1,20 +1,16 @@
-# Kế hoạch kiểm tra
+# Kiểm tra bản tích hợp
 
-Luồng chính: mở bản đồ ở chiều rộng 390 và desktop, điều khiển camera, mở địa điểm từ bản đồ và danh sách, chơi đến kết quả, đóng bằng Esc, tải lại và xem tiến độ. Kiểm tra thao tác chạm khi cảm biến bị từ chối, và kiểm tra lựa chọn giảm chuyển động.
+Các bài kiểm tra và bằng chứng hiện hành ở `tests/` và `docs/evidence/` của branch `loc/wave1-verified`.
 
-Kiểm tra lưu trữ: chuyển từ `loc-coins`/`loc-wishes`, ghi nhiều lần, reload, giới hạn lì xì theo ngày Việt Nam, hiển thị điều ước nhập bằng ký tự HTML.
+| Lệnh | Phạm vi |
+|---|---|
+|npm run typecheck|TypeScript strict cả source/route|
+|npm run lint|ESLint JS/TypeScript rules cho src/tests/SW|
+|npm test|17test contract/engine,14ID,2skin,64tổ hợp hào,15cá,retry,idempotent inventory,privacy/pet/ritual,boundary sự kiện,save legacy và corrupt save|
+|npm run test:db|PGlite áp migrations001..004 + seed;Auth stub,user bootstrap,RLS,100xu,retry/conflict/insufficient/negative/self,blocks,nonce authority/replay,audit/outbox|
+|npm run build|Production build Next.js thực|
+|npm run test:e2e|Edge,14hoạt động quaUI,miss/catch/keep/release,6hào,chỉđỏ,5ritual,pet,sensor denied,two skins,progress deep equality,reload/night art/offline,browser back/invalid scene,API401/403/no-store,mobile vàdesktop screenshot|
 
-Mốc online chỉ nghiệm thu sau khi thử đăng nhập, đọc chéo tài khoản, gửi lặp, giao dịch đồng thời, thiếu số dư, và khôi phục sau lỗi.
+Test browser dùng viewport390x844 có touch và1440x1000;không phải iPhone/Android thật. SQL chạy in-memory,không chứng minh transaction concurrent trên Supabase thật. AI/Auth/online transfer không được báo nghiệm thu khi chưa có cấu hình.
 
-## Kết quả bản làng xuân
-
-- Biên dịch bản sản xuất thành công với Next.js và TypeScript.
-- Edge desktop và màn hình dọc 390 px: kiểm tra 14 điểm dừng, camera, chụm tay mô phỏng, gửi lời chúc qua clipboard, tiến độ sau khi tải lại, nâng dữ liệu từ bản cũ và mở PWA khi ngắt mạng.
-- PostgreSQL cục bộ (PGlite): đã áp dụng migration và seed trên mô hình Auth tối thiểu, kiểm tra quyền đọc ví, chặn sửa trực tiếp, nhận lì xì một lần trong ngày, gửi lại cùng khóa, xung đột khóa, thiếu số dư và bút toán hai phía.
-- Còn cần thử cảm biến và cài PWA trên iPhone, Android thật. Tài khoản Supabase thật và giao dịch đồng thời thuộc nghiệm thu mốc dịch vụ.
-
-## Kết quả bản đồ và khung cảnh mới
-
-- Edge desktop và màn hình 390 px: kiểm tra đi đến điểm dừng, chuyển cảnh, thao tác trong tranh, chụm tay và đặt lại góc nhìn.
-- Hoàn thành chuyến du xuân. Đọc lại bảo vật và điều ước kèm chữ trong Sổ du xuân. Đổi khung cảnh làng rồi tải lại và kiểm tra dấu đã nhận.
-- Kiểm tra khung cảnh đổi giờ cùng bản đồ. Bốn ảnh dành riêng cho các cảnh chính được gọi khi vào cảnh tương ứng.
+Các tuyên bố kiểm tra từ docs phiên bản cũ chỉ là lịch sử;tham chiếu log hiện tại để biết lệnh thực tế đã chạy. Mỗi lần đổi source phải chạy lại kiểm tra liên quan và chụp UI khi thay đổi hình ảnh.
