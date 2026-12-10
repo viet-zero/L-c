@@ -15,9 +15,17 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
       create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       create function auth.role() returns text language sql as $$ select current_setting('request.jwt.claim.role',true) $$;
       grant usage on schema auth to authenticated,anon;`);
+    const legacy="20000000-0000-0000-0000-000000000099";
+    await run("insert into auth.users(id) values($1)",[legacy]);
     for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql","202612090004_guard_activity_reward_authority.sql","202612090005_social_shop_admin.sql","202612100006_online_hardening.sql"])
       await db.exec(await readFile(`supabase/migrations/${path}`,"utf8"));
     await db.exec(await readFile("supabase/migrations/202612100001_shared_ai_limits.sql","utf8"));
+    assert.equal(Number((await run("select count(*) from loc_profiles where id=$1",[legacy])).rows[0].count),0);
+    await assume(legacy);
+    await run("select loc_open_wallet()"); await run("select loc_open_wallet()");
+    assert.equal(Number((await run("select balance from loc_wallets where player_id=$1",[legacy])).rows[0].balance),120);
+    assert.equal(Number((await run("select count(*) from loc_ledger where player_id=$1 and kind='welcome'",[legacy])).rows[0].count),1);
+    await db.exec("reset role");
     await run("insert into auth.users(id,raw_user_meta_data) values ($1,$4),($2,'{}'),($3,'{}'),($5,'{}')",[a,b,c,JSON.stringify({display_name:"Người A"}),g]);
     const allProfiles=(await run("select id,public_id from loc_profiles")).rows;
     const profileA=allProfiles.find(row=>row.id===a).public_id;

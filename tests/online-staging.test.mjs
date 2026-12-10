@@ -10,15 +10,18 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
  assert.equal(env.LOC_ENVIRONMENT,"staging","Only an explicitly selected staging environment may run this test");
  assert.ok(origin.startsWith("https://")); assert.equal(env.LOC_ALLOW_TEST_MUTATIONS,env.LOC_TEST_PROJECT_REF);
  assert.equal(new URL(env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL).hostname,env.LOC_TEST_PROJECT_REF+".supabase.co");
- const options={baseURL:origin,extraHTTPHeaders:{Origin:origin}};
+ const options={baseURL:origin,extraHTTPHeaders:{Origin:origin,...(env.LOC_TEST_PROTECTION_BYPASS?{"x-vercel-protection-bypass":env.LOC_TEST_PROTECTION_BYPASS}:{})}};
  const a=await request.newContext(options),b=await request.newContext(options),anonymous=await request.newContext(options);
  const json=async(context,path,body)=>{
-  const result=body===undefined ? await context.get(path) : await context.post(path,{data:body});
+  const result=body===undefined ? await context.get(path,{maxRedirects:0}) : await context.post(path,{data:body,maxRedirects:0});
   assert.equal(result.ok(),true,"Expected success from "+path+"; status="+result.status());
+  assert.match(result.headers()["content-type"]??"",/application\/json/,"Expected app JSON; check Vercel Deployment Protection and the private test bypass setting");
   assert.match(result.headers()["cache-control"],/no-store/); return result.json();
  };
  try {
-  const health=await json(a,"/api/health"); assert.equal(health.environment,"staging");
+  const health=await json(a,"/api/health?probe=provider"); assert.equal(health.environment,"staging");
+  assert.equal(health.provider?.projectHost,env.LOC_TEST_PROJECT_REF+".supabase.co","Live app must use the authorized staging database before any account mutations");
+  assert.equal(health.provider?.anonymousChecksPassed,true);
   await json(a,"/api/auth/login",{email:env.LOC_TEST_EMAIL_A,password:env.LOC_TEST_PASSWORD_A});
   await json(b,"/api/auth/login",{email:env.LOC_TEST_EMAIL_B,password:env.LOC_TEST_PASSWORD_B});
   const sa=await json(a,"/api/auth/session"),sb=await json(b,"/api/auth/session");
