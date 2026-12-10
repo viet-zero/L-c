@@ -1,3 +1,4 @@
+import { appOrigin, readProviderConfig } from "./runtime-config";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -13,28 +14,29 @@ export class ApiFault extends Error {
 export function apiError(error: unknown) {
   const requestId = crypto.randomUUID();
   const known = error instanceof ApiFault ? error : new ApiFault("INTERNAL", "Đã có lỗi hệ thống.", 500);
-  return NextResponse.json({ error: { code: known.code, message: known.message, requestId } }, { status: known.status, headers: { "Cache-Control": "no-store, private" } });
+  console.error(JSON.stringify({ event: "api.error", requestId, code: known.code, status: known.status }));
+  return NextResponse.json({ error: { code: known.code, message: known.message, requestId } }, { status: known.status, headers: { "Cache-Control": "no-store, private", "X-Request-Id": requestId } });
 }
 export function apiJson(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store, private" } });
 }
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if (!origin || new URL(origin).origin !== new URL(request.url).origin) throw new ApiFault("FORBIDDEN", "Yêu cầu không cùng nguồn.", 403);
+  let expected: string;
+  try { expected = appOrigin(request.url); } catch { throw new ApiFault("UNAVAILABLE", "Địa chỉ ứng dụng chưa được cấu hình.", 503); }
+  if (!origin || origin !== expected) throw new ApiFault("FORBIDDEN", "Yêu cầu không cùng nguồn.", 403);
 }
 
 export function supabaseConfig() {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) throw new ApiFault("UNAVAILABLE", "Dịch vụ tài khoản chưa được cấu hình.", 503);
-  return { url: url.replace(/\/$/, ""), key };
+  try { return readProviderConfig(); }
+  catch { throw new ApiFault("UNAVAILABLE", "Dịch vụ tài khoản chưa được cấu hình hợp lệ.", 503); }
 }
 type ProviderError = { message?: string; msg?: string; error_description?: string; code?: string; error_code?: string };
 export async function providerRequest<T>(path: string, init: RequestInit = {}, accessToken?: string): Promise<T> {
   const { url, key } = supabaseConfig();
   let response: Response;
   try {
-    response = await fetch(`${url}${path}`, { ...init, cache: "no-store", headers: {
+    response = await fetch(`${url}${path}`, { ...init, cache: "no-store", signal: init.signal ?? AbortSignal.timeout(10000), headers: {
       apikey: key, "Content-Type": "application/json", ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}), ...init.headers,
     } });
   } catch { throw new ApiFault("UNAVAILABLE", "Không kết nối được dịch vụ trực tuyến.", 503); }
@@ -43,7 +45,7 @@ export async function providerRequest<T>(path: string, init: RequestInit = {}, a
   return body;
 }
 function providerFault(status: number, body: ProviderError): ApiFault {
-  const message = body.error_code ?? body.code ?? body.message ?? body.msg ?? body.error_description ?? "provider_error";
+  const message = body.error_code ?? (body.code && body.code !== "P0001" ? body.code : undefined) ?? body.message ?? body.msg ?? body.error_description ?? "provider_error";
   if (["invalid_credentials", "user_not_found", "invalid_grant"].includes(message)) return new ApiFault("AUTH_REQUIRED", "Email hoặc mật khẩu không đúng.", 401);
   if (message === "email_exists") return new ApiFault("INVALID_INPUT", "Email này đã được đăng ký.", 409);
   if (status === 429) return new ApiFault("RATE_LIMITED", "Bạn thao tác quá nhanh. Hãy thử lại sau.", 429);
@@ -92,8 +94,8 @@ export async function requireUser(): Promise<AuthContext> {
     accessToken = renewed.access_token;
     return { user, accessToken };
   } catch (error) {
-    await clearSession();
     if (error instanceof ApiFault && error.status === 503) throw error;
+    await clearSession();
     throw new ApiFault("AUTH_REQUIRED", "Phiên đăng nhập đã hết hạn.", 401);
   }
 }

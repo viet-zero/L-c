@@ -48,6 +48,9 @@ export default function Festival() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const progressSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const importingProgress = useRef(false);
+  const identity = useRef<string | null>(null);
+  const sessionVersion = useRef(0);
+  const [syncReady, setSyncReady] = useState(false);
 
   useEffect(() => {
     const skinIssues = validateSkins(["assets/lang-xuan-island.webp", "assets/lang-xuan.webp"]);
@@ -109,24 +112,26 @@ export default function Festival() {
     params.delete("auth");
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${params.size ? `?${params}` : ""}${window.location.hash}`);
   }, []);
-  useEffect(() => { if (hydrated) writeProgress(progress); }, [progress, hydrated]);
+  useEffect(() => { if (hydrated && !onlineProfile) writeProgress(progress); }, [progress, hydrated, onlineProfile]);
   useEffect(() => {
-    if (!hydrated || !onlineProfile || importingProgress.current) return;
+    if (!hydrated || !onlineProfile || !syncReady || importingProgress.current) return;
+    const version = sessionVersion.current;
+    const controller = new AbortController();
     if (progressSyncTimer.current) clearTimeout(progressSyncTimer.current);
     progressSyncTimer.current = setTimeout(() => {
       const snapshot = progress;
-      void fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ progress: snapshot }), cache: "no-store" })
+      void fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ progress: snapshot }), cache: "no-store", signal: controller.signal })
         .then(response => response.ok ? response.json() : null)
         .then(result => {
-          if (!result?.progress) return;
+          if (!result?.progress || version !== sessionVersion.current) return;
           setProgress(current => {
             const merged = mergeOnlineProgress(current, result.progress);
             return JSON.stringify(merged) === JSON.stringify(current) ? current : merged;
           });
         }).catch(() => {});
     }, 500);
-    return () => { if (progressSyncTimer.current) clearTimeout(progressSyncTimer.current); };
-  }, [progress, onlineProfile, hydrated]);
+    return () => { controller.abort(); if (progressSyncTimer.current) clearTimeout(progressSyncTimer.current); };
+  }, [progress, onlineProfile, hydrated, syncReady]);
   const rideComplete = journey.every(item => item.done(progress));
   useEffect(() => {
     if (hydrated && rideComplete && !progress.treasures.includes(journeyReward)) {
@@ -149,28 +154,50 @@ export default function Festival() {
   async function applyOnlineSession(session: OnlineState) {
     setOnlineAvailable(session.onlineAvailable);
     if (session.status !== "authenticated" || !session.profile) {
-      setOnlineProfile(null); setOnlineBalance(null); return;
+      sessionVersion.current++; identity.current = null; setSyncReady(false);
+      setOnlineProfile(null); setOnlineBalance(null); setProgress(readProgress()); return;
     }
-    setOnlineProfile(session.profile);
-    setOnlineBalance(session.wallet?.balance ?? 0);
+    setOnlineBalance(session.wallet?.balance ?? null);
+    if (identity.current === session.profile.id) { setOnlineProfile(session.profile); return; }
+    const version = ++sessionVersion.current;
+    identity.current = session.profile.id;
+    setSyncReady(false); setOnlineProfile(session.profile); setProgress({ ...initial });
     importingProgress.current = true;
     try {
-      const local = readProgress();
-      let guestId = localStorage.getItem("loc-guest-id");
-      if (!guestId) { guestId = crypto.randomUUID(); localStorage.setItem("loc-guest-id", guestId); }
-      const imported = await fetch("/api/progress/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ guestId, progress: local }), cache: "no-store" });
-      if (!imported.ok) throw new Error("guest_import_failed");
-      const importedData = await imported.json();
-      let merged = mergeOnlineProgress(local, importedData.progress ?? {});
-      const synced = await fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ progress: merged }), cache: "no-store" });
-      if (synced.ok) merged = mergeOnlineProgress(merged, (await synced.json()).progress ?? {});
-      setProgress(current => {
-        const result = mergeOnlineProgress(current, merged);
-        writeProgress(result);
-        return result;
-      });
-    } catch { notify("Đăng nhập được, nhưng chưa đồng bộ tiến độ. Hãy thử lại khi có mạng."); }
-    finally { importingProgress.current = false; }
+      const remoteResponse = await fetch("/api/progress", { cache: "no-store" });
+      if (!remoteResponse.ok) throw new Error("sync_failed");
+      let remote = (await remoteResponse.json()).progress ?? {};
+      if (version !== sessionVersion.current) return;
+      // Guest storage remains separate from authenticated account data.
+      let guestId: string | null = null; let owner: string | null = null;
+      try {
+        guestId = localStorage.getItem("loc-guest-id");
+        if (!guestId) { guestId = crypto.randomUUID(); localStorage.setItem("loc-guest-id", guestId); }
+        owner = localStorage.getItem("loc-guest-owner:" + guestId);
+      } catch { /* Account reads still work if guest storage is unavailable. */ }
+      if (guestId && (!owner || owner === session.profile.id)) {
+        const imported = await fetch("/api/progress/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ guestId, progress: readProgress() }), cache: "no-store" });
+        if (version !== sessionVersion.current) return;
+        if (imported.ok) {
+          remote = (await imported.json()).progress ?? remote;
+          try { localStorage.setItem("loc-guest-owner:" + guestId, session.profile.id); } catch { /* Server enforces import ownership. */ }
+        } else notify("Chưa nhập được tiến độ khách. Tiến độ tài khoản vẫn được tải riêng.");
+      }
+      if (version === sessionVersion.current) {
+        setProgress(mergeOnlineProgress({ ...initial }, remote)); setSyncReady(true);
+      }
+    } catch { if (version === sessionVersion.current) notify("Chưa đồng bộ được tài khoản. Hãy thử lại khi có mạng."); }
+    finally { if (version === sessionVersion.current) importingProgress.current = false; }
+  }
+  async function claimOnlineDaily() {
+    const account = identity.current;
+    if (!account) throw new Error("Hãy đăng nhập lại để nhận lì xì.");
+    const response = await fetch("/api/wallet/daily", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", cache: "no-store" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result?.error?.message ?? "Chưa xác nhận được lì xì.");
+    if (identity.current !== account) throw new Error("Phiên tài khoản đã thay đổi.");
+    if (typeof result.claimed !== "boolean" || !Number.isSafeInteger(result.balance)) throw new Error("Chưa xác nhận được số dư.");
+    setOnlineBalance(result.balance); return result as {claimed: boolean; balance: number};
   }
   function visit(stop: Stop) {
     if (!destination) {
@@ -320,7 +347,7 @@ export default function Festival() {
     </main>
     <footer className="site-footer"><span>✿ &nbsp; LỘC</span><span>Vạn Giới Khai Xuân · Tết Việt 2027</span><button onClick={() => open({ kind: "settings" })}>Tùy chọn</button></footer>
     </div>
-    {destination && <LocationScene key={destination.id} stop={destination} progress={progress} update={setProgress}
+    {destination && <LocationScene online={Boolean(onlineProfile)} claimDaily={claimOnlineDaily} key={destination.id} stop={destination} progress={progress} update={setProgress}
       phase={phase} sound={sound} draft={draft} share={share} back={closeScene} visit={visit} message={toast} shareFallback={shareFallback} />}
 
     <dialog ref={dialog} className="activity-dialog" aria-labelledby="dialog-title"

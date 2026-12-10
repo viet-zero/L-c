@@ -1,3 +1,4 @@
+import { providerAvailable } from "@/lib/runtime-config";
 import { apiError, apiJson, ApiFault, requireUser, rest, rpc } from "@/lib/supabase";
 export async function GET() {
   try {
@@ -10,7 +11,7 @@ export async function GET() {
     const wallet = await rpc<{ balance: number }>("loc_open_wallet", accessToken);
     return apiJson({ status: "authenticated", onlineAvailable: true, profile: { id: profile.public_id, publicId: profile.public_id, displayName: profile.display_name, avatarId: profile.avatar_id }, wallet: { balance: Number(wallet.balance) } });
   } catch (error) {
-    if (error instanceof ApiFault && error.code === "AUTH_REQUIRED") return apiJson({ status: "guest", onlineAvailable: Boolean(process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) && Boolean(process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) });
+    if (error instanceof ApiFault && error.code === "AUTH_REQUIRED") return apiJson({ status: "guest", onlineAvailable: providerAvailable() });
     return apiError(error);
   }
 }

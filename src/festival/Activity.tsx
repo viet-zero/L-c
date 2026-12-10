@@ -17,6 +17,7 @@ import { activityDefinitions } from "../contracts/activities";
 
 type Props = {
   stop: Stop; state: Progress; update: Dispatch<SetStateAction<Progress>>;
+  online?: boolean; claimDaily?: () => Promise<{ claimed: boolean; balance: number }>;
   sound: boolean; share: (text: string) => Promise<void>;
   moment: (moment: Moment) => void; travel: (id: string) => void; draft: string;
 };
@@ -44,11 +45,30 @@ function Letters({ update, share, sound }: Props) {
 }
 
 const wrapping = ["Lá dong", "Gạo nếp", "Nhân đậu và thịt", "Gập lá", "Buộc lạt"];
-function Market({ state, update, sound }: Props) {
+function Market({ state, update, sound, online, claimDaily }: Props) {
   const [step, setStep] = useState(0);
   const [wrong, setWrong] = useState(false);
   const [received, setReceived] = useState(false);
   const day = vietnamDay();
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState("");
+  const [claimMessage, setClaimMessage] = useState("");
+  const claimed = online ? received : state.giftDate === day;
+  async function envelope() {
+    if (claiming || claimed) return;
+    setClaiming(true); setClaimError("");
+    try {
+      if (online) {
+        if (!claimDaily) throw new Error("Ví trực tuyến chưa sẵn sàng.");
+        const result = await claimDaily();
+        setClaimMessage(result.claimed ? "Máy chủ đã xác nhận lì xì 20 Xu Lộc." : "Bạn đã nhận lì xì hôm nay.");
+      } else {
+        update(p => p.giftDate === day ? p : { ...p, coins: p.coins + 20, giftDate: day });
+      }
+      setReceived(true); tone(4, sound);
+    } catch (error) { setClaimError(error instanceof Error ? error.message : "Chưa xác nhận được lì xì."); }
+    finally { setClaiming(false); }
+  }
   function wrap(item: string) {
     if (wrapping[step] !== item) { setWrong(true); return; }
     tone(2, sound); setWrong(false); setStep(step + 1);
@@ -62,11 +82,9 @@ function Market({ state, update, sound }: Props) {
         <button key={item} className="option" disabled={wrapping.indexOf(item) < step} onClick={() => wrap(item)}>{item}</button>)}</div>
     </> : <Result><h3>Bánh đã gói xong!</h3><p>Chiếc bánh đã vào túi bảo vật.</p><button className="outline" onClick={() => setStep(0)}>Gói thêm bánh</button></Result>}
     <div className="gift-strip"><span>🧧</span><div><b>Lì xì từ Chợ Tết</b><small>Mỗi ngày một bao · 20 Xu Lộc</small></div>
-      <button className="outline" disabled={state.giftDate === day} onClick={() => {
-        update(p => p.giftDate === day ? p : { ...p, coins: p.coins + 20, giftDate: day });
-        setReceived(true); tone(4, sound);
-      }}>{state.giftDate === day ? "Đã nhận hôm nay" : "Mở lì xì"}</button></div>
-    {received && <Result>{greetings[0]}</Result>}</>;
+      <button className="outline" disabled={claimed || claiming} onClick={() => void envelope()}>{claiming ? "Đang xác nhận…" : claimed ? "Đã nhận hôm nay" : "Mở lì xì"}</button></div>
+    {claimError && <p role="alert">{claimError}</p>}
+    {received && <Result>{claimMessage || greetings[0]}</Result>}</>;
 }
 
 const rhythm = ["Tùng", "Cắc", "Tùng", "Tùng", "Cắc"];

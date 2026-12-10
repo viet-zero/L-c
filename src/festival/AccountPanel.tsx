@@ -46,7 +46,7 @@ export default function AccountPanel({ profile: initialProfile, onlineAvailable,
   const scanFrame = useRef(0);
   const transferAttempt = useRef<{ signature: string; key: string } | null>(null);
 
-  useEffect(() => { setProfile(initialProfile); setPane(initialProfile ? "profile" : recoveryMode ? "recover" : "login"); }, [initialProfile, recoveryMode]);
+  useEffect(() => { setProfile(initialProfile); setPane(initialProfile ? "profile" : recoveryMode ? "recover" : "login"); setEntries([]); setPassword(""); setNewPassword(""); transferAttempt.current = null; }, [initialProfile?.id, recoveryMode]);
   useEffect(() => () => stopScan(), []);
   async function session() {
     const result = await request<OnlineSession>("/api/auth/session");

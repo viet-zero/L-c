@@ -12,10 +12,27 @@ export const initial: Progress = {
   fish: {}, treasures: [], wishes: [], earlierWishes: 0, petName: "Bé Mùi", petCare: 0,
   fishBlessing: "", petOutfit: "áo xuân đỏ", petItems: [],
 };
+/** Validate persisted guest data before any UI reads arrays or balances. */
+export function normalizeProgress(value: unknown): Progress {
+  const data = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+  const strings = (key: string) => Array.isArray(data[key]) ? data[key].filter((item): item is string => typeof item === "string").slice(-200) : [];
+  const text = (key: string, fallback = "") => typeof data[key] === "string" ? data[key] as string : fallback;
+  const integer = (key: string, fallback = 0) => typeof data[key] === "number" && Number.isSafeInteger(data[key]) && (data[key] as number) >= 0 ? data[key] as number : fallback;
+  const rawFish = data.fish && typeof data.fish === "object" && !Array.isArray(data.fish) ? data.fish as Record<string, unknown> : {};
+  const fish = Object.fromEntries(Object.entries(rawFish).filter(([, n]) => typeof n === "number" && Number.isSafeInteger(n) && n > 0));
+  const wishes = (Array.isArray(data.wishes) ? data.wishes : []).filter((wish): wish is Wish =>
+    wish && typeof wish === "object" && typeof wish.text === "string" && typeof wish.place === "string").slice(-50);
+  return {
+    coins: integer("coins", initial.coins), giftDate: text("giftDate"), visited: strings("visited"), letters: strings("letters"),
+    fortunes: strings("fortunes"), fish: fish as Record<string, number>, treasures: strings("treasures"), wishes,
+    earlierWishes: integer("earlierWishes"), petName: text("petName", initial.petName), petCare: integer("petCare"),
+    fishBlessing: text("fishBlessing"), petOutfit: text("petOutfit", initial.petOutfit), petItems: strings("petItems"),
+  };
+}
 export function readProgress(): Progress {
   try {
     const raw = localStorage.getItem(key);
-    if (raw) return { ...initial, ...JSON.parse(raw) };
+    if (raw) return normalizeProgress(JSON.parse(raw));
     const oldCoins = localStorage.getItem("loc-coins");
     return {
       ...initial,
