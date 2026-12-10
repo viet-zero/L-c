@@ -1,0 +1,12 @@
+{
+  "status": "anonymous-checks-passed",
+  "service": "loc",
+  "environment": "staging",
+  "requestId": "04b764be-87c5-442a-86ec-62555f07b2a4",
+  "provider": {
+    "projectHost": "btglolctzfhcuaaqugfj.supabase.co",
+    "auth": "reachable",
+    "catalog": "reachable",
+    "anonymousChecksPassed": true
+  }
+}

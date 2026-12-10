@@ -44,4 +44,8 @@ Review branch và source hashes/file list trong evidence/wave2. Không chép ng�
 
 ## Follow-up integration,2026-12-10
 
-Current live status supersedes the earlier cloud-not-created section above: user created Supabase ref btglolctzfhcuaaqugfj and Vercel project viet-zero/loc-staging. CLI Vercel authenticated, source Publishable aliases fixed, content9a35 and reviewed root art/QA integrated. GitHub automatic Preview verified. Live anonymous Auth reachable; catalog schema-missing; Supabase CLI token still missing.36unit/4DB/current build/local14activity E2E PASS. See LIVE_STAGING.md and evidence/staging-live for current results. No authenticated online acceptance or production release is claimed.
+Current live status supersedes the earlier cloud-not-created section above: user created Supabase ref btglolctzfhcuaaqugfj and Vercel project viet-zero/loc-staging. CLI Vercel authenticated, source Publishable aliases fixed, content9a35 and reviewed root art/QA integrated. GitHub automatic Preview verified. Live anonymous Auth reachable; catalog schema-missing; Supabase CLI token still missing.37unit/4DB/current build/local14activity E2E PASS. See LIVE_STAGING.md and evidence/staging-live for current results. No authenticated online acceptance or production release is claimed.
+
+## Mốc Supabase thật mới nhất
+
+User đã hoàn tất CLI login và xác nhận riêng2QA. Đã áp8migration/seed, cấu hình Auth URL,4external tests PASS gồm API/refresh/RLS, HTTPS UI và distinct-key overspend/refund. Mốc cloud-not-created/CLI-missing ở các phần lịch sử phía trên đã lỗi thời. Nguồn hiện hành: SUPABASE_LIVE_HANDOFF.md, WAVE2_ACCEPTANCE.md và evidence/supabase-live. SMTP và admin positive/hardware/rollback rehearsal vẫn chờ.

@@ -1,0 +1,10 @@
+{
+  "projectRef": "btglolctzfhcuaaqugfj",
+  "distinctKeys": true,
+  "successfulTransfers": 1,
+  "overdraftRejected": true,
+  "zeroBalanceReplay": true,
+  "payloadConflictRejected": true,
+  "balancesRestored": true,
+  "auditRetained": true
+}

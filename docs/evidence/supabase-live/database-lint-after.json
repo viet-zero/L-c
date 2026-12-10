@@ -1,0 +1,10 @@
+{
+  "results": [],
+  "message": "db lint",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

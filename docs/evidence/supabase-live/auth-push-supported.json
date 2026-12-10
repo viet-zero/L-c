@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "project_ref": "btglolctzfhcuaaqugfj",
+  "services": [
+    {
+      "service": "api",
+      "status": "up_to_date",
+      "changes": []
+    },
+    {
+      "service": "db.settings",
+      "status": "up_to_date",
+      "changes": []
+    },
+    {
+      "service": "db.network_restrictions",
+      "status": "disabled",
+      "changes": []
+    },
+    {
+      "service": "db.ssl_enforcement",
+      "status": "disabled",
+      "changes": []
+    },
+    {
+      "service": "auth",
+      "status": "updated",
+      "changes": [
+        [
+          "auth",
+          "additional_redirect_urls"
+        ],
+        [
+          "auth",
+          "email",
+          "secure_password_change"
+        ],
+        [
+          "auth",
+          "minimum_password_length"
+        ],
+        [
+          "auth",
+          "site_url"
+        ]
+      ]
+    },
+    {
+      "service": "storage",
+      "status": "up_to_date",
+      "changes": []
+    },
+    {
+      "service": "experimental.webhooks",
+      "status": "disabled",
+      "changes": []
+    }
+  ],
+  "unsupported": [],
+  "unencodable": [],
+  "forced": [],
+  "unmanaged": [],
+  "secrets": {
+    "sent": [],
+    "unchanged": [],
+    "not_set": [],
+    "gated": [],
+    "unencodable": [],
+    "skipped": []
+  },
+  "remote_only": 8,
+  "scope": {
+    "present": [
+      "api",
+      "auth",
+      "database",
+      "pooler",
+      "realtime",
+      "storage"
+    ],
+    "missing": []
+  },
+  "is_branch": false,
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  },
+  "message": "4 properties pushed to btglolctzfhcuaaqugfj."
+}

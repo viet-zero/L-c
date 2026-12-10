@@ -1,0 +1,774 @@
+{
+  "issues": [
+    {
+      "id": "anon_security_definer_function_executable",
+      "title": "Public Can Execute SECURITY DEFINER Function",
+      "description": "Detects `SECURITY DEFINER` functions that are callable without signing in. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if it is not meant to be public.",
+      "severity": "warning",
+      "category": "security",
+      "source": "lint",
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+      "affected": [
+        {
+          "id": "anon_security_definer_function_executable_public_loc_public_profile_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_public_profile(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_public_profile(player_code text)` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_public_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_public_profile",
+            "arguments": "player_code text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "auth_leaked_password_protection",
+      "title": "Leaked Password Protection Disabled",
+      "description": "Leaked password protection is currently disabled.",
+      "severity": "warning",
+      "category": "security",
+      "source": "lint",
+      "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+      "affected": [
+        {
+          "id": "auth_leaked_password_protection",
+          "resource": {
+            "type": "auth",
+            "name": "Auth",
+            "schema": null
+          },
+          "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+          "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+          "metadata": {
+            "entity": "Auth",
+            "type": "auth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "authenticated_security_definer_function_executable",
+      "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+      "description": "Detects `SECURITY DEFINER` functions that are callable by signed-in users. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if signed-in users should not call it.",
+      "severity": "warning",
+      "category": "security",
+      "source": "lint",
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+      "affected": [
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_accept_friend_request_id bigint",
+          "resource": {
+            "type": "function",
+            "name": "loc_accept_friend(request_id bigint)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_accept_friend(request_id bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_accept_friend`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_accept_friend",
+            "arguments": "request_id bigint"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_audit_list_",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_audit_list()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_audit_list()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_audit_list`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_audit_list",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_publish_content_kind text, content_slug text, target_version integer",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_publish(content_kind text, content_slug text, target_version integer)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_publish(content_kind text, content_slug text, target_version integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_publish`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_publish",
+            "arguments": "content_kind text, content_slug text, target_version integer"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_report_update_report_id bigint, new_status text",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_report_update(report_id bigint, new_status text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_report_update(report_id bigint, new_status text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_report_update`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_report_update",
+            "arguments": "report_id bigint, new_status text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_reports_",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_reports()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_reports()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_reports`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_reports",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_rollback_content_kind text, content_slug text, target_version integer",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_rollback(content_kind text, content_slug text, target_version integer)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_rollback(content_kind text, content_slug text, target_version integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_rollback`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_rollback",
+            "arguments": "content_kind text, content_slug text, target_version integer"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_admin_write_content_kind text, content_slug text, content jsonb",
+          "resource": {
+            "type": "function",
+            "name": "loc_admin_write(content_kind text, content_slug text, content jsonb)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_admin_write(content_kind text, content_slug text, content jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_admin_write`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_write",
+            "arguments": "content_kind text, content_slug text, content jsonb"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_begin_activity_activity text",
+          "resource": {
+            "type": "function",
+            "name": "loc_begin_activity(activity text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_begin_activity(activity text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_begin_activity`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_begin_activity",
+            "arguments": "activity text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_block_player_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_block_player(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_block_player(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_block_player`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_block_player",
+            "arguments": "player_code text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_claim_envelope_",
+          "resource": {
+            "type": "function",
+            "name": "loc_claim_envelope()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_claim_envelope()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_claim_envelope`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_claim_envelope",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_claim_envelope_result_",
+          "resource": {
+            "type": "function",
+            "name": "loc_claim_envelope_result()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_claim_envelope_result()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_claim_envelope_result`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_claim_envelope_result",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_create_report_player_code text, report_category text, report_details text",
+          "resource": {
+            "type": "function",
+            "name": "loc_create_report(player_code text, report_category text, report_details text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_create_report(player_code text, report_category text, report_details text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_create_report`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_create_report",
+            "arguments": "player_code text, report_category text, report_details text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_gift_item_player_code text, item text, item_count integer, idempotency_key uuid, note text",
+          "resource": {
+            "type": "function",
+            "name": "loc_gift_item(player_code text, item text, item_count integer, idempotency_key uuid, note text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_gift_item(player_code text, item text, item_count integer, idempotency_key uuid, note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_gift_item`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_gift_item",
+            "arguments": "player_code text, item text, item_count integer, idempotency_key uuid, note text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_import_guest_progress_guest_key uuid, progress_data jsonb",
+          "resource": {
+            "type": "function",
+            "name": "loc_import_guest_progress(guest_key uuid, progress_data jsonb)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_import_guest_progress(guest_key uuid, progress_data jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_import_guest_progress`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_import_guest_progress",
+            "arguments": "guest_key uuid, progress_data jsonb"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_is_admin_",
+          "resource": {
+            "type": "function",
+            "name": "loc_is_admin()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_is_admin()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_is_admin`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_is_admin",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_list_friend_requests_",
+          "resource": {
+            "type": "function",
+            "name": "loc_list_friend_requests()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_list_friend_requests()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_list_friend_requests`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_list_friend_requests",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_list_friends_",
+          "resource": {
+            "type": "function",
+            "name": "loc_list_friends()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_list_friends()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_list_friends`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_list_friends",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_list_inbox_",
+          "resource": {
+            "type": "function",
+            "name": "loc_list_inbox()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_list_inbox()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_list_inbox`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_list_inbox",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_lookup_player_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_lookup_player(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_lookup_player(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_lookup_player`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_lookup_player",
+            "arguments": "player_code text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_mark_inbox_notification_id bigint",
+          "resource": {
+            "type": "function",
+            "name": "loc_mark_inbox(notification_id bigint)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_mark_inbox(notification_id bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_mark_inbox`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_mark_inbox",
+            "arguments": "notification_id bigint"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_open_wallet_",
+          "resource": {
+            "type": "function",
+            "name": "loc_open_wallet()",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_open_wallet()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_open_wallet`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_open_wallet",
+            "arguments": ""
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_public_profile_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_public_profile(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_public_profile(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_public_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_public_profile",
+            "arguments": "player_code text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_remove_friend_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_remove_friend(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_remove_friend(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_remove_friend`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_remove_friend",
+            "arguments": "player_code text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_request_friend_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_request_friend(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_request_friend(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_request_friend`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_request_friend",
+            "arguments": "player_code text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_send_gift_target uuid, coins integer, idempotency_key uuid, note text",
+          "resource": {
+            "type": "function",
+            "name": "loc_send_gift(target uuid, coins integer, idempotency_key uuid, note text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_send_gift(target uuid, coins integer, idempotency_key uuid, note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_send_gift`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_send_gift",
+            "arguments": "target uuid, coins integer, idempotency_key uuid, note text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_send_gift_by_code_player_code text, coins integer, idempotency_key uuid, note text",
+          "resource": {
+            "type": "function",
+            "name": "loc_send_gift_by_code(player_code text, coins integer, idempotency_key uuid, note text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_send_gift_by_code(player_code text, coins integer, idempotency_key uuid, note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_send_gift_by_code`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_send_gift_by_code",
+            "arguments": "player_code text, coins integer, idempotency_key uuid, note text"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_shop_purchase_item text, item_count integer, idempotency_key uuid",
+          "resource": {
+            "type": "function",
+            "name": "loc_shop_purchase(item text, item_count integer, idempotency_key uuid)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_shop_purchase(item text, item_count integer, idempotency_key uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_shop_purchase`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_shop_purchase",
+            "arguments": "item text, item_count integer, idempotency_key uuid"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_sync_progress_progress_data jsonb",
+          "resource": {
+            "type": "function",
+            "name": "loc_sync_progress(progress_data jsonb)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_sync_progress(progress_data jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_sync_progress`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_sync_progress",
+            "arguments": "progress_data jsonb"
+          }
+        },
+        {
+          "id": "authenticated_security_definer_function_executable_public_loc_unblock_player_player_code text",
+          "resource": {
+            "type": "function",
+            "name": "loc_unblock_player(player_code text)",
+            "schema": "public"
+          },
+          "detail": "Function `public.loc_unblock_player(player_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/loc_unblock_player`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+          "severity": "warning",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_unblock_player",
+            "arguments": "player_code text"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rls_enabled_no_policy",
+      "title": "RLS Enabled No Policy",
+      "description": "Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.",
+      "severity": "info",
+      "category": "security",
+      "source": "lint",
+      "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+      "affected": [
+        {
+          "id": "rls_enabled_no_policy_public_loc_activity_nonces",
+          "resource": {
+            "type": "table",
+            "name": "loc_activity_nonces",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_activity_nonces` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_activity_nonces",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_admin_audit",
+          "resource": {
+            "type": "table",
+            "name": "loc_admin_audit",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_admin_audit` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_admin_audit",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_ai_rate_limits",
+          "resource": {
+            "type": "table",
+            "name": "loc_ai_rate_limits",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_ai_rate_limits` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_ai_rate_limits",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_audit_events",
+          "resource": {
+            "type": "table",
+            "name": "loc_audit_events",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_audit_events` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_audit_events",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_guest_imports",
+          "resource": {
+            "type": "table",
+            "name": "loc_guest_imports",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_guest_imports` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_guest_imports",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_item_gifts",
+          "resource": {
+            "type": "table",
+            "name": "loc_item_gifts",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_item_gifts` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_item_gifts",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_lookup_limits",
+          "resource": {
+            "type": "table",
+            "name": "loc_lookup_limits",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_lookup_limits` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_lookup_limits",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_notification_outbox",
+          "resource": {
+            "type": "table",
+            "name": "loc_notification_outbox",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_notification_outbox` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_notification_outbox",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_notification_reads",
+          "resource": {
+            "type": "table",
+            "name": "loc_notification_reads",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_notification_reads` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_notification_reads",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_shop_orders",
+          "resource": {
+            "type": "table",
+            "name": "loc_shop_orders",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_shop_orders` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_shop_orders",
+            "type": "table"
+          }
+        },
+        {
+          "id": "rls_enabled_no_policy_public_loc_social_reports",
+          "resource": {
+            "type": "table",
+            "name": "loc_social_reports",
+            "schema": "public"
+          },
+          "detail": "Table `public.loc_social_reports` has RLS enabled, but no policies exist",
+          "severity": "info",
+          "docs_url": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "metadata": {
+            "schema": "public",
+            "name": "loc_social_reports",
+            "type": "table"
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "type": "security",
+      "status": "complete"
+    }
+  ],
+  "message": "issues",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

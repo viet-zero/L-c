@@ -1,0 +1,34 @@
+[
+  {
+    "name": "202612090001_loc_foundation.sql",
+    "sha256": "7feac4cd1cd4cea65ec12b58f8208da6c71f4ea45712eca9dbd9f698029a9a0c"
+  },
+  {
+    "name": "202612090002_wallet_auth_rewards.sql",
+    "sha256": "65bdb37ef9d2979cd3752cb534795e69ee3de123b25f2e948d04ef67572885e2"
+  },
+  {
+    "name": "202612090003_account_progress_inventory.sql",
+    "sha256": "c0f07de1a658d99f698b4eb3804ec037a123d34935af5d28cb1117941cb3acfa"
+  },
+  {
+    "name": "202612090004_guard_activity_reward_authority.sql",
+    "sha256": "35efbfaf8916f336b668253084dd654618768c4fb1ce43e161d4e8a30777c34b"
+  },
+  {
+    "name": "202612090005_social_shop_admin.sql",
+    "sha256": "2d99cc359f480f8cc007d3998dcbd63176f116647d4e4b11f9393aed7c3ad764"
+  },
+  {
+    "name": "202612100001_shared_ai_limits.sql",
+    "sha256": "a31bc3974c4764b6d5da4c3a641a3ae19c1893ce0cff02a0ac02b499b68f7376"
+  },
+  {
+    "name": "202612100006_online_hardening.sql",
+    "sha256": "ec0f3fbac18158a5ad986a114d23805ca3626bea48ed0447f13fb28b3e9c436f"
+  },
+  {
+    "name": "202612100007_rpc_security_and_volatility.sql",
+    "sha256": "7907753ba1f16cb19c76796e7a0a195f2efee48136a5843afdae720e88bfbd3b"
+  }
+]

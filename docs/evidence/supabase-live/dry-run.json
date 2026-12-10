@@ -1,0 +1,24 @@
+{
+  "upToDate": false,
+  "dryRun": true,
+  "migrations": [
+    "202612090001_loc_foundation.sql",
+    "202612090002_wallet_auth_rewards.sql",
+    "202612090003_account_progress_inventory.sql",
+    "202612090004_guard_activity_reward_authority.sql",
+    "202612090005_social_shop_admin.sql",
+    "202612100001_shared_ai_limits.sql",
+    "202612100006_online_hardening.sql"
+  ],
+  "seeds": [
+    "supabase/seed.sql"
+  ],
+  "roles": [],
+  "message": "Finished supabase db push.",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

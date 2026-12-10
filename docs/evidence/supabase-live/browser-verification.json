@@ -1,0 +1,21 @@
+{
+  "origin": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "status": "PASS",
+  "accounts": [
+    {
+      "label": "A",
+      "publicId": "51651692"
+    },
+    {
+      "label": "B",
+      "publicId": "13477658"
+    }
+  ],
+  "guestRestored": true,
+  "accountIsolation": true,
+  "realCatalogItems": 4,
+  "qrRendered": true,
+  "historyRendered": true,
+  "emailDeliveryTested": false,
+  "runtimeErrors": []
+}

@@ -1,0 +1,16 @@
+{
+  "issues": [],
+  "checks": [
+    {
+      "type": "health",
+      "status": "complete"
+    }
+  ],
+  "message": "issues",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

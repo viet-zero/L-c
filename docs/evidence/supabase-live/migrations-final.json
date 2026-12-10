@@ -1,0 +1,51 @@
+{
+  "migrations": [
+    {
+      "local": "202612090001",
+      "remote": "202612090001",
+      "time": "202612090001"
+    },
+    {
+      "local": "202612090002",
+      "remote": "202612090002",
+      "time": "202612090002"
+    },
+    {
+      "local": "202612090003",
+      "remote": "202612090003",
+      "time": "202612090003"
+    },
+    {
+      "local": "202612090004",
+      "remote": "202612090004",
+      "time": "202612090004"
+    },
+    {
+      "local": "202612090005",
+      "remote": "202612090005",
+      "time": "202612090005"
+    },
+    {
+      "local": "202612100001",
+      "remote": "202612100001",
+      "time": "202612100001"
+    },
+    {
+      "local": "202612100006",
+      "remote": "202612100006",
+      "time": "202612100006"
+    },
+    {
+      "local": "202612100007",
+      "remote": "202612100007",
+      "time": "202612100007"
+    }
+  ],
+  "message": "Migrations listed",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

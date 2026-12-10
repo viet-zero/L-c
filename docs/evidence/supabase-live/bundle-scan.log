@@ -1,0 +1,5 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 security:bundle
+> node scripts/check-bundle.mjs
+
+{"ok":true,"checked":"client static bundle","filesWithPossibleSecret":[]}

@@ -1,0 +1,73 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test
+> node scripts/loc-run.mjs unit
+
+(node:18132) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/fishing/model.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fishing follows the cast, wait, bite, reel and result transitions (0.9299ms)
+✔ cancel invalidates late timer events and permits a retry (0.1177ms)
+✔ reward commit is idempotent and duplicate catch cannot replace result (0.139ms)
+(node:26852) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/ritual/privacy.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ wishes are private by default, public only by opt-in, and deletable (1.107ms)
+✔ obvious sensitive details are rejected for public wishes (0.3241ms)
+✔ pet stays happy after care and sleeps without any punishment state (0.208ms)
+✔ ritual hold can be cancelled and repeat taps do not duplicate offerings (0.1737ms)
+(node:25140) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/contracts/loc.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 14 saved IDs link through location, scene and activity registries (7.8161ms)
+✔ each activity resolves to its own available scene artwork (2.9826ms)
+✔ each skin has valid normalized geometry and the same hotspot IDs (1.1208ms)
+✔ environment boundary uses device time; guest envelope uses the Vietnam date (15.6466ms)
+✔ guest saves retain legacy coins, fish, wishes and new default fields (0.6252ms)
+✔ offline online-wallet adapter returns unavailable instead of a fake receipt (2.5071ms)
+(node:24944) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/fortune/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 64 line combinations and moving lines keep bottom-up bit order (2.4893ms)
+✔ both skins expose all 14 runtime hit areas through the manifest (0.8089ms)
+✔ fifteen distinct fish resolve to delivered atlas cells and catch retry is possible after a miss (3.3307ms)
+✔ festival eligibility observes inclusive start and exclusive end from the server clock (16.7984ms)
+✔ I Ching three-coin sums, bottom-up order and changing hexagram vectors (1.4142ms)
+✔ deck structure stays complete and a three-card spread has no duplicates (0.9048ms)
+✔ greetings cover each requested group without duplicate text; all synthesized audio groups exist (0.3753ms)
+✔ journal favorites toggle without mutating previous state (0.9798ms)
+✔ AI route reports unavailable and static fallback when the server key is absent (3.7136ms)
+✔ AI fails closed to static copy when the shared limiter is not configured (0.9606ms)
+✔ AI retrieval only accepts reviewed IDs and ignores prompt injection fields (3.6325ms)
+✔ unsafe AI response falls back instead of presenting high-stakes claims (1.3979ms)
+✔ AI endpoint applies a shared server limiter response (5.2884ms)
+✔ Auth provider errors map correctly; provider outage preserves refresh credentials and logs stay redacted (29.1533ms)
+✔ public-profile guest requests never send a publishable key as a Bearer token (12.4424ms)
+✔ read-only provider probes distinguish schema absence, invalid keys and outages without disclosing bodies (19.459ms)
+(node:28008) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/lib/qr.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ player QR creates a valid-sized matrix for the fixed-width public ID (1.4827ms)
+✔ player QR rejects anything other than eight digits (0.2701ms)
+✔ a linked checkout resolves the same slot through Git's pointer files (16.9656ms)
+✔ a second process cannot acquire the heavy slot, and can retry after release (160.3882ms)
+✔ an incomplete lock is left intact and a failed job releases its own lock (6.6817ms)
+(node:17824) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/lib/runtime-config.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ runtime configuration rejects missing, placeholder, privileged or insecure provider credentials (1.782ms)
+✔ all supported publishable key names map to apikey configuration without leaking values (0.5079ms)
+✔ service worker keeps API, tokens and private responses out of shared caches (28.204ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3910.5308

@@ -1,0 +1,17 @@
+{
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  },
+  "_tag": "Error",
+  "error": {
+    "code": "ConfigPushAuthUpdateStatusError",
+    "message": "unexpected status 400: {\"message\":\"Email template modification is not available for free tier projects using the default email provider. Please upgrade your plan or configure a custom SMTP provider: https://supabase.com/dashboard/project/btglolctzfhcuaaqugfj/auth/smtp\",\"error\":{\"code\":\"entitlement_required\",\"feature\":\"auth.email_templates\",\"upgrade_url\":\"https://supabase.com/dashboard/org/nctsqiuybqdmzikwmsym/billing\"}}",
+    "entitlement": {
+      "feature": "auth.email_templates",
+      "upgrade_url": "https://supabase.com/dashboard/org/nctsqiuybqdmzikwmsym/billing"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "projectRef": "btglolctzfhcuaaqugfj",
+  "run": "654b0fb9-8aae-46a7-8ae8-e1c23c45f3e3",
+  "accounts": [
+    {
+      "label": "A",
+      "id": "8e8d8908-2ff7-4981-86f3-e263e81ebce5",
+      "operatorConfirmed": true,
+      "stagingQa": true
+    },
+    {
+      "label": "B",
+      "id": "1b7a7f8f-49a9-41b9-88de-0af449ae5258",
+      "operatorConfirmed": true,
+      "stagingQa": true
+    }
+  ],
+  "publishableKeyVerified": true,
+  "emailDeliveryTested": false,
+  "adminGranted": false
+}

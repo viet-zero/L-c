@@ -1,0 +1,23 @@
+{
+  "deployment": "dpl_2FREbNavX9cUFhxntq8HM7LzMnwZ",
+  "window": "last15m",
+  "query": "httpStatus >= 500",
+  "records": [
+    {
+      "type": "request",
+      "httpStatus": 503,
+      "path": "/api/rewards/claim",
+      "time": "2026-12-10T13:46:11.752Z"
+    },
+    {
+      "type": "summary",
+      "keys": [
+        "type",
+        "recordsReturned",
+        "timeRange",
+        "pagination",
+        "excludedIntervals"
+      ]
+    }
+  ]
+}

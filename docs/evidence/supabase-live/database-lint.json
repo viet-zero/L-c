@@ -1,0 +1,86 @@
+{
+  "results": [
+    {
+      "function": "public.loc_merge_progress",
+      "issues": [
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "12",
+            "text": "SQL statement"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "sqlState": "00000"
+        },
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "16",
+            "text": "SQL statement"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "sqlState": "00000"
+        },
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "22",
+            "text": "assignment"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "context": "at assignment to variable \"fish\" declared on line 6",
+          "sqlState": "00000"
+        },
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "27",
+            "text": "assignment"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "context": "at assignment to variable \"result\" declared on line 3",
+          "sqlState": "00000"
+        },
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "28",
+            "text": "assignment"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "context": "at assignment to variable \"result\" declared on line 3",
+          "sqlState": "00000"
+        },
+        {
+          "level": "warning",
+          "message": "routine is marked as IMMUTABLE, but expression is STABLE",
+          "statement": {
+            "lineNumber": "30",
+            "text": "assignment"
+          },
+          "hint": "When you fix this issue, please, recheck other functions that uses this function.",
+          "detail": "there is a risk of unwanted behave",
+          "context": "at assignment to variable \"result\" declared on line 3",
+          "sqlState": "00000"
+        }
+      ]
+    }
+  ],
+  "message": "db lint",
+  "target": {
+    "kind": "linked",
+    "project_ref": "btglolctzfhcuaaqugfj",
+    "project_name": "loc-staging",
+    "environment": "production"
+  }
+}

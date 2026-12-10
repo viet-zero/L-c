@@ -1,6 +1,6 @@
 # Tạo LỘC staging: Supabase + Vercel
 
-Trạng thái ngày2026-12-10: Supabase `loc-staging` ref `btglolctzfhcuaaqugfj` đã tạo và được cho phép migration; Vercel `viet-zero/loc-staging` đã kết nối repository. CLI Vercel đã xác minh; Supabase CLI còn thiếu phiên. Xem `LIVE_STAGING.md` cho bằng chứng mới nhất. Các bước tạo project dưới đây dành cho thiết lập lại môi trường riêng.
+Trạng thái hiện tại: Supabase btglolctzfhcuaaqugfj đã link,8 migration+seed đã áp;3bài external API/browser/concurrency PASS. Xem SUPABASE_LIVE_HANDOFF.md. Hướng dẫn tạo project bên dưới dùng khi thiết lập môi trường riêng.
 
 ## 1. Tạo tài khoản và project Supabase
 
@@ -129,3 +129,11 @@ Rollback app bằng Preview deployment trước trong Vercel; giữ nguyên data
 Supabase CLI phải báo đăng nhập thành công và projects list phải thấy loc-staging. Chưa apply cloud migration khi CLI còn thiếu token. Sau migration, tạo hai tài khoản thử nghiệm đã xác nhận email mà bạn kiểm soát; điền LOC_TEST_EMAIL_A, LOC_TEST_PASSWORD_A, LOC_TEST_EMAIL_B, LOC_TEST_PASSWORD_B trực tiếp vào .env.local. Không gửi qua chat. Người được cấp admin cần được chỉ định bằng Auth UUID, không phải ID8 số.
 
 Preview hiện yêu cầu đăng nhập Vercel. Bài test API nhận LOC_TEST_PROTECTION_BYPASS tùy chọn từ local env; chỉ dùng một automation bypass cho lượt test và thu hồi sau đó. Người mở trình duyệt thường đăng nhập Vercel trước rồi mới thử Auth của game. SMTP/domain gửi chưa được xác minh; tài khoản do operator xác nhận để test không thay thế nghiệm thu email signup/recovery.
+
+## Cập nhật sau kết nối thật
+
+Auth URL/min password/security đã được cấu hình bằng `deploy/staging/supabase/config.toml`. Chỉ diff/push scope này với --remote=btglolctzfhcuaaqugfj --workdir deploy/staging, không dùng config local có Site URL localhost để push cloud. Local SMTP section dùng [local_smtp] theo [CLI v3 migration guide](https://supabase.com/docs/guides/local-development/cli/migrating-to-v3).
+
+Provider hiện chặn sửa template khi Free/default sender. Cấu hình Custom SMTP trực tiếp tại https://supabase.com/dashboard/project/btglolctzfhcuaaqugfj/auth/smtp: host/port/user/password, sender email/name và DNS/domain đã xác minh. Sau đó áp canonical templates ở supabase/templates qua dashboard và thử email thật. Không tắt email confirmation để vượt bước này. QA operator-confirmed đã chạy không thay thế nghiệm thu thư.
+
+Hai QA đã được user cho phép tạo; credentials ở .env.local, không copy vào Git/chat. Chạy `powershell -File scripts/test-staging-vercel.ps1 -BrowserOnly` hoặc -ConcurrencyOnly để kiểm không tiêu xu mua hàng. Full suite mua/tặng thật và cần A>=101; A hiện70sau hai lượt mua35 Xu. Giữ ledger, không top-up bằng SQL.

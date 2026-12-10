@@ -1,8 +1,9 @@
-# IMPLEMENTATION ROADMAP — integrated Wave2
+# IMPLEMENTATION ROADMAP — sau kiểm thử cloud
 
-1. Completed locally: registries/two maps/14 activities,15fish, ritual/pet/motion/event engines, full fortune content/audio/art; online Auth/economy/social/admin source, account isolation and private cache hardening. Evidence: docs/LIVE_STAGING.md and docs/evidence/staging-live.
-2. In progress: push reviewed integration branch; Vercel Git Preview from the exact commit; verify HTTPS and anonymous API/security headers.
-3. Blocked on access: Supabase CLI session, catalog/history review, authorized staging migration + seed, postflight RLS/grant audit.
-4. Blocked on test setup: two confirmed test accounts, SMTP sender/domain and Auth URLs; run test:online and record each live flow. Admin requires a specifically authorized UUID.
-5. Follow-up ownership: lead owns shared shell/config/contracts/migrations/lockfile; activity/art owners only isolated module/assets; QA owns tests/evidence. Receive commits through review, preserve every worktree. See OWNERSHIP.md.
-6. Release: physical-device checks, logs/rollback and acceptance sign-off before any production release. Build success alone is not release acceptance.
+1. Đạt: tích hợp maps/14activities/15 fish/fortune/ritual/pet/audio/art và online source; local UI/offline E2E.
+2. Đạt: Supabase link,8 migration/seed, Auth URL/security config tối thiểu, Publishable Key mới, real login/logout/refresh, RLS, wallet/concurrency/refund, import, shop/gifts/friends/inventory và HTTPS UI.
+3. Tiếp theo — Auth/mail: người quản lý cấu hình Custom SMTP, áp template và xác minh signup/email/recovery thật; code Auth chỉ thay theo ownership.
+4. Tiếp theo — Admin: nhận Auth UUID được chỉ định; grant an toàn và kiểm positive publish/revoke/rollback, giữ audit.
+5. Tiếp theo — QA: thiết bị vật lý, camera/motion, keyboard/Safari, SW/offline và rollback rehearsal. Không coi viewport Edge là thiết bị thật.
+6. Lead: push/source SHA đối chiếu Preview, giữ shared shell/lockfile/migration prefix008; tiếp nhận các tab bằng commit và review, không ghi ngược toàn worktree vào root dirty.
+7. Production chỉ sau checklist RELEASE_READINESS.md và chấp thuận riêng. Source trusted activity reward verifier vẫn chưa có; không báo cấp thưởng thành công giả.

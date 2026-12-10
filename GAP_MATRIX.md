@@ -1,19 +1,22 @@
-# GAP_MATRIX — Wave2, 2026-12-10
+# GAP_MATRIX — sau kết nối Supabase thật
 
-Live evidence is separate from embedded/fixture tests. Details: docs/LIVE_STAGING.md and docs/WAVE2_ACCEPTANCE.md.
+Chi tiết: docs/SUPABASE_LIVE_HANDOFF.md; bằng chứng docs/evidence/supabase-live.
 
-| Requirement | Source / evidence | Actual status | Owner / blocker |
-|---|---|---|---|
-| Git and all tab work | Wave2 branch;9a35 content cherry-pick, reviewed root art/UI/QA snapshot | Pushed integrated source; original worktrees preserved | Lead receives later changes through review |
-| Maps/14activities/content/art | Registry→scene→activity;6new backgrounds,64IChing/78Tarot,audio | Local Edge E2E14/14 PASS; HTTPS map/tree smoke PASS | Physical mobile review pending |
-| Configuration/Publishable Key | runtime-config,.env.example,ENVIRONMENT.md | Actual Vercel alias supported; Auth anonymous probe reachable on exact authorized host | Supabase CLI session still missing |
-| Migration/RLS/RPC/triggers | 7ordered migrations, audit/catalog.sql,4DB tests | Embedded26tables allRLS,38functions,17policies,6triggers; live catalog schema-missing | Lead needs CLI login before review/apply/postflight |
-| Auth/SMTP/recovery | AccountPanel,callback,templates; canonical Preview origin | Provider reachable; login/signup/session refresh/email not tested live | Confirmed test accounts and SMTP configuration |
-| Guest/account progress | Owner marker,session generation,no coin import | DB + browser isolation fixtures PASS | Two-account real sync pending |
-| Wallet/QR/daily/history | UI/API/RPC;server daily,atomic transfer/idempotency | LocalDB/QR/fixture PASS; anonymous HTTPS wallet401,no-store/private | Real transactions/concurrency/camera pending |
-| Friends/shop/gifts/inventory | CommunityHub→actual API/schema | SQL tests PASS; HTTPS shop dependency failure503 after migration-not-ready mapping | Schema + two test accounts |
-| Admin/privacy/anti-fraud | Hardening006,server admin gate,reward verifier fails closed | Local grants/revocation/publish tests PASS | Authorized UUID missing; no live admin grant |
-| SW/privacy | SWv6,small precache,private/API/Auth network-only | Privacy unit/offline E2E PASS; HTTPS private header observed | Physical device/cache review remains |
-| Vercel/GitHub | viet-zero/loc-staging;Preview automatic from loc/wave2-online | READY exact source SHA verified; main alias still olda714f22 | Final deployment metadata in staging-live evidence |
-| Storage | No player upload consumer | No public bucket opened | Separate feature/policy required |
-| Release/rollback | Production guard,preflight,ops guides | Local build/security checks PASS; online incomplete | No production release; SMTP/admin/device/rollback acceptance pending |
+| Yêu cầu | Source/bằng chứng | Trạng thái thật / owner |
+|---|---|---|
+| Git/tab integration | 9a35content + art/UI/QA đã review; branch loc/wave2-online | Đã tích hợp; root9a35 vẫn nguyên; worktree khác được giữ |
+|14activity/2 map/15 fish/fortune/ritual/pet/audio/art | registries→scene→activity, E2E local14/14 | PASS local; thiết bị vật lý chờ QA |
+| Env/Publishable Key | runtime-config, .env.example, config checker, API probes | PASS với key mới; server không dùng key làm Bearer |
+| Migration/RLS/RPC/trigger | migrations001..005,AI100001,006,007; catalog/grants |8đã áp,26 bảng RLS; không pending migration/seed; lead |
+| Auth/session/refresh/logout | API+AccountPanel, external API/browser tests | PASS bằng2 QA thật; không phải fixture |
+| Signup/email/recovery | templates+source callback; auth-push error evidence | BLOCKED Custom SMTP/template entitlement và email thật; operator |
+| Guest/account sync | server import + browser A/logout/B | PASS không import Xu, không lẫn chữ; nguồn guest giữ nguyên |
+| Ví/daily/history/QR | API/RPC, browser screenshot, direct RLS | PASS HTTP/UI/QR render; camera máy thật chưa kiểm |
+| Concurrency/idempotency | concurrent same key + distinct-key overspend + refund | PASS nhiều HTTP request thật; không âm, không double debit |
+| Shop/gifts/inventory/friends/inbox | API tests+CommunityHub4products | PASS dịch vụ thật; giữ ledger/test data |
+| Admin | server guard+SQL tests+QA nonadmin403 | Negative gate PASS; positive admin chờ Auth UUID chỉ định |
+| Security |007trigger grants, SQL lint, advisor, bundle scan | Lint remote sạch; advisory RPC/private-table có chủ đích; leaked-password feature còn disabled |
+| SW/offline/privacy | source privacy guard, local offline E2E, private headers thật | PASS local+headers; protected Preview/device offline còn chờ |
+| Vercel/GitHub | Preview canonical URL, Node24, exact SHA metadata | Autodeploy được kiểm; không promote/main deployment |
+| Storage | chưa có upload consumer | Không mở public bucket; feature/policy riêng khi có yêu cầu |
+| Release/rollback | predeploy production guard, ops guide, readiness | Không production; SMTP/admin/device/DB restore rehearsal chưa đủ |

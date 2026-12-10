@@ -1,0 +1,27 @@
+{
+  "projectRef": "btglolctzfhcuaaqugfj",
+  "keyType": "publishable",
+  "authorizationHeader": false,
+  "records": [
+    {
+      "path": "/auth/v1/settings",
+      "status": 200,
+      "emailEnabled": true
+    },
+    {
+      "path": "/rest/v1/loc_item_catalog?select=item_id,price&enabled=eq.true",
+      "status": 200,
+      "rowCount": 4
+    },
+    {
+      "path": "/rest/v1/loc_fortunes?select=slug&published=eq.true",
+      "status": 200,
+      "rowCount": 6
+    },
+    {
+      "path": "/rest/v1/loc_wallets?select=player_id&limit=1",
+      "status": 401,
+      "code": "42501"
+    }
+  ]
+}

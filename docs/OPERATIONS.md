@@ -27,3 +27,7 @@ URL nhánh hiện tại yêu cầu Vercel Authentication. Đừng coi HTTP200 sa
 ## Kiểm tra sau deploy Preview
 
 Mở /api/health (configured-unverified chưa phải nghiệm thu kết nối), signup/confirm/recovery,login/logout/refresh,guest import,wallet/daily/history,100xu hai account,retry đồng thời,shop/gift/friends,admin deny và privacy. Ghi commit/ref/origin cùng kết quả đã bỏ secret. Dùng WAVE2_ACCEPTANCE.md làm checklist; chỉ thay trạng thái BLOCKED sau khi thực hiện thật.
+
+## Mốc đã kiểm thật
+
+8migration đồng bộ; postflight dry-run không pending.007 thu hồi4trigger RPC và sửa volatility; remote lint0issue. Hướng dẫn/ảnh/log mới: SUPABASE_LIVE_HANDOFF.md và evidence/supabase-live. Bypass wrapper try/finally, redacts trước hiển thị. Không dùng -o json cho issues; dùng --output-format json. Admin SQL hiện là psql operator script có variables, không đưa nguyên meta-syntax vào db query. Chưa có identity admin nên không grant.

@@ -1,30 +1,26 @@
 # Wave2 acceptance — 2026-12-10
 
-Authorized Supabase staging `btglolctzfhcuaaqugfj`, Vercel `viet-zero/loc-staging`. Live evidence: `LIVE_STAGING.md`. Production is not approved.
+Môi trường thật được phép: loc-staging/btglolctzfhcuaaqugfj. Bằng chứng tại evidence/supabase-live, hướng dẫn tại SUPABASE_LIVE_HANDOFF.md.
 
-| # | Check | Evidence/status |
+| # | Nghiệm thu | Kết quả |
 |---|---|---|
-|1|Git/worktrees|Audited, preserved, reviewed content/art/QA integration; no resets/cleans|
-|2|Docs/source|CONTRACTS,OWNERSHIP,GAP_MATRIX,IMPLEMENTATION_ROADMAP updated|
-|3|Environment|Exact publishable aliases supported; ignored local secrets; no values printed|
-|4|Environments|Dev local; staging target recorded; production disabled|
-|5|Migrations/RLS/RPC/triggers|Embedded full chain PASS; catalog audit query validated locally|
-|6|Cloud apply|BLOCKED: CLI Access token not provided; no cloud DDL; live catalog schema missing|
-|7|Auth connection|Live anonymous Auth settings reachable on authorized project; user session not tested|
-|8|SMTP/email/recovery|Templates/URLs documented; provider/domain/delivery unverified|
-|9|Signup/login/logout/refresh|Source + unit/fixtures PASS; real accounts still needed|
-|10|Guest sync|Local SQL + A/logout/B fixture PASS; real sync pending|
-|11|Wallet/transfers/daily/QR/history|Local SQL/QR/browser fixtures PASS; HTTPS guest401/private; real transactions pending|
-|12|Friends/gifts/shop/inventory|SQL PASS; cloud blocked by schema; no live success claim|
-|13|Admin|Local authorization/revoke/rollback PASS; no authorized UUID, no real grant|
-|14|Concurrent/idempotent/anti-fraud|SQL row locks/replay + denied client reward; multi-connection hosted test pending|
-|15|Service worker/private cache|Unit/offline E2E PASS; HTTPS no-store/private on wallet|
-|16|HTTPS/Git deploy|Git pushes trigger Preview, READY SHA verified; real browser screenshots|
-|17|Logs/security/rollback|Build/client scan/production guard PASS; no JS errors in HTTPS smoke; full DB/Auth logs and rollback drill pending|
-|18|Release guide|SETUP_STAGING_VI,ENVIRONMENT,OPERATIONS,LIVE_STAGING; production blocked|
+|1|Git/worktrees|Đã audit/bảo toàn; source theo nhóm commit, root và worktree khác không bị ghi đè|
+|2|Docs theo source|Contracts/ownership/gap/roadmap và live handoff được cập nhật|
+|3|Env/key|Config PASS; Publishable mới đã gọi Auth/Data API thật; secrets chỉ local/settings|
+|4|Dev/staging/prod|Dev local config sửa CLI3; staging Auth overlay riêng; production disabled|
+|5|Schema/RLS/RPC/triggers|26 bảng RLS;4 trigger đã thu hồi EXEC dư thừa; SQL lint remote0 issue|
+|6|Apply cloud|PASS8 migration;seed6 quẻ,catalog4 item từmigration003; dry-run cuối không pending|
+|7|Auth integration|PASS login/session thật qua UI/API và Publishable Key|
+|8|SMTP/email/recovery|BLOCKED Custom SMTP/mẫu mail trên Free; chưa gửi/nhận mail thật|
+|9|Login/logout/refresh|PASS API và HTTPS browser; refresh bằng cookie thật|
+|10|Guest sync|PASS import không Xu và A/logout/B không lẫn dữ liệu|
+|11|Ví/transfer/daily/history/QR|PASS thực; QR render; camera chưa kiểm|
+|12|Friends/gifts/shop/inventory|PASS API; shop4 item thật qua UI; inbox/profile load thật|
+|13|Admin|PASS nonadmin403; positive grant/publish/revoke thật chờ người được chỉ định|
+|14|Concurrency/fraud|PASS same-key replay, distinct-key overdraft, conflict409, balances refunded; direct wallet writes denied|
+|15|SW/private cache|Unit/local offline PASS, HTTPprivate/no-store thật; protected Preview+device SW còn chờ|
+|16|HTTPS staging|PASS protected Preview, exact Git SHA/READY checked, real screenshots|
+|17|Logs/security/rollback|Logredaction,bundle,advisor/grants PASS reviewed; app/DB restore rehearsal chưa thực hiện|
+|18|Hướng dẫn phát hành|Có; production chưa được phê duyệt|
 
-`npm run test:online` requires two confirmed, dedicated staging accounts placed directly into ignored `.env.local`. It transfers/refunds101Xu, retains audit, claims daily, imports progress, buys/gifts a lantern, accepts friendship and checks a non-admin denial. These are controlled changes to test accounts, not a read-only test. Never use production accounts. No account is auto-created or deleted.
-
-Anonymous probes, mock API fixtures, embedded PostgreSQL and build success do not satisfy authenticated online acceptance. SMTP, QR camera/motion on physical devices, authorized admin and rollback need separate evidence.
-
-Preview Deployment Protection remains enabled. The runner accepts optional LOC_TEST_PROTECTION_BYPASS in ignored local settings, refuses redirects, and verifies the actual live provider host with the read-only probe before any account mutations. The temporary bypass used for HTTPS smoke was revoked.
+Ba bài external sử dụng tài khoản Auth thật nhưng operator-confirmed, không có email delivery test. Chưa thể đánh dấu toàn bộ Wave2/production hoàn thành. Client activity reward vẫn fail closed vì chưa có trusted verifier. Không dùng build thành công thay cho nghiệm thu các phần còn chờ.

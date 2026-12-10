@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-10T14:10:53.091Z",
+  "runtimeSourceVerified": "4067d7b6472d8d4ac82b302c4b3224caccb8eb99",
+  "authorizedRef": "btglolctzfhcuaaqugfj",
+  "migrationsApplied": 8,
+  "pendingMigrations": 0,
+  "pendingSeeds": 0,
+  "local": {
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "unit": 37,
+    "databaseSuites": 4,
+    "build": "PASS",
+    "bundleScan": "PASS",
+    "guestActivitiesE2E": "14/14 PASS; gameplay UI unchanged"
+  },
+  "external": {
+    "apiEconomyRlsRefresh": "PASS",
+    "browserLoginIsolationShop": "PASS",
+    "distinctKeyOverspendRefund": "PASS",
+    "guestPublicProfileConsent": "PASS"
+  },
+  "remoteDatabaseLintIssues": 0,
+  "healthAdvisorWarnings": 0,
+  "productionReleased": false,
+  "emailDeliveryTested": false,
+  "positiveAdminTested": false,
+  "physicalDeviceTested": false,
+  "dbRestoreRehearsed": false
+}

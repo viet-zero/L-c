@@ -8,7 +8,7 @@
     "projectName": "loc-staging",
     "projectRef": "btglolctzfhcuaaqugfj",
     "siteUrl": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
-    "smtp": "not verified",
+    "smtp": "default provider; template update blocked until Custom SMTP; delivery not tested",
     "productionApproved": false,
     "organization": "viet-zero",
     "projectUrl": "https://btglolctzfhcuaaqugfj.supabase.co",
@@ -18,14 +18,24 @@
     "vercelPlan": "Hobby",
     "migrationAuthorized": true,
     "authorizationDate": "2026-12-10",
-    "accessStatus": "Vercel authenticated; Supabase CLI token missing",
+    "accessStatus": "Supabase and Vercel CLI authenticated, ref linked",
     "anonymousProviderCheck": {
       "auth": "reachable",
-      "catalog": "schema-missing",
+      "catalog": "reachable",
+      "walletAnonymous": "401/42501",
       "date": "2026-12-10"
     },
-    "authUrlConfiguration": "not verified; expected Site URL and redirects documented",
-    "cloudMigrationStatus": "not applied by this chat; CLI authentication missing"
+    "authUrlConfiguration": "applied and declared diff converged: Site URL, redirects, min password8, secure password change",
+    "cloudMigrationStatus": "8 applied; final dry-run has no pending migrations/seeds",
+    "realQaTests": {
+      "api": "PASS",
+      "httpsBrowser": "PASS",
+      "distinctKeyConcurrency": "PASS",
+      "operatorConfirmedAccounts": 2,
+      "emailDeliveryTested": false,
+      "adminGranted": false,
+      "publicProfileGuest": "PASS, original consent restored"
+    }
   },
   "production": {
     "projectName": "loc-production",
