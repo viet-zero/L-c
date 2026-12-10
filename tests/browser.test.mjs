@@ -29,7 +29,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
       if (attempt === 150 || server.exitCode !== null) throw new Error("Next production build unavailable. Run npm run build first.");
       await setTimeout(100);
     }
-    browser = await chromium.launch({ channel: "msedge" });
+    browser = await chromium.launch({ channel: process.env.LOC_BROWSER_CHANNEL || "msedge" });
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await context.newPage();
     page.setDefaultTimeout(7500);
@@ -200,6 +200,48 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await desktopPage.goto(origin + "/?scene=not-real");
     await desktopPage.getByText("Không tìm thấy cảnh này. Đã trở về bản đồ làng.", { exact: true }).waitFor();
     await desktop.close();
+    // API fixtures exercise client isolation only; they are never used by production code.
+    const fixtureContext = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:"block" });
+    const fixturePage = await fixtureContext.newPage();
+    const guest = {coins:120,letters:["Guest"],wishes:[{text:"Guest private",place:"Tree"}]};
+    await fixturePage.addInitScript(value=>localStorage.setItem("loc-progress-v2",JSON.stringify(value)),guest);
+    let identity = "A", imports = 0;
+    await fixturePage.route("**/api/**",async route=>{
+      const url=new URL(route.request().url()); const path=url.pathname;
+      const profile={id:identity,publicId:identity==="A"?"11111111":"22222222",displayName:"Account "+identity,avatarId:"spring-01"};
+      let value={};
+      if(path==="/api/auth/session") value={status:identity?"authenticated":"guest",onlineAvailable:true,profile,wallet:{balance:120}};
+      else if(path==="/api/auth/logout") {identity="";value={signedOut:true};}
+      else if(path==="/api/wallet/daily") value={claimed:true,balance:140};
+      else if(path==="/api/progress") value={progress:{letters:[identity+" riêng"],wishes:[]},revision:1};
+      else if(path==="/api/progress/import") {imports++;value={imported:true,progress:{letters:["A riêng","Guest"],wishes:[]},revision:1};}
+      else if(path==="/api/events") value={config:{start:"2027-01-01T00:00:00Z",end:"2027-02-01T00:00:00Z",timezone:"Asia/Ho_Chi_Minh"},serverNow:"2026-12-10T00:00:00Z"};
+      await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(value)});
+    });
+    await fixturePage.goto(origin);
+    await fixturePage.getByRole("button",{name:"Tài khoản",exact:true}).waitFor();
+    await fixturePage.waitForFunction(()=>Boolean(localStorage.getItem("loc-guest-owner:"+localStorage.getItem("loc-guest-id")))) ;
+    const originalGuest=await fixturePage.evaluate(()=>localStorage.getItem("loc-progress-v2"));
+    assert.deepEqual(JSON.parse(originalGuest).letters,["Guest"]);
+    await fixturePage.locator(".stop-card").filter({hasText:"Gói bánh chưng"}).click();
+    await fixturePage.getByRole("button",{name:"Mở lì xì",exact:true}).click();
+    await fixturePage.getByText("Máy chủ đã xác nhận lì xì 20 Xu Lộc.",{exact:true}).waitFor();
+    await fixturePage.getByRole("button",{name:"Về bản đồ",exact:true}).click();
+    await fixturePage.getByRole("button",{name:"140 Xu Lộc, mở ví",exact:true}).waitFor();
+    await fixturePage.getByRole("button",{name:"Tài khoản",exact:true}).click();
+    await fixturePage.getByRole("button",{name:"Đăng xuất",exact:true}).click();
+    await fixturePage.getByRole("dialog").getByRole("button",{name:"Đóng",exact:true}).click();
+    assert.equal(await fixturePage.evaluate(()=>localStorage.getItem("loc-progress-v2")),originalGuest);
+    identity="B";
+    await fixturePage.reload();
+    await fixturePage.getByRole("button",{name:"Tài khoản",exact:true}).waitFor();
+    await fixturePage.getByRole("button",{name:"Sổ du xuân",exact:true}).click();
+    await fixturePage.getByText("Chữ đã xin",{exact:true}).waitFor();
+    await fixturePage.getByRole("dialog").getByText(/B riêng/).waitFor();
+    assert.ok(!(await fixturePage.getByRole("dialog").textContent()).includes("A riêng"));
+    assert.equal(imports,1);
+    await fixturePage.screenshot({path:join(artifacts,"account-isolation-fixture-390.png")});
+    await fixtureContext.close();
     assert.deepEqual(errors, []);
   } finally {
     try {

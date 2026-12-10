@@ -14,7 +14,7 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
       create table auth.users(id uuid primary key,raw_user_meta_data jsonb not null default '{}'::jsonb);
       create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       grant usage on schema auth to authenticated,anon;`);
-    for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql"])
+    for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql","202612090004_guard_activity_reward_authority.sql","202612090005_social_shop_admin.sql","202612100006_online_hardening.sql"])
       await db.exec(await readFile(`supabase/migrations/${path}`,"utf8"));
     await run("insert into auth.users(id,raw_user_meta_data) values ($1,$4),($2,'{}'),($3,'{}'),($5,'{}')",[a,b,c,JSON.stringify({display_name:"Người A"}),g]);
     const allProfiles=(await run("select id,public_id from loc_profiles")).rows;
@@ -38,10 +38,14 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     const merged = (await run("select data from loc_progress where player_id=$1",[a])).rows[0].data;
     assert.deepEqual(merged.letters,["An"]);
     const claim=(await run("select * from loc_begin_activity('market')")).rows[0];
+    await assert.rejects(run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce]),/permission denied/);
+    await db.exec("reset role; set role service_role");
     const reward1=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
     const reward2=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
     assert.equal(reward1,reward2);
+    await assume(a);
     assert.equal(Number((await run("select count(*) from loc_activity_rewards where player_id=$1",[a])).rows[0].count),1);
+    await assume(a);
     const envelope1=(await run("select * from loc_claim_envelope_result()")).rows[0];
     const envelope2=(await run("select * from loc_claim_envelope_result()")).rows[0];
     assert.equal(envelope1.claimed,true); assert.equal(envelope2.claimed,false);

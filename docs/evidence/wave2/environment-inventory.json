@@ -1,0 +1,88 @@
+{
+  "APP_ORIGIN": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "tests/http-auth.test.mjs"
+  ],
+  "LOC_ALLOW_TEST_MUTATIONS": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_BROWSER_CHANNEL": [
+    "tests/browser.test.mjs"
+  ],
+  "LOC_ENVIRONMENT": [
+    "src/app/api/health/route.ts",
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "scripts/predeploy.mjs",
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_ARTIFACTS": [
+    "tests/browser.test.mjs"
+  ],
+  "LOC_TEST_EMAIL_A": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_EMAIL_B": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_ORIGIN": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_PASSWORD_A": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_PASSWORD_B": [
+    "tests/online-staging.test.mjs"
+  ],
+  "LOC_TEST_PROJECT_REF": [
+    "tests/online-staging.test.mjs"
+  ],
+  "NEXT_PUBLIC_SUPABASE_ANON_KEY": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs"
+  ],
+  "NEXT_PUBLIC_SUPABASE_URL": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "tests/online-staging.test.mjs"
+  ],
+  "NODE_ENV": [
+    "src/festival/Festival.tsx",
+    "src/lib/supabase.ts"
+  ],
+  "OPENAI_API_KEY": [
+    "src/app/api/fortune/interpret/route.ts",
+    "scripts/check-config.mjs",
+    "tests/fortune.test.mjs"
+  ],
+  "OPENAI_MODEL": [
+    "src/app/api/fortune/interpret/route.ts",
+    "scripts/check-config.mjs",
+    "tests/fortune.test.mjs"
+  ],
+  "SUPABASE_ANON_KEY": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "tests/http-auth.test.mjs"
+  ],
+  "SUPABASE_URL": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "tests/http-auth.test.mjs",
+    "tests/online-staging.test.mjs"
+  ],
+  "VERCEL_BRANCH_URL": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs"
+  ],
+  "VERCEL_ENV": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs",
+    "scripts/predeploy.mjs"
+  ],
+  "VERCEL_URL": [
+    "src/lib/runtime-config.ts",
+    "scripts/check-config.mjs"
+  ]
+}

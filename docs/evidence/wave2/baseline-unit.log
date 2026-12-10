@@ -1,0 +1,47 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test
+> node scripts/loc-run.mjs unit
+
+(node:10080) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/fishing/model.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ fishing follows the cast, wait, bite, reel and result transitions (1.0503ms)
+✔ cancel invalidates late timer events and permits a retry (0.1602ms)
+✔ reward commit is idempotent and duplicate catch cannot replace result (0.1546ms)
+(node:15180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/ritual/privacy.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ wishes are private by default, public only by opt-in, and deletable (1.3013ms)
+✔ obvious sensitive details are rejected for public wishes (0.2683ms)
+✔ pet stays happy after care and sleeps without any punishment state (0.1796ms)
+✔ ritual hold can be cancelled and repeat taps do not duplicate offerings (0.1498ms)
+(node:6440) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/contracts/loc.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 14 saved IDs link through location, scene and activity registries (4.9488ms)
+✔ each skin has valid normalized geometry and the same hotspot IDs (0.7481ms)
+✔ environment boundary uses device time; guest envelope uses the Vietnam date (18.918ms)
+✔ guest saves retain legacy coins, fish, wishes and new default fields (0.9075ms)
+✔ offline online-wallet adapter returns unavailable instead of a fake receipt (3.3649ms)
+(node:25112) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/festival/fortune/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all 64 line combinations and moving lines keep bottom-up bit order (1.4563ms)
+✔ both skins expose all 14 runtime hit areas through the manifest (0.9677ms)
+✔ fifteen distinct fish resolve to delivered atlas cells and catch retry is possible after a miss (1.5798ms)
+✔ festival eligibility observes inclusive start and exclusive end from the server clock (16.0555ms)
+✔ a linked checkout resolves the same slot through Git's pointer files (18.6724ms)
+✔ a second process cannot acquire the heavy slot, and can retry after release (165.5782ms)
+✔ an incomplete lock is left intact and a failed job releases its own lock (9.6433ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 908.8995

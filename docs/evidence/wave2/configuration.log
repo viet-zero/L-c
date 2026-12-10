@@ -1,0 +1,30 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 config:check
+> node scripts/check-config.mjs
+
+(node:12236) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet/src/lib/runtime-config.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\MyLaptop\.codex\worktrees\loc-v3-wave2-online\app_tet\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "ok": false,
+  "variables": {
+    "LOC_ENVIRONMENT": "unset",
+    "APP_ORIGIN": "unset",
+    "SUPABASE_URL": "unset",
+    "SUPABASE_ANON_KEY": "unset",
+    "NEXT_PUBLIC_SUPABASE_URL": "unset",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "unset",
+    "OPENAI_API_KEY": "unset",
+    "OPENAI_MODEL": "unset",
+    "VERCEL_ENV": "unset",
+    "VERCEL_BRANCH_URL": "unset",
+    "VERCEL_URL": "unset"
+  },
+  "problems": [
+    "LOC_ENVIRONMENT must be development, staging or production",
+    "provider_config_missing",
+    "APP_ORIGIN must be an explicit valid origin",
+    "Hosted environments require HTTPS APP_ORIGIN"
+  ]
+}

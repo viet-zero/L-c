@@ -1,0 +1,436 @@
+[
+  {
+    "path": "src/app/api/activity/begin/route.ts",
+    "methods": [],
+    "guards": [],
+    "alias": true
+  },
+  {
+    "path": "src/app/api/activity/finish/route.ts",
+    "methods": [],
+    "guards": [],
+    "alias": true
+  },
+  {
+    "path": "src/app/api/admin/audit/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireAdmin",
+      "apiRoute"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/admin/content/route.ts",
+    "methods": [
+      "GET",
+      "POST",
+      "PATCH"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "requireAdmin",
+      "apiRoute"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/admin/reports/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "requireAdmin",
+      "apiRoute"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/admin/session/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/login/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/logout/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/password/route.ts",
+    "methods": [
+      "PUT"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/recovery/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/session/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/auth/signup/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/events/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/fortune/interpret/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/friends/accept/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/friends/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/gifts/items/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/health/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/home/[id]/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiRoute"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/inventory/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/players/lookup/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/profile/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/progress/import/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/progress/route.ts",
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/public-profile/[publicId]/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/rewards/claim/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/rewards/start/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/shop/catalog/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/shop/purchase/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/blocks/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/friend/route.ts",
+    "methods": [
+      "DELETE"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/gifts/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/inbox/route.ts",
+    "methods": [
+      "GET",
+      "PATCH"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/profile/route.ts",
+    "methods": [
+      "PATCH"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/social/reports/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/wallet/daily/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/wallet/history/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/wallet/route.ts",
+    "methods": [
+      "GET"
+    ],
+    "guards": [
+      "requireUser",
+      "apiJson"
+    ],
+    "alias": false
+  },
+  {
+    "path": "src/app/api/wallet/transfer/route.ts",
+    "methods": [
+      "POST"
+    ],
+    "guards": [
+      "requireUser",
+      "requireSameOrigin",
+      "apiJson"
+    ],
+    "alias": false
+  }
+]

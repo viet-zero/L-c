@@ -1,0 +1,13 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test:online
+> node --test tests/online-staging.test.mjs
+
+﹣ REAL staging: two accounts, concurrent transfer replay, daily claim, guest import, friends, shop and gifts (0.721ms) # Real services not configured: LOC_TEST_ORIGIN, LOC_TEST_PROJECT_REF, LOC_ALLOW_TEST_MUTATIONS, LOC_TEST_EMAIL_A, LOC_TEST_PASSWORD_A, LOC_TEST_EMAIL_B, LOC_TEST_PASSWORD_B
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 452.7072
