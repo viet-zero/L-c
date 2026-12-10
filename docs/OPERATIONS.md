@@ -31,3 +31,5 @@ Mở /api/health (configured-unverified chưa phải nghiệm thu kết nối), 
 ## Mốc đã kiểm thật
 
 8migration đồng bộ; postflight dry-run không pending.007 thu hồi4trigger RPC và sửa volatility; remote lint0issue. Hướng dẫn/ảnh/log mới: SUPABASE_LIVE_HANDOFF.md và evidence/supabase-live. Bypass wrapper try/finally, redacts trước hiển thị. Không dùng -o json cho issues; dùng --output-format json. Admin SQL hiện là psql operator script có variables, không đưa nguyên meta-syntax vào db query. Chưa có identity admin nên không grant.
+
+Preview alias round-trip đã kiểm và khôi phục. Khi cần rollback chỉ nhắm alias `loc-staging-git-loc-wave2-online-viet-zero.vercel.app`, verify project/candidate READY/Preview và restore trong finally. Không dùng lệnh rollback/promote mặc định có thể nhắm production. DB rollback không được thực hiện bởi alias đổi deployment.

@@ -20,7 +20,7 @@ Môi trường thật được phép: loc-staging/btglolctzfhcuaaqugfj. Bằng c
 |14|Concurrency/fraud|PASS same-key replay, distinct-key overdraft, conflict409, balances refunded; direct wallet writes denied|
 |15|SW/private cache|Unit/local offline PASS, HTTPprivate/no-store thật; protected Preview+device SW còn chờ|
 |16|HTTPS staging|PASS protected Preview, exact Git SHA/READY checked, real screenshots|
-|17|Logs/security/rollback|Logredaction,bundle,advisor/grants PASS reviewed; app/DB restore rehearsal chưa thực hiện|
+|17|Logs/security/rollback|Logredaction,bundle,advisor/grants PASS reviewed; Preview alias rollback/restore đã kiểm; DB restore rehearsal chưa thực hiện|
 |18|Hướng dẫn phát hành|Có; production chưa được phê duyệt|
 
 Ba bài external sử dụng tài khoản Auth thật nhưng operator-confirmed, không có email delivery test. Chưa thể đánh dấu toàn bộ Wave2/production hoàn thành. Client activity reward vẫn fail closed vì chưa có trusted verifier. Không dùng build thành công thay cho nghiệm thu các phần còn chờ.

@@ -26,5 +26,13 @@
   "emailDeliveryTested": false,
   "positiveAdminTested": false,
   "physicalDeviceTested": false,
-  "dbRestoreRehearsed": false
+  "dbRestoreRehearsed": false,
+  "previewAliasRollback": {
+    "tested": true,
+    "restored": true,
+    "runtimeSourceIdentical": true,
+    "productionAliasChanged": false,
+    "databaseMutated": false,
+    "protectedAppRequestsDuringDrill": false
+  }
 }

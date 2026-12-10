@@ -1,0 +1,12 @@
+{
+  "protectedApplicationRequestsNotPartOfDrill": true,
+  "databaseMutated": false,
+  "runtimeSourceIdentical": true,
+  "restored": true,
+  "before": "dpl_43ceyjU1Mrg7N9HAr3EcRYMa2AyX",
+  "after": "dpl_43ceyjU1Mrg7N9HAr3EcRYMa2AyX",
+  "rollback": "dpl_9o5t8tETXkDZBYmAGzzpKrzbN1CD",
+  "productionAliasChanged": false,
+  "alias": "loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "projectId": "prj_oo4v3yS5SdeULs9tC33lofhjJR45"
+}

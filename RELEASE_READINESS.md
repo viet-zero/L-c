@@ -7,7 +7,7 @@ Chưa đủ điều kiện production:
 - Custom SMTP, template TokenHash, email signup/confirmation/recovery và delivery bằng email thật.
 - Chỉ định Auth UUID admin rồi test grant/publish/revoke; QA hiện không có admin.
 - Camera QR, motion, mobile Safari/Chrome/keyboard, offline/PWA trên thiết bị thật.
-- Rehearsal app rollback và DB backup/restore trên môi trường tách riêng; không reset staging đang có dữ liệu.
+- Preview alias rollback/restore đã diễn tập giữa hai bản có runtime source giống nhau. DB backup/restore trên môi trường tách riêng vẫn cần kiểm; không reset staging đang có dữ liệu.
 - Quyết định gameplay server verifier nếu muốn cấp thưởng Xu chuyển nhượng; hiện client claim503 đúng thiết kế.
 - Rà soát quyền/nguồn asset và giới hạn plan trước phát hành. Leaked-password protection chưa bật trên Free; không coi Advisor đã hoàn toàn sạch.
 

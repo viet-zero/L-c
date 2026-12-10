@@ -28,7 +28,7 @@ Leaked-password protection hiện disabled; tính năng này cần Pro theo [tà
 
 Supabase trả entitlement_required khi sửa mẫu mail trên Free/default sender. Lần push đó thất bại; sau đó chỉ push4 thuộc tính Auth được hỗ trợ và kiểm diff. Cần Custom SMTP/provider/domain gửi do người quản lý cấu hình trực tiếp ở dashboard, sau đó áp template TokenHash chuẩn và test signup/confirmation/recovery bằng email thật. QA operator-confirmed không chứng minh email delivery. [Hướng dẫn SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
-Chưa có Auth UUID người cần admin, nên không grant ai. Positive admin/publish/rollback trên dịch vụ thật, email recovery, camera/motion/keyboard/Safari trên máy thật và DB backup/restore rehearsal còn chờ. Trusted gameplay reward verifier chưa có; endpoint client claim vẫn503, không giả thưởng. Storage chưa có upload consumer, không mở bucket public.
+Chưa có Auth UUID người cần admin, nên không grant ai. Positive admin/publish/revoke trên dịch vụ thật, email recovery, camera/motion/keyboard/Safari trên máy thật và DB backup/restore rehearsal còn chờ. Trusted gameplay reward verifier chưa có; endpoint client claim vẫn503, không giả thưởng. Storage chưa có upload consumer, không mở bucket public.
 
 ## Tái chạy và tích hợp
 
@@ -39,3 +39,7 @@ Giữ root và14worktree gốc. Source tích hợp ở branch `loc/wave2-online`
 Đã kiểm direct anon public-profile RPC trên QA private: bị profile_private, không trả dữ liệu. Health Advisor complete không có issue warning; Vercel request log15 phút chỉ có503ở /api/rewards/claim đúng fail-closed, không thấy5xxngoài đường này trong cửa sổ được truy vấn.
 
 Route public-profile đã sửa fallback Bearer legacy; unit37 và external guest-public-profile PASS trên source4067d7b. Test chỉ tạm công khai QA B được định danh bằng Auth UUID, kiểm không email/UUID, rồi khôi phục private trong finally. Bốn bài external hiện PASS. -PublicProfileOnly chỉ chạy kiểm tra này; wrapper từ chối thiếu QA env trước khi tạo bypass.
+
+## Rollback Preview đã diễn tập
+
+Alias Preview được chuyển từ deployment03a60b0 sang4067d7b, kiểm ID định tuyến rồi khôi phục03a60b0 trong finally. Hai bản có runtime source/dependencies giống nhau;4067đã qua các kiểm thử thật. Không đổi alias production/main, không mutate DB. Bằng chứng preview-rollback-drill.json. Lượt drill kiểm control-plane routing, không chạy giao dịch protected app trong khoảng chuyển alias; DB backup/restore vẫn chưa diễn tập.
