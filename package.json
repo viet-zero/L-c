@@ -12,7 +12,11 @@
     "test:module": "node scripts/loc-run.mjs module",
     "test:db": "node scripts/loc-run.mjs db",
     "test:e2e": "node scripts/loc-run.mjs e2e",
-    "resources:status": "node scripts/loc-run.mjs status"
+    "resources:status": "node scripts/loc-run.mjs status",
+    "config:check": "node scripts/check-config.mjs",
+    "predeploy": "node scripts/predeploy.mjs",
+    "security:bundle": "node scripts/check-bundle.mjs",
+    "test:online": "node --test tests/online-staging.test.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
@@ -32,5 +36,8 @@
     "eslint": "^10.16.0",
     "playwright-core": "1.65.2",
     "typescript-eslint": "^8.75.0"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

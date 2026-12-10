@@ -1,0 +1,20 @@
+{
+  "development": {
+    "projectName": "loc-development",
+    "siteUrl": "http://localhost:3000",
+    "database": "local CLI only; Mailpit port 54324"
+  },
+  "staging": {
+    "projectName": "loc-staging",
+    "projectRef": null,
+    "siteUrl": null,
+    "smtp": "not configured",
+    "productionApproved": false
+  },
+  "production": {
+    "projectName": "loc-production",
+    "projectRef": null,
+    "siteUrl": null,
+    "enabled": false
+  }
+}
