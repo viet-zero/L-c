@@ -1,28 +1,23 @@
-# Biến môi trường theo source Wave 2
+# Environment variables — source audited 2026-12-10
 
-## App và triển khai
+Auth, wallet and social use `src/lib/runtime-config.ts` via server routes. Source accepts these public-key names in priority order:
 
-| Tên chính xác | Source đọc | Cách điền |
-|---|---|---|
-|SUPABASE_URL|runtime-config.ts|Project URL; server-only, ưu tiên hơn alias|
-|SUPABASE_ANON_KEY|runtime-config.ts|Publishable hoặc legacy anon; reject secret/service_role|
-|NEXT_PUBLIC_SUPABASE_URL|runtime-config.ts|Alias cũ tùy chọn; không cần nếu cặp server đã có|
-|NEXT_PUBLIC_SUPABASE_ANON_KEY|runtime-config.ts|Alias cũ tùy chọn, chỉ public/anon key|
-|APP_ORIGIN|runtime-config.ts|Origin ứng dụng chính xác, không path; staging HTTPS|
-|LOC_ENVIRONMENT|runtime-config/health/predeploy|development hoặc staging; production hiện bị deployment gate chặn|
-|OPENAI_API_KEY|api/fortune/interpret|Tùy chọn, server-only; không có thì dùng lời tĩnh|
-|OPENAI_MODEL|api/fortune/interpret|Đi cùng key nếu bật AI, dùng model đã được tài khoản cho phép|
-|NODE_ENV|supabase.ts,Festival.tsx|Next.js tự đặt; kiểm soát Secure cookie/SW, không điền tùy tiện|
-|VERCEL_ENV|runtime-config/predeploy|Vercel tự đặt; production bị chặn|
-|VERCEL_BRANCH_URL|runtime-config|Vercel tự đặt, fallback origin chỉ khi Preview|
-|VERCEL_URL|runtime-config|Vercel tự đặt, fallback khi chưa có branch URL|
+| Variable | Purpose |
+|---|---|
+| SUPABASE_URL, NEXT_PUBLIC_SUPABASE_URL | Supabase URL; first takes priority |
+| SUPABASE_PUBLISHABLE_KEY | Preferred public key, `sb_publishable_...` |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Alias actually configured on Vercel Preview |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY | Supabase integration alias |
+| SUPABASE_ANON_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY | Legacy aliases, accept publishable or legacy anon JWT |
+| APP_ORIGIN | Exact canonical origin for CSRF/email; HTTPS on staging |
+| LOC_ENVIRONMENT | development/staging; production deploy blocked |
+| VERCEL_ENV, VERCEL_BRANCH_URL, VERCEL_URL | Platform supplied; Preview-only origin bootstrap |
+| NODE_ENV | Next.js supplied; Secure cookies in production runtime |
 
-Không có SUPABASE_SERVICE_ROLE_KEY, database password hoặc SMTP password được app yêu cầu. SMTP đặt trong Supabase Auth, database password/access token chỉ dùng kênh quản trị/CLI. Storage chưa có consumer upload nên không cần biến key riêng.
+The config checker rejects conflicting aliases, placeholders and privileged keys. New publishable keys go in `apikey`, never the Bearer header; only a user's access JWT goes in Bearer. Verified with request fixtures; real Auth remains unverified.
 
-## Công cụ test
+Optional AI route (`api/fortune/interpret`) additionally reads `OPENAI_API_KEY`, `OPENAI_MODEL`, `SUPABASE_SERVICE_ROLE_KEY` (legacy server-only JWT for the shared limiter), `AI_RATE_LIMIT_HMAC_KEY` (optional, defaults to service key). Without complete AI/quota configuration, it returns static fallback with unavailable status. Auth/wallet do not need privileged keys. The Vercel variable `SUPABASE_SECRET_KEY` is currently unused by source; its presence does not prove AI or database readiness. No SMTP password is read by Next.js: configure SMTP directly in Supabase Auth.
 
-LOC_TEST_ARTIFACTS: thư mục ảnh E2E. LOC_BROWSER_CHANNEL: msedge tại Windows mặc định hoặc chromium trong CI. Các biến nghiệm thu thật: LOC_TEST_ORIGIN, LOC_TEST_PROJECT_REF, LOC_ALLOW_TEST_MUTATIONS, LOC_TEST_EMAIL_A, LOC_TEST_PASSWORD_A, LOC_TEST_EMAIL_B, LOC_TEST_PASSWORD_B. Chỉ dùng account test; không commit .env.local.
+Test-only: LOC_TEST_ARTIFACTS, LOC_BROWSER_CHANNEL, LOC_TEST_ORIGIN, LOC_TEST_PROJECT_REF, LOC_ALLOW_TEST_MUTATIONS, LOC_TEST_EMAIL_A, LOC_TEST_PASSWORD_A, LOC_TEST_EMAIL_B, LOC_TEST_PASSWORD_B. Optional LOC_TEST_PROTECTION_BYPASS supplies a Vercel Preview automation header to the test runner only; never expose it through NEXT_PUBLIC. Put account credentials directly into ignored `.env.local`; no chat or Git.
 
-`npm run config:check` nạp .env.local nếu tồn tại và chỉ in present/unset cùng lỗi cấu hình. Môi trường hiện tại chưa có các giá trị Supabase/hosting nên validator phải thất bại rõ ràng, không giả trạng thái đã cấu hình. `npm run security:bundle` kiểm tra client static bundle không chứa mẫu secret hoặc giá trị secret server đang nạp.
-
-Vercel Preview dùng cùng tên app vars ở scope Preview; Development có thể trỏ một project riêng hoặc local CLI. Production phải dùng project/key/origin riêng và có nghiệm thu/approval trước khi thay deployment gate. Không dùng staging key cho production.
+`.env.local`, all `.env*` except `.env.example`, `.vercel` and Supabase temporary files are ignored. Vercel CLI created an ignored local OIDC credential; it was not printed or committed. `config:check` prints presence/errors only. Local app variables are not yet filled; Preview variables exist in Vercel metadata, not pulled into logs.

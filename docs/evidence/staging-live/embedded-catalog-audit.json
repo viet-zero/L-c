@@ -1,0 +1,8 @@
+{
+  "scope": "embedded SQL only; ordered source migration chain",
+  "tables": 26,
+  "functions": 38,
+  "policies": 17,
+  "triggers": 6,
+  "allLocTablesHaveRls": true
+}

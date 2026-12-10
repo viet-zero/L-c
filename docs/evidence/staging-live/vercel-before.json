@@ -1,0 +1,17 @@
+{
+  "id": "dpl_4kr4QWjnBYjeGpki8ngvR32HH8XT",
+  "url": "loc-staging-rcbmw99sm-viet-zero.vercel.app",
+  "target": "production",
+  "readyState": "READY",
+  "gitSource": {
+    "type": "github",
+    "ref": "main",
+    "repoId": 1489808594,
+    "sha": "a714f22f4a33b98ac58e1fe966c56564737e8308"
+  },
+  "gitCommitSha": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+  "gitCommitRef": "main",
+  "createdAt": 1796904385419,
+  "projectId": "prj_oo4v3yS5SdeULs9tC33lofhjJR45",
+  "nodeVersion": "26.x"
+}

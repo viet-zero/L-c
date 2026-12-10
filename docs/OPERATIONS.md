@@ -2,7 +2,7 @@
 
 ## Trước ghi database
 
-Xác nhận project ref và tên loc-staging trong dashboard, đọc migration list/checksum, chạy dry-run và review diff. Không dùng db reset hoặc sửa migration đã apply. `supabase/operations/audit.sql` chỉ đọc catalog và quyền. Migration006 là bổ sung cho001..005, không reset dữ liệu.
+Xác nhận project ref và tên loc-staging trong dashboard, đọc migration list/checksum, chạy dry-run và review diff. Không dùng db reset hoặc sửa migration đã apply. `supabase/operations/audit.sql` chỉ đọc catalog và quyền. Chuỗi hiện có001..005, AI202612100001, rồi006; không reset dữ liệu. CLI3 mặc định local: luôn chỉ rõ --remote=btglolctzfhcuaaqugfj và --skip-vault khi push staging. Catalog audit mới ở supabase/audit/catalog.sql.
 
 ## Admin
 
@@ -19,6 +19,10 @@ SW cache anonymous shell/static; API/Auth,community/admin/home dùng network. Lo
 ## Rollback
 
 Rollback app bằng deployment Preview trước trên Vercel và xác nhận APP_ORIGIN/redirect allowlist vẫn đúng. Giữ database và audit. Không rollback schema bằng drop/reset; dùng migration sửa tiếp. Trước production phải rehearsal backup/restore trên môi trường tách riêng. Project production hiện chưa tạo và predeploy từ chối production deployment.
+
+## Preview được bảo vệ
+
+URL nhánh hiện tại yêu cầu Vercel Authentication. Đừng coi HTTP200 sau redirect đến trang đăng nhập Vercel là app đã đáp ứng. Kiểm tra không theo redirect và content-type JSON. Test runner nhận LOC_TEST_PROTECTION_BYPASS tùy chọn qua file env bị Git bỏ qua. Chỉ tạo bypass cho lượt test cần thiết, thu hồi đúng secret đã tạo sau đó; không tắt bảo vệ chung. CLI vercel curl có thể tự tạo bypass tồn tại đến khi bị thu hồi; luôn kiểm tra lại metadata và dọn quyền này.
 
 ## Kiểm tra sau deploy Preview
 

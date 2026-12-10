@@ -1,0 +1,20 @@
+{
+  "origin": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "publicAccessStatus": 302,
+  "automationProtectionBypass": true,
+  "visibleActivities": 14,
+  "health": {
+    "status": 200,
+    "cacheControl": "no-store"
+  },
+  "walletAnonymous": {
+    "status": 401,
+    "cacheControl": "no-store, private"
+  },
+  "catalog": {
+    "status": 500,
+    "cacheControl": "no-store, private"
+  },
+  "runtimeErrors": [],
+  "publicAccessNote": "Initial fetch followed an authentication redirect. This separate check uses redirect:manual; browser smoke used authorized automation bypass."
+}

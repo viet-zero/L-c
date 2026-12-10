@@ -1,0 +1,8 @@
+[
+  "Skipping build cache since Node.js version changed from \"26.x\" to \"24.x\"",
+  "Warning: Due to \"engines\": { \"node\": \"24.x\" } in your `package.json` file, the Node.js Version defined in your Project Settings (\"26.x\") will not apply, Node.js Version \"24.x\" will be used instead. Learn More: https://vercel.link/node-version",
+  "Detected Next.js version: 16.5.1",
+  "Running \"npm run predeploy && npm run build\"",
+  "Warning: Due to \"engines\": { \"node\": \"24.x\" } in your `package.json` file, the Node.js Version defined in your Project Settings (\"26.x\") will not apply, Node.js Version \"24.x\" will be used instead. Learn More: https://vercel.link/node-version",
+  "Build Completed in /vercel/output [32s]"
+]

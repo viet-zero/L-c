@@ -10,4 +10,6 @@ Lead Wave2 tích hợp tại worktree `C:/Users/MyLaptop/.codex/worktrees/loc-v3
 | Activity/map/art | festival/fortune/fishing/ritual/festival-games, WorldMap/MapActors, assets và module CSS riêng; shared world/content/scenes/CSS gửi patch cho lead |
 | QA | tests, docs/evidence; không sửa source production nếu chưa điều phối |
 
+Đã tích hợp commit nội dung/audio `9a35f9d` bằng cherry-pick có giải quyết xung đột; snapshot art/UI/QA từ root ngày2026-12-10 chỉ được nhận sau review. Root và các worktree khác giữ nguyên. Migration AI `202612100001` thuộc gói nội dung và được xét trong chuỗi trước006.
+
 Lead giữ migration tiếp theo `202612100007_*` cho thay đổi sau nghiệm thu006; không tự dùng lại006 hoặc sửa001..005. SMTP/provider secret không nằm trong ownership Git; người quản lý project cấu hình trực tiếp dashboard. Không cấp admin khi chưa xác minh Auth UUID/email.

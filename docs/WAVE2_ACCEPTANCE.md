@@ -1,30 +1,30 @@
-# Wave 2 — ma trận 18 mục nghiệm thu
+# Wave2 acceptance — 2026-12-10
 
-Branch `loc/wave2-online`. Chưa có project Supabase/Vercel loc-staging được tạo/kết nối. Không có nghiệm thu production trong lượt này.
+Authorized Supabase staging `btglolctzfhcuaaqugfj`, Vercel `viet-zero/loc-staging`. Live evidence: `LIVE_STAGING.md`. Production is not approved.
 
-| # | Yêu cầu | Trạng thái | Bằng chứng / bước còn lại |
-|---|---|---|---|
-|1|Git/worktree/branch|Đã audit và bảo toàn|Root98cb944; checkpoint7d99666; worktree độc lập|
-|2|Docs theo source|Đã cập nhật|CONTRACTS,OWNERSHIP,GAP_MATRIX,roadmap và guide|
-|3|Biến môi trường|Đã audit tên và validator|.env.example + ENVIRONMENT.md; chưa có giá trị dịch vụ|
-|4|Dev/staging/production|Đã chuẩn bị file|supabase/config.toml,environments.json; prod disabled; cloud chưa tạo|
-|5|Migration/RLS/RPC/trigger|Đạt cục bộ|4 bài PostgreSQL nhúng, chuỗi001..006; ops/audit.sql|
-|6|Apply môi trường được phép|Đã apply DB nhúng dùng một lần; cloud BLOCKED|Không tự link/reset database; cần ref loc-staging và kết nối|
-|7|Auth kết nối UI|Có source; sửa callback/session|Chờ Auth thật; unit/fixture không thay thế dịch vụ|
-|8|SMTP/email/recovery|Template và hướng dẫn sẵn|Chờ SMTP provider/domain và cấu hình dashboard|
-|9|Signup/login/logout/session|Có API/UI, kiểm tra mã cục bộ|Chưa gửi/nhận mail, đăng nhập provider thật|
-|10|Guest→account sync|Sửa isolation, không import Xu|DB và browser fixture A/B; cần hai account thật|
-|11|Ví/transfer/daily/QR/history|Có UI/API/RPC|SQL+QR+UI fixture; cần100xu,refresh,hai thiết bị,QR thật|
-|12|Bạn bè/quà/shop/inventory|Có source tích hợp|DB tests; harness staging chuẩn bị, chưa chạy thật|
-|13|Admin|Có operator script và test thu hồi|Chưa có UUID/email được xác minh; chưa cấp admin thật|
-|14|Concurrency/idempotency/fraud|SQL row locks,guard thưởng và test local|PGlite một kết nối không chứng minh concurrency cloud; real harness skip|
-|15|SW/private cache|Đã siết cache và test|API/Auth/private/no-store không cache; cần kiểm tra headers trên hosting|
-|16|HTTPS staging|Đã chuẩn bị Preview config|Chưa có Vercel account/project/link được kết nối|
-|17|Logs/runtime/rollback|Log tối thiểu,requestId,bundle scan,rollback guide|Chưa xem Functions/Auth logs thật; backup rehearsal chưa chạy|
-|18|Hướng dẫn cấu hình/phát hành|Đã viết|SETUP_STAGING_VI,ENVIRONMENT,OPERATIONS; production chưa cho phép|
+| # | Check | Evidence/status |
+|---|---|---|
+|1|Git/worktrees|Audited, preserved, reviewed content/art/QA integration; no resets/cleans|
+|2|Docs/source|CONTRACTS,OWNERSHIP,GAP_MATRIX,IMPLEMENTATION_ROADMAP updated|
+|3|Environment|Exact publishable aliases supported; ignored local secrets; no values printed|
+|4|Environments|Dev local; staging target recorded; production disabled|
+|5|Migrations/RLS/RPC/triggers|Embedded full chain PASS; catalog audit query validated locally|
+|6|Cloud apply|BLOCKED: CLI Access token not provided; no cloud DDL; live catalog schema missing|
+|7|Auth connection|Live anonymous Auth settings reachable on authorized project; user session not tested|
+|8|SMTP/email/recovery|Templates/URLs documented; provider/domain/delivery unverified|
+|9|Signup/login/logout/refresh|Source + unit/fixtures PASS; real accounts still needed|
+|10|Guest sync|Local SQL + A/logout/B fixture PASS; real sync pending|
+|11|Wallet/transfers/daily/QR/history|Local SQL/QR/browser fixtures PASS; HTTPS guest401/private; real transactions pending|
+|12|Friends/gifts/shop/inventory|SQL PASS; cloud blocked by schema; no live success claim|
+|13|Admin|Local authorization/revoke/rollback PASS; no authorized UUID, no real grant|
+|14|Concurrent/idempotent/anti-fraud|SQL row locks/replay + denied client reward; multi-connection hosted test pending|
+|15|Service worker/private cache|Unit/offline E2E PASS; HTTPS no-store/private on wallet|
+|16|HTTPS/Git deploy|Git pushes trigger Preview, READY SHA verified; real browser screenshots|
+|17|Logs/security/rollback|Build/client scan/production guard PASS; no JS errors in HTTPS smoke; full DB/Auth logs and rollback drill pending|
+|18|Release guide|SETUP_STAGING_VI,ENVIRONMENT,OPERATIONS,LIVE_STAGING; production blocked|
 
-## Bài nghiệm thu dịch vụ thật
+`npm run test:online` requires two confirmed, dedicated staging accounts placed directly into ignored `.env.local`. It transfers/refunds101Xu, retains audit, claims daily, imports progress, buys/gifts a lantern, accepts friendship and checks a non-admin denial. These are controlled changes to test accounts, not a read-only test. Never use production accounts. No account is auto-created or deleted.
 
-`npm run test:online` chỉ chạy khi đủ LOC_TEST_* và chốt LOC_ALLOW_TEST_MUTATIONS bằng project ref. Hai account test riêng; bài này chuyển và hoàn101xu, nhận daily, nhập guest, mua/tặng vật phẩm, kết bạn và kiểm tra API admin bị từ chối. Nó giữ audit/lịch sử và có thể thay đổi kho/quan hệ test; không dùng account có dữ liệu cần giữ nguyên. Test B phải không phải admin. Không tự tạo hoặc xóa user/database.
+Anonymous probes, mock API fixtures, embedded PostgreSQL and build success do not satisfy authenticated online acceptance. SMTP, QR camera/motion on physical devices, authorized admin and rollback need separate evidence.
 
-Bài hiện SKIP do thiếu cấu hình, không phải PASS online. Signup/email/recovery, camera QR, account admin được phép và thiết bị thật phải được ghi riêng sau khi có dịch vụ. Chỉ đánh dấu nghiệm thu online khi có URL/ref/commit, kết quả từng bước và bằng chứng đã bỏ secret.
+Preview Deployment Protection remains enabled. The runner accepts optional LOC_TEST_PROTECTION_BYPASS in ignored local settings, refuses redirects, and verifies the actual live provider host with the read-only probe before any account mutations. The temporary bypass used for HTTPS smoke was revoked.

@@ -1,6 +1,6 @@
 # CONTRACTS — Wave 2 online staging
 
-Source nền: `98cb944` và bản test chưa commit đã bảo toàn ở `7d99666`. Branch làm việc: `loc/wave2-online`; các worktree khác không bị reset/merge tự động. `docs/SETUP_STAGING_VI.md` là hướng dẫn vận hành hiện hành. Môi trường được phép là development/staging; chưa có project Supabase/Vercel thật.
+Source nền: `98cb944` và bản test chưa commit đã bảo toàn ở `7d99666`. Branch làm việc: `loc/wave2-online`; các worktree khác không bị reset/merge tự động. `docs/SETUP_STAGING_VI.md` là hướng dẫn vận hành hiện hành. Môi trường được phép là development/staging; Supabase staging được phép: `btglolctzfhcuaaqugfj`; Vercel `viet-zero/loc-staging` đã kết nối. Xem trạng thái dịch vụ thật tại `docs/LIVE_STAGING.md`.
 
 ## Shell, registry và hoạt động
 
@@ -14,9 +14,9 @@ Market lì xì khi guest dùng local progress; khi authenticated gọi `/api/wal
 
 `src/lib/runtime-config.ts` kiểm tra URL HTTPS (trừ local development), reject placeholder và secret/service_role key; chỉ nhận publishable/anon cho app. `APP_ORIGIN` là origin canonical cho CSRF và email callback. Vercel Preview có thể bootstrap từ VERCEL_BRANCH_URL/VERCEL_URL; staging sau đó đặt APP_ORIGIN rõ ràng. Production origin không được suy ra từ Host header.
 
-Access/refresh cookie HttpOnly, SameSite=Lax, Secure trên production runtime/HTTPS staging. Server xác minh user qua Auth `/user`, refresh qua provider, giữ refresh cookie khi provider chỉ đang lỗi503, xóa khi phiên không hợp lệ. Email callback chỉ lưu phiên khi có đủ token và redirect no-store/no-referrer. SMTP nằm trong Supabase Auth Settings; `.env.local`/secret settings giữ key, không ghi Git. Không dùng service_role key trong web app.
+Access/refresh cookie HttpOnly, SameSite=Lax, Secure trên production runtime/HTTPS staging. Server xác minh user qua Auth `/user`; session gọi loc_open_wallet idempotent trước khi đọc profile để hỗ trợ user tồn tại trước migration, chỉ cấp welcome một lần. Refresh qua provider, giữ refresh cookie khi provider chỉ đang lỗi503, xóa khi phiên không hợp lệ. Email callback chỉ lưu phiên khi có đủ token và redirect no-store/no-referrer. SMTP nằm trong Supabase Auth Settings; `.env.local`/secret settings giữ key, không ghi Git. Không dùng service_role key trong web app.
 
-API riêng tư: `{error:{code,message,requestId}}`, Cache-Control no-store/private. `apiError` chỉ log event/requestId/code/status, không log exception text, token, cookie hay body. `X-Request-Id` nối response với log. Health `GET /api/health` chỉ báo configured-unverified/guest-only và environment, không chứng minh kết nối dịch vụ thật.
+API riêng tư: `{error:{code,message,requestId}}`, Cache-Control no-store/private. `apiError` chỉ log event/requestId/code/status, không log exception text, token, cookie hay body. `X-Request-Id` nối response với log. Health `GET /api/health` mặc định báo configured-unverified/guest-only. Query `?probe=provider` chạy hai GET ẩn danh, chỉ trả host và trạng thái Auth/catalog; không trả body provider, key hoặc player data. Anonymous-checks-passed không chứng minh phiên đăng nhập hay ví.
 
 ## API consumers
 
@@ -26,7 +26,7 @@ Transfer body `{receiverId: publicId8digits, amount: integer1..2000, idempotency
 
 ## Schema và quyền
 
-Chạy đúng thứ tự migrations001..005 ngày20261209, rồi `202612100006_online_hardening.sql`. Không sửa migration đã phát hành. Migration005 đã hòa giải social/admin theo schema003; không còn bản social003 xung đột trong migrations.
+Chạy đúng thứ tự migrations001..005 ngày20261209, rồi `202612100001_shared_ai_limits.sql` và `202612100006_online_hardening.sql` theo tên tăng dần. Không sửa migration đã phát hành. Migration005 đã hòa giải social/admin theo schema003; không còn bản social003 xung đột trong migrations.
 
 006 thêm whitelist public profile, chỉ xuất wishes có visibility=public cho người khác; friend-only được thực thi. Admin audit/content tham chiếu profile nên có thể thu hồi membership mà giữ audit. Write/publish admin khóa theo content key để tuần tự hóa phiên bản; trường bắt buộc được kiểm tra cả khi thiếu/null. Mua vật phẩm giá0 không tạo bút toán0 vi phạm ledger. Mọi loc table bật RLS; client không có quyền update ví hoặc tự nâng admin.
 
@@ -34,6 +34,6 @@ Source chưa có upload Storage; không tự tạo bucket public hoặc cấp qu
 
 ## Offline và release
 
-SW chỉ cache shell anonymous và static/assets công khai. API/Auth, Authorization request, response private/no-store không được cache. Community/admin/home là network-only. App root hiện là guest shell; nếu sau này SSR dữ liệu private phải tiếp tục giữ no-store.
+SWv6 chỉ precache hai map/PWA icons, cache cảnh sau lần tải đầu. SW chỉ cache shell anonymous và static/assets công khai. API/Auth, Authorization request, response private/no-store không được cache. Community/admin/home là network-only. App root hiện là guest shell; nếu sau này SSR dữ liệu private phải tiếp tục giữ no-store.
 
 `vercel.json` dùng predeploy guard: chỉ Preview staging, chặn VERCEL_ENV=production. CI verify không có deployment job/secrets. Production chỉ được thiết kế lại gate sau nghiệm thu và chấp thuận riêng. Rollback app không reset DB; sửa schema bằng migration mới.

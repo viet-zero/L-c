@@ -1,18 +1,19 @@
-# GAP_MATRIX — Wave 2, 2026-12-10
+# GAP_MATRIX — Wave2, 2026-12-10
 
-Các trạng thái dịch vụ thật độc lập với kết quả cục bộ. Chi tiết18 mục ở `docs/WAVE2_ACCEPTANCE.md`.
+Live evidence is separate from embedded/fixture tests. Details: docs/LIVE_STAGING.md and docs/WAVE2_ACCEPTANCE.md.
 
-| Phần | Source thực tế / thay đổi | Bằng chứng cục bộ | Chặn nghiệm thu thật |
+| Requirement | Source / evidence | Actual status | Owner / blocker |
 |---|---|---|---|
-| Git | root98cb944 có test/ảnh chưa commit; worktree Wave2 riêng và checkpoint7d99666 | root-preserved + git audit | Commit các tab đến sau nền cần review riêng |
-| Cấu hình | runtime-config, .env.example, config checker, Supabase config/templates/environments | unit config rejects placeholder/secret; missing-env report | Chưa tạo loc-staging; chưa có URL/key/ref |
-| Auth | API và AccountPanel đã nối; callback canonical origin, token validation, outage giữ refresh | unit provider/session và E2E API fixture | Email signup/login/refresh/logout/recovery trên Supabase thật |
-| Tiến độ | account tách guest; owner import, stale response guard; không import Xu | DB import; E2E A→logout→B isolation fixture | Hai account/thiết bị thật và offline resume |
-| Ví/lì xì/QR | API/RPC + AccountPanel; Market authenticated gọi server daily | SQL transfer/retry/RLS/daily; QR unit; UI daily fixture |100xu hai account, QR camera, concurrency PostgREST thật |
-| Social/shop/inventory | CommunityHub và schema003/005 đã hiện diện | social/admin + economy DB tests | UI/service thật; inbox và consent qua HTTPS |
-| Admin/privacy | migration006 lọc private wishes, thu hồi admin giữ audit, serialize publish | full-chain hardening DB test | UUID admin chưa được chỉ định; chưa cấp quyền thật |
-| Anti-fraud | client không claim transferable reward; daily server-only; row locks/idempotency | grant assertions, reject client claim | Server verifier gameplay chưa có; test nhiều kết nối staging |
-| Offline/private cache | SWv5, anonymous shell, private/no-store và API/Auth network-only | SW privacy unit + offline E2E | Thiết bị thật; cloud cache headers |
-| Hosting | Vercel Preview config, production guard, health, no-secret logs | build, guard/config checks, bundle scan | Vercel project/team chưa tạo/kết nối; chưa có HTTPS link |
-| Storage | Supabase local config enabled; app chưa upload | Source inventory xác nhận chưa consumer | Cần feature/bucket/policy riêng trước khi cho upload |
-| Release | Setup guide, acceptance, ops audit/admin, CI verify | test logs + screenshots | Online/SMTP/staging chưa nghiệm thu; production bị chặn |
+| Git and all tab work | Wave2 branch;9a35 content cherry-pick, reviewed root art/UI/QA snapshot | Pushed integrated source; original worktrees preserved | Lead receives later changes through review |
+| Maps/14activities/content/art | Registry→scene→activity;6new backgrounds,64IChing/78Tarot,audio | Local Edge E2E14/14 PASS; HTTPS map/tree smoke PASS | Physical mobile review pending |
+| Configuration/Publishable Key | runtime-config,.env.example,ENVIRONMENT.md | Actual Vercel alias supported; Auth anonymous probe reachable on exact authorized host | Supabase CLI session still missing |
+| Migration/RLS/RPC/triggers | 7ordered migrations, audit/catalog.sql,4DB tests | Embedded26tables allRLS,38functions,17policies,6triggers; live catalog schema-missing | Lead needs CLI login before review/apply/postflight |
+| Auth/SMTP/recovery | AccountPanel,callback,templates; canonical Preview origin | Provider reachable; login/signup/session refresh/email not tested live | Confirmed test accounts and SMTP configuration |
+| Guest/account progress | Owner marker,session generation,no coin import | DB + browser isolation fixtures PASS | Two-account real sync pending |
+| Wallet/QR/daily/history | UI/API/RPC;server daily,atomic transfer/idempotency | LocalDB/QR/fixture PASS; anonymous HTTPS wallet401,no-store/private | Real transactions/concurrency/camera pending |
+| Friends/shop/gifts/inventory | CommunityHub→actual API/schema | SQL tests PASS; HTTPS shop dependency failure503 after migration-not-ready mapping | Schema + two test accounts |
+| Admin/privacy/anti-fraud | Hardening006,server admin gate,reward verifier fails closed | Local grants/revocation/publish tests PASS | Authorized UUID missing; no live admin grant |
+| SW/privacy | SWv6,small precache,private/API/Auth network-only | Privacy unit/offline E2E PASS; HTTPS private header observed | Physical device/cache review remains |
+| Vercel/GitHub | viet-zero/loc-staging;Preview automatic from loc/wave2-online | READY exact source SHA verified; main alias still olda714f22 | Final deployment metadata in staging-live evidence |
+| Storage | No player upload consumer | No public bucket opened | Separate feature/policy required |
+| Release/rollback | Production guard,preflight,ops guides | Local build/security checks PASS; online incomplete | No production release; SMTP/admin/device/rollback acceptance pending |

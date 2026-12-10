@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-10T13:02:05.557Z",
+  "sourceSha": "630496c53a857108c1f47f00ad926a0af9ff8820",
+  "typecheck": "PASS",
+  "lint": "PASS",
+  "unit": {
+    "passed": 36,
+    "failed": 0
+  },
+  "embeddedSql": {
+    "passed": 4,
+    "failed": 0,
+    "includesExistingAuthBootstrap": true
+  },
+  "build": "PASS",
+  "clientBundleScan": "PASS",
+  "edgeE2E": {
+    "passed": 1,
+    "activities": 14,
+    "scope": "local production build, UI unchanged since screenshots"
+  },
+  "https": {
+    "browser": "map/tree rendered, 14 cards, no runtime errors; authorized temporary bypass",
+    "provider": "Auth reachable, exact staging host; catalog schema-missing",
+    "catalogFinalStatus": 503,
+    "catalogCode": "UNAVAILABLE",
+    "walletAnonymousStatus": 401,
+    "publicAccess": "Vercel Authentication 302; no protection disabled",
+    "lastProbeAfterNewBypass": "302, not counted as provider success",
+    "temporaryBypass": "revoked in same execution; count0"
+  },
+  "cloudMigration": "NOT APPLIED: Supabase CLI Access token not provided",
+  "realTwoAccountTest": "SKIP: four account variables absent",
+  "production": "NOT RELEASED"
+}

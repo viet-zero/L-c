@@ -1,0 +1,19 @@
+{
+  "id": "dpl_5AwVTRaNNp4czQLuppk8WwBVZvUo",
+  "url": "loc-staging-1d40axtlf-viet-zero.vercel.app",
+  "readyState": "READY",
+  "target": null,
+  "gitSource": {
+    "ref": "loc/wave2-online",
+    "repoId": 1489808594,
+    "sha": "f0336715f79b70bb22a0aabefb2eec135c9b61b7",
+    "type": "github",
+    "prId": null
+  },
+  "sha": "f0336715f79b70bb22a0aabefb2eec135c9b61b7",
+  "ref": "loc/wave2-online",
+  "aliases": [
+    "loc-staging-git-loc-wave2-online-viet-zero.vercel.app"
+  ],
+  "nodeVersion": "26.x"
+}

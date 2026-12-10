@@ -41,3 +41,7 @@ Sau khi user tạo project: xác nhận ref là staging, dry-run migrations,appl
 ## Tích hợp tiếp
 
 Review branch và source hashes/file list trong evidence/wave2. Không chép ngược toàn bộ worktree vào root có thay đổi; nhận commit từng lát từ cùng nền. Những worktree cũ chưa được tự rebase. Production gate chỉ được mở sau nghiệm thu online và yêu cầu release riêng.
+
+## Follow-up integration,2026-12-10
+
+Current live status supersedes the earlier cloud-not-created section above: user created Supabase ref btglolctzfhcuaaqugfj and Vercel project viet-zero/loc-staging. CLI Vercel authenticated, source Publishable aliases fixed, content9a35 and reviewed root art/QA integrated. GitHub automatic Preview verified. Live anonymous Auth reachable; catalog schema-missing; Supabase CLI token still missing.36unit/4DB/current build/local14activity E2E PASS. See LIVE_STAGING.md and evidence/staging-live for current results. No authenticated online acceptance or production release is claimed.

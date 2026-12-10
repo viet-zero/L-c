@@ -1,6 +1,6 @@
 # Tạo LỘC staging: Supabase + Vercel
 
-Phạm vi đã được bạn xác nhận ngày 2026-12-10: hai project dự kiến đều tên **loc-staging**, repository **viet-zero/L-c**, chỉ development/staging. Hiện chưa có project/ref/SMTP/hosting được kết nối. Các bước dưới đây dùng bản code ở branch `loc/wave2-online`.
+Trạng thái ngày2026-12-10: Supabase `loc-staging` ref `btglolctzfhcuaaqugfj` đã tạo và được cho phép migration; Vercel `viet-zero/loc-staging` đã kết nối repository. CLI Vercel đã xác minh; Supabase CLI còn thiếu phiên. Xem `LIVE_STAGING.md` cho bằng chứng mới nhất. Các bước tạo project dưới đây dành cho thiết lập lại môi trường riêng.
 
 ## 1. Tạo tài khoản và project Supabase
 
@@ -25,10 +25,10 @@ Mở `.env.local` bằng editor và điền:
 LOC_ENVIRONMENT=development
 APP_ORIGIN=http://localhost:3200
 SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_ANON_KEY=<publishable-hoặc-anon-key>
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_<điền_trực_tiếp>
 ```
 
-`<...>` phải thay bằng giá trị thật trực tiếp trong editor. Không dán nội dung `.env.local` vào chat/log. File này được Git bỏ qua. `SUPABASE_ANON_KEY` là tên biến lịch sử của app, nhận được cả publishable key mới.
+`<...>` phải thay bằng giá trị thật trực tiếp trong editor. Không dán nội dung `.env.local` vào chat/log. File này được Git bỏ qua. `SUPABASE_PUBLISHABLE_KEY` là tên chính; alias Vercel `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` cũng được source nhận. Key publishable gửi qua header apikey; Bearer chỉ chứa access JWT của người đăng nhập.
 
 ```powershell
 npm run config:check
@@ -37,7 +37,7 @@ npm run dev -- --port 3200
 
 `config:check` chỉ in tên biến, trạng thái present/unset và mã lỗi cấu hình; không in giá trị key. Chỉ khởi chạy server nếu lượt server đang rảnh (`npm run resources:status`). Tài khoản chưa dùng được trước khi schema và email đã cấu hình.
 
-Hai alias cũ `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` vẫn được hỗ trợ; ưu tiên dùng cặp server ở trên và không khai báo hai cặp khác nhau. App hiện gọi Supabase qua server route.
+Các alias `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`, `SUPABASE_ANON_KEY` và hai alias cũ `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` vẫn được hỗ trợ; ưu tiên dùng cặp server ở trên và không khai báo hai cặp khác nhau. App hiện gọi Supabase qua server route.
 
 ## 3. Áp migration lên project thử nghiệm
 
@@ -46,16 +46,17 @@ Có thể kết nối Supabase trong Codex để mình đọc project/ref rồi 
 Nếu tự dùng CLI, tại worktree trên:
 
 ```powershell
-npx supabase login
-npx supabase link --project-ref <PROJECT_REF_CUA_LOC_STAGING>
-npx supabase migration list
-npx supabase db push --dry-run
+npx --yes supabase@3.6.0 login
+npx --yes supabase@3.6.0 link --project-ref btglolctzfhcuaaqugfj
+npx --yes supabase@3.6.0 migration list --remote=btglolctzfhcuaaqugfj
+npx --yes supabase@3.6.0 db query --remote=btglolctzfhcuaaqugfj --read-only --file supabase/audit/catalog.sql
+npx --yes supabase@3.6.0 db push --remote=btglolctzfhcuaaqugfj --skip-vault --dry-run
 ```
 
-Kiểm tra project/ref trong dashboard trước bước ghi. Trên project mới, danh sách pending phải gồm migrations `001` đến `005` ngày 20261209 và `202612100006_online_hardening.sql`. Sau khi đúng target:
+Kiểm tra project/ref trong dashboard trước bước ghi. Trên project mới, danh sách pending phải gồm migrations `001` đến `005` ngày 20261209, `202612100001_shared_ai_limits.sql`, rồi `202612100006_online_hardening.sql`. Sau khi đúng target:
 
 ```powershell
-npx supabase db push
+npx --yes supabase@3.6.0 db push --remote=btglolctzfhcuaaqugfj --skip-vault --include-seed --yes
 ```
 
 CLI có thể yêu cầu mật khẩu/token: nhập trực tiếp vào prompt/credential store, không đặt chúng trong câu lệnh đã lưu. Không dùng `db reset`, không đổi target sang database khác. Nếu migration đã tồn tại hoặc checksum/lịch sử không khớp, dừng và đối chiếu thay vì chạy lại SQL hoặc sửa migration cũ. [Quản lý môi trường](https://supabase.com/docs/guides/deployment/managing-environments).
@@ -67,7 +68,7 @@ CLI có thể yêu cầu mật khẩu/token: nhập trực tiếp vào prompt/cr
 Trong Supabase **Authentication**:
 
 1. Bật đăng ký bằng Email và **Confirm email**. Đặt yêu cầu mật khẩu ít nhất 8 ký tự.
-2. Trong **URL Configuration**, ở giai đoạn chạy local đặt Site URL `http://localhost:3200`; thêm Redirect URL `http://localhost:3200/auth/callback` và `http://localhost:3200/auth/callback?type=recovery`.
+2. Staging hiện dùng Site URL `https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app`; thêm đúng URL này với `/auth/callback` và `/auth/callback?type=recovery` vào Redirect URLs. APP_ORIGIN phải trùng origin này; không dùng URL deployment ngẫu nhiên để đăng nhập nếu chưa đưa vào cấu hình. Với local, đặt Site URL `http://localhost:3200`; thêm Redirect URL `http://localhost:3200/auth/callback` và `http://localhost:3200/auth/callback?type=recovery`.
 3. Trong **Email Templates**, lấy nội dung `supabase/templates/confirmation.html` cho Confirm signup và `supabase/templates/recovery.html` cho Reset password. Liên kết dùng `TokenHash` và đi qua `/auth/callback` để server lưu cookie phiên. [Tài liệu email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
 4. Bật **Custom SMTP** bằng tài khoản nhà cung cấp email bạn chọn. Điền trực tiếp trong Supabase: host, port, username, password, sender email và sender name. Xác minh domain/người gửi và cấu hình DNS theo hướng dẫn của chính nhà cung cấp. Các thông tin này không phải biến môi trường của Next.js.
 5. Tắt tracking/rewrite liên kết của nhà cung cấp SMTP cho email xác thực nếu tính năng đó làm đổi link. Gửi thử tới địa chỉ bạn kiểm soát và kiểm tra mail xác nhận/recovery đến được.
@@ -122,3 +123,9 @@ Chỉ gửi lại trong chat: project ref, URL Preview, tên team/project Vercel
 Chỉ người quản lý database xác minh đúng Auth UUID/email đã confirm rồi mới cấp `loc_admins` qua SQL/connector, theo `supabase/operations/admin.sql`. Không có endpoint tự phong admin. Kiểm tra tài khoản B không thể dùng API admin. Thu hồi quyền phải có hiệu lực ngay, kể cả khi người đó đã ghi audit/content.
 
 Rollback app bằng Preview deployment trước trong Vercel; giữ nguyên database. Migration là forward-only, sửa lỗi schema bằng migration mới. Không rollback bằng reset/drop database. Khi chuẩn bị production sau này, cần project riêng, backup/restore rehearsal, nghiệm thu online có bằng chứng và chấp thuận release mới.
+
+## Trạng thái cần người quản lý hoàn tất
+
+Supabase CLI phải báo đăng nhập thành công và projects list phải thấy loc-staging. Chưa apply cloud migration khi CLI còn thiếu token. Sau migration, tạo hai tài khoản thử nghiệm đã xác nhận email mà bạn kiểm soát; điền LOC_TEST_EMAIL_A, LOC_TEST_PASSWORD_A, LOC_TEST_EMAIL_B, LOC_TEST_PASSWORD_B trực tiếp vào .env.local. Không gửi qua chat. Người được cấp admin cần được chỉ định bằng Auth UUID, không phải ID8 số.
+
+Preview hiện yêu cầu đăng nhập Vercel. Bài test API nhận LOC_TEST_PROTECTION_BYPASS tùy chọn từ local env; chỉ dùng một automation bypass cho lượt test và thu hồi sau đó. Người mở trình duyệt thường đăng nhập Vercel trước rồi mới thử Auth của game. SMTP/domain gửi chưa được xác minh; tài khoản do operator xác nhận để test không thay thế nghiệm thu email signup/recovery.

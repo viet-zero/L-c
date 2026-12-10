@@ -1,0 +1,16 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 test:db
+> node scripts/loc-run.mjs db
+
+✔ auth economy migrations: private wallets, idempotent transfer, guest import, profile, shop and gifting (1645.9031ms)
+✔ complete migration chain: private wishes, revocable admin, valid publishing and economic authority (1582.3997ms)
+✔ social, inbox, public space, shop catalog publishing, and admin authorization (1494.8652ms)
+✔ baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreSQL in memory (1454.4891ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6663.9319
