@@ -5,7 +5,11 @@ $repoRoot=Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $repoRoot
 $testExit=1
 $existingKeys=@()
+$selectedLogs=if($PublicProfileOnly){@('docs/evidence/supabase-live/online-public-profile.log')}elseif($ConcurrencyOnly){@('docs/evidence/supabase-live/online-concurrency.log')}elseif($BrowserOnly){@('docs/evidence/supabase-live/online-browser.log')}else{@('docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log')}
 try {
+ if(@($BrowserOnly,$ConcurrencyOnly,$PublicProfileOnly).Where({[bool]$_}).Count -gt 1){throw 'Choose only one staging test mode'}
+ node -e "const fs=require('fs');if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');const e=process.env,n=['LOC_TEST_EMAIL_A','LOC_TEST_PASSWORD_A','LOC_TEST_EMAIL_B','LOC_TEST_PASSWORD_B','SUPABASE_PUBLISHABLE_KEY'];if(n.some(k=>!e[k])||e.LOC_ENVIRONMENT!=='staging'||e.LOC_TEST_PROJECT_REF!=='btglolctzfhcuaaqugfj'||e.LOC_ALLOW_TEST_MUTATIONS!=='btglolctzfhcuaaqugfj'||e.LOC_TEST_ORIGIN!=='https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app'){console.error('Staging QA configuration missing or target mismatch; no remote test started');process.exitCode=1;}"
+ if($LASTEXITCODE){throw 'Staging QA preflight configuration failed'}
  $beforeText=npx --yes vercel@68.9.0 api "/v9/projects/$projectId" --scope viet-zero --raw
  if($LASTEXITCODE){throw 'Cannot read staging protection baseline'}
  $before=$beforeText | ConvertFrom-Json
@@ -53,6 +57,6 @@ try {
    @{projectId=$projectId;createdAt=$createdAt;revoked=$true;cleanupInSameExecution=$true} | ConvertTo-Json | Set-Content -Encoding utf8 docs/evidence/supabase-live/online-bypass-cleanup.json
   } elseif($owned.Count -gt 1){throw 'Ambiguous new bypasses; unrelated credentials preserved'}
  }
- foreach($log in @('docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log','docs/evidence/supabase-live/online-concurrency.log','docs/evidence/supabase-live/online-public-profile.log')){if(Test-Path -LiteralPath $log){Get-Content -LiteralPath $log -Tail 24}}
+ foreach($log in $selectedLogs){if(Test-Path -LiteralPath $log){Get-Content -LiteralPath $log -Tail 24}}
 } finally {Pop-Location}
 exit $testExit
