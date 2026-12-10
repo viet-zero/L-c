@@ -1,0 +1,14 @@
+# Apply only the explicitly declared Auth properties to authorized loc-staging.
+# This is not the local development config. No SMTP credentials belong here.
+project_id = "loc-staging-auth"
+[auth]
+enabled = true
+site_url = "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app"
+additional_redirect_urls = ["https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app/auth/callback", "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app/auth/callback?type=recovery", "http://localhost:3000/auth/callback", "http://localhost:3200/auth/callback"]
+enable_signup = true
+minimum_password_length = 8
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = true

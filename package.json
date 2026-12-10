@@ -16,7 +16,8 @@
     "config:check": "node scripts/check-config.mjs",
     "predeploy": "node scripts/predeploy.mjs",
     "security:bundle": "node scripts/check-bundle.mjs",
-    "test:online": "node --test tests/online-staging.test.mjs"
+    "test:online": "node --test tests/online-staging.test.mjs",
+    "test:online:browser": "node --test tests/online-browser.test.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",

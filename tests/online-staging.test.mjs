@@ -12,8 +12,12 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
  assert.equal(new URL(env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL).hostname,env.LOC_TEST_PROJECT_REF+".supabase.co");
  const options={baseURL:origin,extraHTTPHeaders:{Origin:origin,...(env.LOC_TEST_PROTECTION_BYPASS?{"x-vercel-protection-bypass":env.LOC_TEST_PROTECTION_BYPASS}:{})}};
  const a=await request.newContext(options),b=await request.newContext(options),anonymous=await request.newContext(options);
+ const send=async(context,path,body)=>{
+  try { return body===undefined ? await context.get(path,{maxRedirects:0}) : await context.post(path,{data:body,maxRedirects:0}); }
+  catch { throw new Error("Staging transport failed at "+path+"; request credentials omitted"); }
+ };
  const json=async(context,path,body)=>{
-  const result=body===undefined ? await context.get(path,{maxRedirects:0}) : await context.post(path,{data:body,maxRedirects:0});
+  const result=await send(context,path,body);
   assert.equal(result.ok(),true,"Expected success from "+path+"; status="+result.status());
   assert.match(result.headers()["content-type"]??"",/application\/json/,"Expected app JSON; check Vercel Deployment Protection and the private test bypass setting");
   assert.match(result.headers()["cache-control"],/no-store/); return result.json();
@@ -27,11 +31,25 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
   const sa=await json(a,"/api/auth/session"),sb=await json(b,"/api/auth/session");
   assert.equal(sa.status,"authenticated"); assert.equal(sb.status,"authenticated"); assert.notEqual(sa.profile.id,sb.profile.id);
   const state=await a.storageState(); assert.ok(state.cookies.filter(c=>c.name.startsWith("loc-")).every(c=>c.httpOnly&&c.secure));
-  assert.equal((await anonymous.get("/api/wallet")).status(),401);
+  assert.equal((await send(anonymous,"/api/wallet")).status(),401);
   const initialA=(await json(a,"/api/wallet")).balance, initialB=(await json(b,"/api/wallet")).balance;
   assert.ok(initialA>=101,"Test account A needs at least 101 Xu before the controlled transfer");
+  const publicKey=env.SUPABASE_PUBLISHABLE_KEY||env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||env.SUPABASE_ANON_KEY||env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  assert.ok(publicKey?.startsWith("sb_publishable_"),"Direct RLS verification requires the staging publishable key");
+  const token=state.cookies.find(cookie=>cookie.name==="loc-access")?.value;
+  const other=(await b.storageState()).cookies.find(cookie=>cookie.name==="loc-access")?.value;
+  const subject=value=>JSON.parse(Buffer.from(value.split(".")[1],"base64url").toString()).sub;
+  const ownId=subject(token),otherId=subject(other),provider=env.SUPABASE_URL||env.NEXT_PUBLIC_SUPABASE_URL;
+  const headers={apikey:publicKey,Authorization:"Bearer "+token,"Content-Type":"application/json"};
+  const ownRows=await fetch(provider+"/rest/v1/loc_wallets?select=player_id,balance",{headers});
+  assert.equal(ownRows.status,200);const ownWallets=await ownRows.json();assert.equal(ownWallets.length,1);assert.equal(ownWallets[0].player_id,ownId);
+  const foreign=await fetch(provider+"/rest/v1/loc_wallets?select=player_id&player_id=eq."+otherId,{headers});
+  assert.equal(foreign.status,200);assert.equal((await foreign.json()).length,0,"RLS must hide account B's wallet from A");
+  const forbidden=await fetch(provider+"/rest/v1/loc_wallets?player_id=eq."+ownId,{method:"PATCH",headers,body:JSON.stringify({balance:initialA})});
+  assert.ok([401,403].includes(forbidden.status),"Direct wallet writes must be denied even for the owner");
   const transfer={receiverId:sb.profile.publicId,amount:100,message:"Staging acceptance",idempotencyKey:crypto.randomUUID()};
   const first=await json(a,"/api/wallet/transfer",transfer),retry=await json(a,"/api/wallet/transfer",transfer);
+  assert.equal(typeof first.transferId,"string","Transfer must return a real server receipt");
   assert.equal(first.transferId,retry.transferId);
   const concurrent={...transfer,amount:1,idempotencyKey:crypto.randomUUID()};
   const results=await Promise.all([json(a,"/api/wallet/transfer",concurrent),json(a,"/api/wallet/transfer",concurrent)]);
@@ -52,9 +70,11 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
   assert.ok(item,"The test catalog must contain lantern-red");
   const purchase={itemId:item.item_id,quantity:1,idempotencyKey:crypto.randomUUID()};
   const order1=await json(a,"/api/shop/purchase",purchase),order2=await json(a,"/api/shop/purchase",purchase);
+  assert.equal(typeof order1.order_id,"string","Purchase must return a server order ID");
   assert.equal(order1.order_id,order2.order_id);
   const gift={receiverId:sb.profile.publicId,itemId:item.item_id,quantity:1,message:"Staging gift",idempotencyKey:crypto.randomUUID()};
   const gift1=await json(a,"/api/social/gifts",gift),gift2=await json(a,"/api/social/gifts",gift);
+  assert.equal(typeof gift1.giftId,"string","Gift must return a server receipt");
   assert.equal(gift1.giftId,gift2.giftId);
   const friends=await json(a,"/api/friends");
   if(!friends.friends.some(friend=>friend.id===sb.profile.id)) {
@@ -63,9 +83,16 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
     if(invite) await json(b,"/api/friends/accept",{requestId:invite.id});
     assert.ok((await json(a,"/api/friends")).friends.some(friend=>friend.id===sb.profile.id));
   }
-  assert.equal((await a.post("/api/rewards/claim",{data:{activityId:"market",nonce:crypto.randomUUID()}})).status(),503);
+  assert.equal((await send(a,"/api/rewards/claim",{activityId:"market",nonce:crypto.randomUUID()})).status(),503);
   const nonAdmin=await json(b,"/api/admin/session"); assert.equal(nonAdmin.isAdmin,false,"Test account B must remain non-admin");
-  assert.equal((await b.get("/api/admin/content")).status(),403);
-  await json(a,"/api/auth/logout",{}); assert.equal((await json(a,"/api/auth/session")).status,"guest");
+  assert.equal((await send(b,"/api/admin/content")).status(),403);
+  const refreshed=await request.newContext({...options,storageState:{cookies:state.cookies.filter(cookie=>cookie.name!=="loc-access"),origins:state.origins}});
+  try {
+    const renewed=await json(refreshed,"/api/auth/session");assert.equal(renewed.status,"authenticated");assert.equal(renewed.profile.publicId,sa.profile.publicId);
+    const cookies=(await refreshed.storageState()).cookies;
+    assert.ok(cookies.some(cookie=>cookie.name==="loc-access"&&cookie.httpOnly&&cookie.secure),"Real refresh must restore a secure access cookie");
+    await json(refreshed,"/api/auth/logout",{});assert.equal((await json(refreshed,"/api/auth/session")).status,"guest");
+  } finally {await refreshed.dispose();}
+  await json(b,"/api/auth/logout",{});assert.equal((await json(b,"/api/auth/session")).status,"guest");
  } finally {await a.dispose();await b.dispose();await anonymous.dispose();}
 });

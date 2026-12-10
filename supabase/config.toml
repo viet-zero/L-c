@@ -14,7 +14,7 @@ sql_paths = ["./seed.sql"]
 [studio]
 enabled = true
 port = 54323
-[inbucket]
+[local_smtp]
 enabled = true
 port = 54324
 [storage]
@@ -28,7 +28,7 @@ jwt_expiry = 3600
 enable_signup = true
 minimum_password_length = 8
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
 double_confirm_changes = true
 secure_password_change = true

@@ -39,3 +39,21 @@ test("Auth provider errors map correctly; provider outage preserves refresh cred
   for(const [name,value] of [["SUPABASE_URL",old.url],["SUPABASE_ANON_KEY",old.key],["APP_ORIGIN",old.origin]]){if(value===undefined)delete process.env[name];else process.env[name]=value;}
  }
 });
+
+test("public-profile guest requests never send a publishable key as a Bearer token", async()=>{
+ const routeCode=transpile("src/app/api/public-profile/[publicId]/route.ts").replace('"@/lib/supabase"',JSON.stringify(data(code)));
+ const route=await import(data(routeCode));
+ const savedFetch=globalThis.fetch,savedLog=console.error;
+ const old=Object.fromEntries(["SUPABASE_URL","SUPABASE_PUBLISHABLE_KEY"].map(name=>[name,process.env[name]]));
+ process.env.SUPABASE_URL="https://fixture.supabase.co";process.env.SUPABASE_PUBLISHABLE_KEY="sb_publishable_route_fixture";
+ try{
+  const requests=[];globalThis.fetch=async(_url,init)=>{requests.push(init);return Response.json([{public_id:"12345678",display_name:"Public QA",avatar_id:"spring-01",progress:{},inventory:[]}]);};
+  const context={params:Promise.resolve({publicId:"12345678"})};
+  assert.equal((await route.GET(new Request("https://app.example/api/public-profile/12345678"),context)).status,200);
+  assert.equal(requests[0].headers.apikey,"sb_publishable_route_fixture");assert.equal(requests[0].headers.Authorization,undefined);
+  assert.equal((await route.GET(new Request("https://app.example/api/public-profile/12345678",{headers:{cookie:"loc-access=user-jwt-fixture"}}),context)).status,200);
+  assert.equal(requests[1].headers.Authorization,"Bearer user-jwt-fixture");
+  console.error=()=>{};globalThis.fetch=async()=>Response.json({message:"profile_private"},{status:400});
+  assert.equal((await route.GET(new Request("https://app.example/api/public-profile/12345678"),context)).status,404);
+ }finally{globalThis.fetch=savedFetch;console.error=savedLog;for(const [name,value]of Object.entries(old)){if(value===undefined)delete process.env[name];else process.env[name]=value;}}
+});
