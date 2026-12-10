@@ -112,7 +112,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await scene.getByRole("heading", { name: "Lịch sử quẻ" }).waitFor();
     await press("Gieo 3 đồng xu · 6 hào");
     for (let i = 1; i <= 6; i++) await press(`Gieo hào ${i}/6`);
-    await scene.getByRole("heading", { name: /Mã cấu trúc \d+/ }).waitFor();
+    await scene.getByRole("heading", { name: /Quẻ \d+ ·/ }).waitFor();
     await page.screenshot({ path: join(artifacts, "fortune-390.png") });
     await press("Rút chỉ đỏ · vui");
     await press("Rút số duyên vui");

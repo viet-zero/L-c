@@ -195,7 +195,7 @@ textarea { resize: vertical; }
 .step-line i { height: 5px; border-radius: 10px; background: #e5d2b8; flex: 1; }
 .step-line i[data-done="true"] { background: #567961; }
 .gift-strip { display: flex; gap: 8px; align-items: center; margin-top: 17px; padding-top: 12px; border-top: 1px solid #e7d5b8; }
-.gift-strip > span { font-size: 23px; }
+.gift-strip > .atlas-sprite { width: 38px; height: 38px; object-fit: contain; }
 .gift-strip button { margin-left: auto; }
 .calligraphy { width: fit-content; margin: 0 auto 10px; padding: 7px 26px 10px; outline: 1px solid #d1a156; outline-offset: -5px; background: #a63238; color: #ffe3a2; font: 700 39px var(--serif); transform: rotate(-4deg); }
 .ritual-symbol, .rhythm-display, .pet-portrait { background: #f1e3c9; display: grid; place-items: center; color: #8b3d47; height: 82px; border: 1px solid #e4c8a7; border-radius: 8px; font: 700 31px var(--serif); margin: 10px 0; }
@@ -232,7 +232,7 @@ textarea { resize: vertical; }
 .ritual-display .ritual-candle { color: #c4873f; text-shadow: 0 0 15px #ffca67; }
 .ritual-display .ritual-smoke { color: #87777b; animation: incense-drift 2.5s ease-out infinite; }
 @keyframes bob { to { transform: translateY(6px); } }
-.wish-glow { font-size: 28px; display: inline-block; animation: glow 1s ease-out both; }
+.wish-glow { display: inline-grid; place-items: center; animation: glow 1s ease-out both; }
 @keyframes glow { from { opacity: .4; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .incense { height: 95px; display: flex; gap: 5px; align-items: end; justify-content: center; position: relative; padding-bottom: 10px; }
 .incense span { position: relative; width: 2px; height: 49px; background: #8a4938; }
@@ -244,7 +244,9 @@ textarea { resize: vertical; }
 @keyframes smoke { from { opacity: .65; transform: translateY(0); } to { opacity: .04; transform: translate(6px,-11px); } }
 .name-form { display: grid; grid-template-columns: 1fr auto; gap: 5px 8px; margin-top: 12px; }
 .name-form label { grid-column: 1/-1; }
-.dice { font-size: 25px; }
+.dice { display: flex; justify-content: center; gap: 12px; padding: 6px; }
+.bau-cua-faces .option { display: inline-flex; align-items: center; justify-content: flex-start; gap: 7px; }
+.bau-cua-faces .option svg { flex: none; }
 .riddle { font: 700 17px/1.5 var(--serif); color: #733741; background: #f6e8d2; border-radius: 7px; padding: 10px; }
 .thantai-scene { position: relative; min-height: 190px; margin: 12px 0; overflow: hidden; border: 1px solid #b98242; border-radius: 10px; background: radial-gradient(ellipse at 50% 100%, #d4a357 0 14%, transparent 15%), linear-gradient(165deg,#431f2b,#8d2937 58%,#542336); color: #ffe4a9; }
 .money-tree { position: absolute; left: 50%; top: 7px; width: 150px; height: 134px; transform: translateX(-50%); text-align: center; }
@@ -300,6 +302,23 @@ textarea { resize: vertical; }
   .festival-letter { flex-wrap: wrap; padding: 16px; row-gap: 12px; }
   .festival-letter .primary { margin-left: 0; }
   .coin-label { display: none; }
+}
+@media (max-width: 360px) {
+  .header-inner { padding-inline: 10px; column-gap: 4px; }
+  .brand { gap: 8px; }
+  .brand strong { font-size: 20px; }
+  .brand small { font-size: 6px; letter-spacing: .12em; }
+  .seal { width: 30px; height: 30px; }
+  .seal span { font-size: 20px; }
+  .header-tools { gap: 5px; }
+  .balance, .account-open { min-height: 38px; height: 38px; padding-inline: 7px; font-size: 10px; }
+  .balance { gap: 4px; }
+  .balance .coin { font-size: 16px; }
+  .balance b { font-size: 11px; }
+  .icon-btn { width: 36px; height: 38px; }
+  .main-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+  .main-nav a, .main-nav button { min-width: 0; min-height: 36px; padding-inline: 3px; font-size: 10px; white-space: normal; text-align: center; line-height: 1.25; }
+  .nav-current::after { bottom: 0; }
 }
 [data-reduced="true"] *, [data-reduced="true"] *::before, [data-reduced="true"] *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 @media (prefers-reduced-motion: reduce) {

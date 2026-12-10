@@ -4,9 +4,13 @@ import type { Dispatch, SetStateAction } from "react";
 import { addUnique, type Progress } from "../progress";
 import type { Moment } from "../scenes";
 import { creativeDeck, fortuneCategories, iChingDeck, tarotDeck, themedDeck } from "./decks";
+import { ichingCards, kingWenFromIndex } from "./iching";
+import { tarotCards } from "./tarot";
+import TarotArt from "./TarotArt";
 import { readHexagram, tossLine, type HexagramReading, type LineSum } from "./engine";
 import { emptyJournal, makeFortuneEntry, readFortuneJournal, toggleFavorite, writeFortuneJournal, type FortuneJournal } from "./journal";
 import styles from "./fortune.module.css";
+import { playSfx } from "../audio";
 
 type Props = {
   update: Dispatch<SetStateAction<Progress>>;
@@ -17,8 +21,8 @@ type Props = {
 };
 const lineLabel = (line: LineSum) => line === 6 ? "Âm động" : line === 7 ? "Dương tĩnh" : line === 8 ? "Âm tĩnh" : "Dương động";
 
-export default function FortuneActivity({ update, state, share, moment }: Props) {
-  const [mode, setMode] = useState<"creative" | "iching" | "romance" | "theme">("creative");
+export default function FortuneActivity({ update, state, sound, share, moment }: Props) {
+  const [mode, setMode] = useState<"creative" | "iching" | "romance" | "theme" | "tarot">("creative");
   const [result, setResult] = useState<string>();
   const [selectedCategory, setSelectedCategory] = useState("lots");
   const [lineIndex, setLineIndex] = useState(0);
@@ -62,7 +66,7 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
     const card = creativeDeck.cards[Math.floor(Math.random() * creativeDeck.cards.length)];
     if (!card) return;
     setResult(card.id); setAiText(""); setAiStatus(""); shakeAnimation();
-    moment("draw");
+    moment("draw"); playSfx("draw", sound);
     update(value => ({ ...value, fortunes: addUnique(value.fortunes, card.name) }));
     saveEntry(card.name, "Khai Xuân sáng tác", card.text ?? card.interpretation ?? "");
   }
@@ -70,7 +74,7 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
     const line = tossLine();
     const next = [...lines, line];
     setLines(next);
-    moment("draw");
+    moment("draw"); playSfx("draw", sound);
     if (next.length === 6) {
       const result = readHexagram(next);
       setReading(result);
@@ -78,17 +82,22 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
       saveEntry(`Kinh Dịch · mã cấu trúc ${result.primaryIndex}`, "Kinh Dịch · kết quả cấu trúc chưa duyệt nguồn", `Hào động: ${result.changedLines.join(", ") || "không có"}; quẻ biến mã ${result.changedIndex}.`);
     } else setLineIndex(next.length);
   }
-  function switchMode(next: "creative" | "iching" | "romance" | "theme") {
+  function switchMode(next: "creative" | "iching" | "romance" | "theme" | "tarot") {
     setMode(next); setResult(undefined); setLines([]); setReading(undefined); setLineIndex(0); setAiText(""); setAiStatus("");
   }
   const card = creativeDeck.cards.find(item => item.id === result);
   const themedCard = themedDeck.cards.find(item => item.id === result);
-  const activeEntry = journal.entries.find(entry => entry.title === (card?.name ?? themedCard?.name));
+  const tarotCard = tarotCards.find(item => item.id === result);
+  const primaryHexagram = reading ? ichingCards[reading.kingWenNumber - 1] : undefined;
+  const changedNumber = reading ? kingWenFromIndex(reading.changedIndex) : undefined;
+  const changedHexagram = changedNumber ? ichingCards[changedNumber - 1] : undefined;
+  const activeEntry = journal.entries.find(entry => entry.title === (card?.name ?? themedCard?.name ?? tarotCard?.name));
   return <>
     <div className="choice-list" role="group" aria-label="Chọn bộ quẻ">
       <button className="option" aria-pressed={mode === "creative"} onClick={() => switchMode("creative")}>Quẻ Khai Xuân · sáng tác</button>
       <button className="option" aria-pressed={mode === "iching"} onClick={() => switchMode("iching")}>Gieo 3 đồng xu · 6 hào</button>
       <button className="option" aria-pressed={mode === "theme"} onClick={() => switchMode("theme")}>Xin xăm & quẻ vui theo chủ đề</button>
+      <button className="option" aria-pressed={mode === "tarot"} onClick={() => switchMode("tarot")}>Tarot vui LỘC · 78 lá sáng tác</button>
       <button className="option" aria-pressed={mode === "romance"} onClick={() => switchMode("romance")}>Rút chỉ đỏ · vui</button>
     </div>
     {mode === "creative" ? <>
@@ -116,7 +125,7 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
         const pool = themedDeck.cards.filter(item => item.category === selectedCategory && item.status === "published");
         if (!pool.length) return;
         const drawn = pool[Math.floor(Math.random() * pool.length)];
-        setResult(drawn.id); setAiText(""); setAiStatus(""); shakeAnimation(); moment("draw");
+        setResult(drawn.id); setAiText(""); setAiStatus(""); shakeAnimation(); moment("draw"); playSfx("draw", sound);
         saveEntry(drawn.name, fortuneCategories.find(item => item.id === selectedCategory)?.title ?? "Quẻ vui", drawn.interpretation ?? "");
       }}>Lắc ống và rút quẻ</button>
       {themedCard && <div className={`${styles.scroll} result`} role="status">
@@ -128,7 +137,23 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
         {activeEntry && <button className="outline" onClick={() => favorite(activeEntry.id)}>{journal.favorites.includes(activeEntry.id) ? "★ Đã yêu thích" : "☆ Lưu yêu thích"}</button>}
         <button className="outline" onClick={() => void share(`${themedCard.name} · ${themedCard.interpretation} — nội dung giải trí sáng tác của LỘC`)}>Chia sẻ thiệp</button>
       </div>}
-      <div className={styles.draft}><b>Tarot 78 lá:</b> bộ dữ liệu đang là bản nháp, chưa phát hành nếu thiếu nguồn/quyền và hình ảnh được duyệt.</div>
+      <div className={styles.draft}><b>Tarot 78 lá:</b> lời gợi mở và tranh vector do LỘC sáng tác, không dùng ảnh quét bộ bài thương mại.</div>
+    </> : mode === "tarot" ? <>
+      <p className="subtle">78 lá với lời gợi mở và minh họa vector do LỘC sáng tác. Lá bài là công cụ giải trí và tự suy ngẫm, không dự đoán tương lai.</p>
+      <button className="primary" data-scene-action onClick={() => {
+        const drawn = tarotCards[Math.floor(Math.random() * tarotCards.length)];
+        if (!drawn) return;
+        setResult(drawn.id); setAiText(""); setAiStatus(""); shakeAnimation(); moment("draw"); playSfx("draw", sound);
+        saveEntry(drawn.name, `Tarot vui · ${drawn.arcana}`, drawn.interpretation);
+      }}>Rút một lá Tarot</button>
+      {tarotCard && <div className="result tarot-result" role="status">
+        <TarotArt card={tarotCard} /><span className="overline">{tarotCard.arcana} · LỜI GỢI MỞ SÁNG TÁC</span>
+        <h3>{tarotCard.name}</h3><p>{tarotCard.interpretation}</p><p><b>Việc nhỏ gợi ý:</b> {tarotCard.action}</p>
+        <p className="subtle">Không phải dự đoán hay lời khuyên y tế, tài chính, pháp lý.</p>
+        <button className="outline" onClick={() => void askAI(tarotCard.id, tarotCard.interpretation)}>Dùng AI giải nghĩa</button>
+        {aiStatus && <p className="subtle" role="status">{aiStatus}</p>}{aiText && <p>{aiText}</p>}
+        {activeEntry && <button className="outline" onClick={() => favorite(activeEntry.id)}>{journal.favorites.includes(activeEntry.id) ? "★ Đã yêu thích" : "☆ Lưu yêu thích"}</button>}
+      </div>}
     </> : mode === "iching" ? <>
       <p className="subtle">Gieo lần lượt từ hào dưới lên. Mỗi hào dùng tổng của ba đồng xu.</p>
       <div className={styles.actionArt} aria-hidden="true">{[0, 1, 2].map(index => <span key={index} className={styles.coin} data-active={isRattling}>◎</span>)}</div>
@@ -139,14 +164,17 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
         })}
       </div>
       {!reading ? <button className="primary" data-scene-action onClick={() => { shakeAnimation(); castLine(); }}>Gieo hào {lineIndex + 1}/6</button> : <div className="result" role="status">
-        <span className="overline">KẾT QUẢ CẤU TRÚC · CHƯA CÓ DIỄN GIẢI NGUỒN DUYỆT</span>
-        <h3>Mã cấu trúc {reading.primaryIndex}</h3><p>Mã cấu trúc biến: {reading.changedIndex}</p><p className="subtle">Mã nhị phân 0–63 theo hào từ dưới lên; thứ tự Văn Vương đang được biên soạn.</p>
+        <span className="overline">THỨ TỰ VĂN VƯƠNG · DIỄN GIẢI SÁNG TÁC</span>
+        <h3>{primaryHexagram?.symbol} Quẻ {reading.kingWenNumber} · {primaryHexagram?.vietnamese} ({primaryHexagram?.pinyin})</h3>
+        <p>{primaryHexagram?.interpretation}</p><p><b>Việc nhỏ gợi ý:</b> {primaryHexagram?.action}</p>
+        <h4>{changedHexagram?.symbol} Quẻ biến {changedHexagram?.number} · {changedHexagram?.vietnamese}</h4><p>{changedHexagram?.interpretation}</p>
+        <p className="subtle">Mã kỹ thuật hiện tại {reading.primaryIndex} → {reading.changedIndex}; quẻ được đối chiếu theo thứ tự Văn Vương và gieo hào từ dưới lên.</p>
         <p>Hào động: {reading.changedLines.length ? reading.changedLines.join(", ") : "không có"} (đếm từ dưới lên).</p>
-        <p>Chưa hiển thị nguyên văn hay lời đoán. Bộ 64 quẻ đang là bản nháp cho tới khi có nguồn và quyền sử dụng được duyệt.</p>
-        <button className="outline" onClick={() => void share(`Mình vừa gieo một quẻ vui tại Thiên Cơ Các: mã cấu trúc ${reading.primaryIndex}, mã biến ${reading.changedIndex}. Đây là hoạt động giải trí, chưa kèm diễn giải.`)}>Chia sẻ kết quả</button>
+        <p>Trải nghiệm dựa trên 64 tên quẻ thứ tự Văn Vương; phần diễn giải tiếng Việt là lời gợi mở sáng tác, không phải nguyên văn hay dự đoán.</p>
+        <button className="outline" onClick={() => void share(`Mình vừa gieo ${primaryHexagram?.vietnamese}, quẻ biến ${changedHexagram?.vietnamese ?? "chưa xác định"} tại Thiên Cơ Các. Chỉ là hoạt động giải trí và suy ngẫm.`)}>Chia sẻ kết quả</button>
       </div>}
       {reading && <button className="outline" onClick={() => { setLines([]); setReading(undefined); setLineIndex(0); }}>Gieo lượt mới</button>}
-      <p className="subtle">Kinh Dịch, Tarot và các bộ mở rộng chưa được phát hành nếu thiếu nguồn nội dung/quyền sử dụng. Trải nghiệm chỉ mang tính giải trí, không dự báo chắc chắn.</p>
+      <p className="subtle">Tên quẻ đối chiếu bản Chu Dịch theo thứ tự Văn Vương; diễn giải tiếng Việt do dự án biên soạn. Trải nghiệm chỉ mang tính giải trí, không dự báo chắc chắn.</p>
       <span hidden>{iChingDeck.title}</span>
     </> : <>
       <div className="result" role="status" aria-live="polite">
@@ -177,7 +205,7 @@ export default function FortuneActivity({ update, state, share, moment }: Props)
         </li>)}</ul>
         : <p className="subtle">Bạn chưa lưu mục yêu thích nào.</p>}
     </section>
-    <div className={styles.draft}><b>Tarot 78 lá:</b> {tarotDeck.status === "draft" ? "đang chờ dữ liệu, hình ảnh và quyền sử dụng được duyệt." : "đã được duyệt."}</div>
+    <div className={styles.draft}><b>{tarotDeck.title}:</b> {tarotDeck.cards.length} lá, minh họa SVG gốc và lời diễn giải sáng tác.</div>
     <div className={styles.draft}><b>Quẻ chủ đề:</b> nội dung sáng tác đã biên tập; các bộ trích dẫn truyền thống chỉ được bật khi xác minh nguồn.</div>
   </>;
 }
