@@ -39,6 +39,11 @@
     "createDeployments": "enabled",
     "repositoryDispatchEvents": true,
     "projectAndSourceProductionGuards": true,
-    "branchAliasAutoUpdate": "pending verification on this commit"
+    "branchAliasAutoUpdate": "pending verification on this commit",
+    "previewDomainBinding": {
+      "name": "loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+      "gitBranch": "loc/wave2-online",
+      "verified": true
+    }
   }
 }
