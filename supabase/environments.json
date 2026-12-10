@@ -6,10 +6,19 @@
   },
   "staging": {
     "projectName": "loc-staging",
-    "projectRef": null,
+    "projectRef": "btglolctzfhcuaaqugfj",
     "siteUrl": null,
     "smtp": "not configured",
-    "productionApproved": false
+    "productionApproved": false,
+    "organization": "viet-zero",
+    "projectUrl": "https://btglolctzfhcuaaqugfj.supabase.co",
+    "supabasePlan": "Free",
+    "vercelProject": "loc-staging",
+    "vercelTeamName": "viet-zero's projects",
+    "vercelPlan": "Hobby",
+    "migrationAuthorized": true,
+    "authorizationDate": "2026-12-10",
+    "accessStatus": "CLI login pending verification"
   },
   "production": {
     "projectName": "loc-production",

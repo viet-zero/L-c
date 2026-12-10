@@ -17,3 +17,13 @@ test("runtime configuration rejects missing, placeholder, privileged or insecure
   const report = checkConfig({...env,NEXT_PUBLIC_OPENAI_API_KEY:"must-not-print-this"});
   assert.equal(report.ok,false); assert.ok(!JSON.stringify(report).includes("must-not-print-this"));
 });
+
+test("all supported publishable key names map to apikey configuration without leaking values", () => {
+  for (const name of ["SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY"]) {
+    const values={LOC_ENVIRONMENT:"staging",APP_ORIGIN:"https://staging.example",SUPABASE_URL:"https://btglolctzfhcuaaqugfj.supabase.co",[name]:"sb_publishable_fixture"};
+    assert.equal(readProviderConfig(values).key,"sb_publishable_fixture");
+    assert.ok(checkConfig(values).ok);
+    assert.ok(!JSON.stringify(checkConfig(values)).includes("sb_publishable_fixture"));
+  }
+  assert.equal(checkConfig({...env,SUPABASE_PUBLISHABLE_KEY:"sb_publishable_other"}).ok,false);
+});

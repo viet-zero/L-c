@@ -2,7 +2,7 @@ type Environment = Record<string, string | undefined>;
 const loopback = (hostname: string) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
 export function readProviderConfig(env: Environment = process.env) {
   const rawUrl = env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = env.SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = env.SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || env.SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!rawUrl || !key || /YOUR_|CHANGE_ME|REPLACE_ME/.test(rawUrl + key)) throw new Error("provider_config_missing");
   let url: URL;
   try { url = new URL(rawUrl); } catch { throw new Error("provider_url_invalid"); }
