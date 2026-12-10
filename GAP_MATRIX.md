@@ -1,15 +1,18 @@
-# GAP_MATRIX — Audit 2026-12-09
+# GAP_MATRIX — Wave 2, 2026-12-10
 
-| Yêu cầu | File/vị trí | Trạng thái thực | Bằng chứng | Thiếu | Owner |
-|---|---|---|---|---|---|
-| 14 hoạt động ổn định | `src/festival/content.ts` | Có 14 IDs | `stops` khai báo 14 entries | Chưa có test kiểm tra registry-map-scene khớp | Tab 0 + Tab 8 |
-| Scene registry | `src/festival/scenes.ts` | Có 14 entry | `scenes` typed bằng `Record` | `sceneFor` có thể trả undefined cho ID sai; chưa validate cấu hình | Tab 0 |
-| Hai map skin cùng ID | `src/festival/world.ts` | Có `island`, `lakeside`; cùng 10 locations | `places` khai báo 10 IDs mỗi skin | Đây không phải 14 stops; master nói 14 điểm dừng, cần phân biệt activities và locations | Tab 0 + Tab 1 |
-| Environment | `src/festival/environment.ts` | Auto/manual cơ bản | `Phase`, `TimeSetting`, `useSky` | Không blend, timezone config, reduced motion/audio contract; dawn naming khác master | Tab 0 |
-| Guest progress | `src/festival/progress.ts` | Có localStorage v2 và migration keys | `Progress`, `readProgress`, `writeProgress` | Không đồng bộ online; dữ liệu JSON chưa được runtime-validated | Tab 0 |
-| Supabase wallet | `supabase/migrations/202612090001_loc_foundation.sql` | SQL migration hiện diện | RPC/RLS/schema trong SQL | Không xác nhận đã apply lên project thật; không có auth/API routes | Tab 2 |
-| API route shell | `src/app` | Chỉ UI route | `npm run build` liệt kê `/`, `/_not-found`; không có `src/app/api` | Mọi endpoint trong `API_SPECIFICATION.md` là roadmap, chưa implement | Tab 0 + Tab 2 |
-| Reward policy | Economy doc + migration | Guest 120; SQL welcome 120, daily 20; transfer limits | `docs/ECONOMY_DESIGN.md`, migration | Không có server activity reward API; không nghiệm thu online | Tab 2 |
-| Art assets | `public/assets` | Có bản đồ, scene art, NPC | file tree | Chưa thấy manifest nguồn/giấy phép | Tab 6 |
-| Test automation | `package.json` | Có build/typecheck | scripts | Không có lint/unit/integration/E2E script | Tab 8 |
-| Git ownership/commit | checkout root | Không có `.git` | `git status` trả fatal “not a git repository”; `.git` path vắng mặt | Không xác định status/branch, không thể commit hoặc tạo worktree an toàn | Người quản lý checkout / Tab 0 |
+Các trạng thái dịch vụ thật độc lập với kết quả cục bộ. Chi tiết18 mục ở `docs/WAVE2_ACCEPTANCE.md`.
+
+| Phần | Source thực tế / thay đổi | Bằng chứng cục bộ | Chặn nghiệm thu thật |
+|---|---|---|---|
+| Git | root98cb944 có test/ảnh chưa commit; worktree Wave2 riêng và checkpoint7d99666 | root-preserved + git audit | Commit các tab đến sau nền cần review riêng |
+| Cấu hình | runtime-config, .env.example, config checker, Supabase config/templates/environments | unit config rejects placeholder/secret; missing-env report | Chưa tạo loc-staging; chưa có URL/key/ref |
+| Auth | API và AccountPanel đã nối; callback canonical origin, token validation, outage giữ refresh | unit provider/session và E2E API fixture | Email signup/login/refresh/logout/recovery trên Supabase thật |
+| Tiến độ | account tách guest; owner import, stale response guard; không import Xu | DB import; E2E A→logout→B isolation fixture | Hai account/thiết bị thật và offline resume |
+| Ví/lì xì/QR | API/RPC + AccountPanel; Market authenticated gọi server daily | SQL transfer/retry/RLS/daily; QR unit; UI daily fixture |100xu hai account, QR camera, concurrency PostgREST thật |
+| Social/shop/inventory | CommunityHub và schema003/005 đã hiện diện | social/admin + economy DB tests | UI/service thật; inbox và consent qua HTTPS |
+| Admin/privacy | migration006 lọc private wishes, thu hồi admin giữ audit, serialize publish | full-chain hardening DB test | UUID admin chưa được chỉ định; chưa cấp quyền thật |
+| Anti-fraud | client không claim transferable reward; daily server-only; row locks/idempotency | grant assertions, reject client claim | Server verifier gameplay chưa có; test nhiều kết nối staging |
+| Offline/private cache | SWv5, anonymous shell, private/no-store và API/Auth network-only | SW privacy unit + offline E2E | Thiết bị thật; cloud cache headers |
+| Hosting | Vercel Preview config, production guard, health, no-secret logs | build, guard/config checks, bundle scan | Vercel project/team chưa tạo/kết nối; chưa có HTTPS link |
+| Storage | Supabase local config enabled; app chưa upload | Source inventory xác nhận chưa consumer | Cần feature/bucket/policy riêng trước khi cho upload |
+| Release | Setup guide, acceptance, ops audit/admin, CI verify | test logs + screenshots | Online/SMTP/staging chưa nghiệm thu; production bị chặn |

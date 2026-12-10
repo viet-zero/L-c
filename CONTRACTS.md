@@ -1,31 +1,39 @@
-# CONTRACTS — Tab 0 baseline
+# CONTRACTS — Wave 2 online staging
 
-Trạng thái: hợp đồng ánh xạ từ code hiện có ngày 2026-12-09. Đây là giao diện để phát triển tiếp, không khẳng định backend/API đã tồn tại.
+Source nền: `98cb944` và bản test chưa commit đã bảo toàn ở `7d99666`. Branch làm việc: `loc/wave2-online`; các worktree khác không bị reset/merge tự động. `docs/SETUP_STAGING_VI.md` là hướng dẫn vận hành hiện hành. Môi trường được phép là development/staging; chưa có project Supabase/Vercel thật.
 
-## Stable IDs và registry hiện có
-Location/activity IDs lấy từ `src/festival/content.ts` và `src/festival/scenes.ts`: `letters`, `market`, `lion`, `lantern`, `tree`, `fishing`, `fortune`, `luck`, `incense`, `bau`, `lim`, `choi`, `pet`, `treasure` (14). Cùng danh sách hiện được dùng cho điểm dừng và cảnh. Không đổi ID; additions cần cập nhật content, map skin, scene registry và kiểm tra tiến độ cùng lúc.
+## Shell, registry và hoạt động
 
-Scene registry hiện là `scenes` trong `src/festival/scenes.ts`; mỗi entry có art, theme, layout, nearby tùy chọn, sound. Hai skin `island`, `lakeside` trong `src/festival/world.ts`; tọa độ hiện là phần trăm (0..100), paths/links/actors/lanterns/water/occlusion là dữ liệu trình bày. Khi thêm API normalized 0..1 phải có adapter hoặc versioning, không âm thầm diễn giải lại dữ liệu cũ.
+14 ID giữ nguyên: letters, market, lion, lantern, tree, fishing, fortune, luck, incense, bau, lim, choi, pet, treasure. `src/contracts/loc.ts`, `activities.ts`, `festival/content.ts`, `world.ts`, `scenes.ts` là source registry. Hai skin island/lakeside có 14 hotspot chuẩn hóa; UI/manifest dùng cùng geometry. `Festival → WorldMap → LocationScene → Activity` là luồng runtime. Bản đồ/Phaser, fortune/fishing/ritual/pet và atlas đã được nối vào UI.
 
-## Progress và môi trường
-`Progress` guest ở `src/festival/progress.ts`: coins, giftDate, visited, letters, fortunes, fish, treasures, wishes, earlierWishes, petName, petCare, fishBlessing; storage key `loc-progress-v2`, có nâng cấp từ `loc-coins` và `loc-wishes`. Đây là local guest state, không phải nguồn số dư online.
+Guest progress `loc-progress-v2` có runtime validation, giữ khóa v1. Không ghi tiến độ account vào key guest. Khi vào account mới, chỉ lấy tiến độ riêng từ server, nhập guest một lần theo guest ID và owner, không union dữ liệu của account trước. Khi logout khôi phục guest save. Response đồng bộ trễ bị bỏ qua nếu phiên account đã đổi. Guest Xu/giftDate không nhập vào online wallet.
 
-`src/festival/environment.ts` định nghĩa phase `dawn|day|sunset|night` và setting `auto` hoặc phase. Hiện auto dùng đồng hồ thiết bị, cập nhật 30 giây; chưa có blend/timezone/reducedMotion/audio trong type này. Hợp đồng mở rộng theo master: `Environment {mode: auto|manual, timezone: IANA string, phase: morning|day|sunset|night, blend: 0..1, reducedMotion: boolean, audioEnabled: boolean}`; adapter map `dawn` cũ thành `morning`.
+Market lì xì khi guest dùng local progress; khi authenticated gọi `/api/wallet/daily` và chỉ báo thành công sau response server, cập nhật online balance. Trò chơi client không cấp Xu chuyển nhượng từ kết quả tự khai. `/api/rewards/claim` và alias `/api/activity/finish` trả UNAVAILABLE cho tới khi có verifier server; migration004 tiếp tục cấm authenticated tự gọi RPC claim. Daily envelope vẫn hoạt động qua transaction server.
 
-## Wallet, auth và reward
-Migration hiện tại: `supabase/migrations/202612090001_loc_foundation.sql`; bảng `loc_profiles`, `loc_wallets`, `loc_transfers`, `loc_daily_envelopes`, `loc_ledger`, `loc_fortunes`; RPC `loc_open_wallet()`, `loc_claim_envelope()`, `loc_send_gift(target, coins, idempotency_key, note)`. SQL có welcome 120, daily envelope 20, transfer 1..2000 và giới hạn gửi 5000/ngày. Đây là Supabase SQL contract; app chưa có API route/Auth adapter theo file tree.
+## Auth và cấu hình
 
-Online wallet request contract (chưa implement): `transfer(receiverId: string, amount: integer, idempotencyKey: UUID, message?: string)`. Balance/history lấy từ server session đã xác thực. Client không gửi balance/reward. Gift/shop cần transaction nguyên tử. Guest balance không được import vào online wallet.
+`src/lib/runtime-config.ts` kiểm tra URL HTTPS (trừ local development), reject placeholder và secret/service_role key; chỉ nhận publishable/anon cho app. `APP_ORIGIN` là origin canonical cho CSRF và email callback. Vercel Preview có thể bootstrap từ VERCEL_BRANCH_URL/VERCEL_URL; staging sau đó đặt APP_ORIGIN rõ ràng. Production origin không được suy ra từ Host header.
 
-Chuẩn lỗi cho API mới: `{error:{code:string,message:string,requestId:string}}`; code ổn định dạng `AUTH_REQUIRED`, `INVALID_ARGUMENT`, `INSUFFICIENT_BALANCE`, `DAILY_LIMIT`, `IDEMPOTENCY_CONFLICT`, `NOT_FOUND`, `RATE_LIMITED`, `INTERNAL`. Không đổi lỗi RPC hiện hữu nếu chưa có adapter mapping.
+Access/refresh cookie HttpOnly, SameSite=Lax, Secure trên production runtime/HTTPS staging. Server xác minh user qua Auth `/user`, refresh qua provider, giữ refresh cookie khi provider chỉ đang lỗi503, xóa khi phiên không hợp lệ. Email callback chỉ lưu phiên khi có đủ token và redirect no-store/no-referrer. SMTP nằm trong Supabase Auth Settings; `.env.local`/secret settings giữ key, không ghi Git. Không dùng service_role key trong web app.
 
-Auth states: `guest|authenticated|loading`. Email và dữ liệu riêng tư không public. RLS deny-by-default; service key server-only. Hiện chưa thấy Supabase client/server auth integration hoặc `src/app/api` routes.
+API riêng tư: `{error:{code,message,requestId}}`, Cache-Control no-store/private. `apiError` chỉ log event/requestId/code/status, không log exception text, token, cookie hay body. `X-Request-Id` nối response với log. Health `GET /api/health` chỉ báo configured-unverified/guest-only và environment, không chứng minh kết nối dịch vụ thật.
 
-## Route shell và UI adapter
-Route shell hiện có `src/app/page.tsx` và `src/app/layout.tsx`; build sinh `/` và `/_not-found`. Không có route handler API hiện tại. Adapter backend cần trả typed result và explicit unavailable/error state; mock chỉ trong test/dev. Không được trả fake success khi production service chưa cấu hình.
+## API consumers
 
-## Event names
-`activity.completed`, `wallet.updated`, `inventory.updated`, `scene.changed`. Event client chỉ cập nhật UI; reward online chỉ do server xác nhận.
+AccountPanel gọi Auth signup/login/logout/session/recovery/password, profile, wallet/transfer/daily/history. Festival gọi progress read/import/sync. CommunityHub gọi friends/inbox/catalog/inventory/profile, transfer, gift, block/report và consent. AdminConsole gọi API admin có kiểm tra `loc_is_admin` phía server; UI không phải authorization boundary. QR chứa ID công khai 8 chữ số, không có secret; camera có fallback nhập ID.
 
-## Migration allocation
-Prefix đã dùng: `202612090001`. Tab 0 giữ prefix tiếp theo `202612090002` để dành cho migration nền tiếp theo. Chỉ cấp thêm sau khi xác minh lịch sử migration và môi trường đích; không sửa migration đã áp dụng.
+Transfer body `{receiverId: publicId8digits, amount: integer1..2000, idempotencyKey: UUID, message?: string<=140}`. Cùng key/payload trả receipt cũ; payload khác bị từ chối. Ví, shop, quà dùng row locks và ledger trong transaction. History cursor là ledger ID, tối đa50 entries. Hai tài khoản thật, concurrency nhiều kết nối và retry qua hosting chưa được nghiệm thu.
+
+## Schema và quyền
+
+Chạy đúng thứ tự migrations001..005 ngày20261209, rồi `202612100006_online_hardening.sql`. Không sửa migration đã phát hành. Migration005 đã hòa giải social/admin theo schema003; không còn bản social003 xung đột trong migrations.
+
+006 thêm whitelist public profile, chỉ xuất wishes có visibility=public cho người khác; friend-only được thực thi. Admin audit/content tham chiếu profile nên có thể thu hồi membership mà giữ audit. Write/publish admin khóa theo content key để tuần tự hóa phiên bản; trường bắt buộc được kiểm tra cả khi thiếu/null. Mua vật phẩm giá0 không tạo bút toán0 vi phạm ledger. Mọi loc table bật RLS; client không có quyền update ví hoặc tự nâng admin.
+
+Source chưa có upload Storage; không tự tạo bucket public hoặc cấp quyền rộng. Private buckets/policies phải là migration riêng khi có consumer.
+
+## Offline và release
+
+SW chỉ cache shell anonymous và static/assets công khai. API/Auth, Authorization request, response private/no-store không được cache. Community/admin/home là network-only. App root hiện là guest shell; nếu sau này SSR dữ liệu private phải tiếp tục giữ no-store.
+
+`vercel.json` dùng predeploy guard: chỉ Preview staging, chặn VERCEL_ENV=production. CI verify không có deployment job/secrets. Production chỉ được thiết kế lại gate sau nghiệm thu và chấp thuận riêng. Rollback app không reset DB; sửa schema bằng migration mới.

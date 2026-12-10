@@ -1,17 +1,13 @@
-# OWNERSHIP — Phân chia file
+# OWNERSHIP — Wave 2
 
-Quy tắc: không sửa ngoài danh sách nếu chưa được Tab 0 cập nhật hợp đồng. Không có branch/worktree riêng hiện tại vì checkout này không có `.git`.
+Lead Wave2 tích hợp tại worktree `C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet`, branch `loc/wave2-online`. Không ghi ngược cả thư mục vào root có thay đổi. Các worktree Wave0/Wave1 được giữ nguyên; phải nhận commit và review trước khi chuyển nền.
 
-| Tab | Ownership dự kiến |
+| Nhóm | Ownership |
 |---|---|
-| Tab 0 | `00_MASTER.md`, `CONTRACTS.md`, `OWNERSHIP.md`, `GAP_MATRIX.md`, `BASELINE.md`, `docs/ARCHITECTURE.md`, `package.json`, `package-lock.json`, mọi `supabase/migrations/*` và route/API shared, tích hợp |
-| Tab 1 Map | `src/festival/WorldMap.tsx`, `src/festival/world.ts`, `src/festival/MapActors.tsx`, map CSS (phối hợp Tab 6 trước khi cùng sửa CSS) |
-| Tab 2 Auth/economy | `src/lib/auth/**`, `src/lib/wallet/**`, `src/app/api/wallet/**`, migration chỉ khi Tab 0 cấp prefix; không sửa shared types/lockfile |
-| Tab 3 Fortune | `src/festival/fortune/**` (tạo mới), nội dung quẻ riêng; không sửa `content.ts` nếu chưa điều phối |
-| Tab 4 Fishing/ritual | `src/festival/fishing/**`, `src/festival/ritual/**` (tạo mới) |
-| Tab 5 Festival | `src/festival/festival-games/**` (tạo mới) |
-| Tab 6 Art | `public/assets/**`, manifest nguồn/quyền asset mới; CSS phối hợp Tab 1 |
-| Tab 7 Social/shop/admin | `src/lib/social/**`, `src/lib/shop/**`, `src/app/api/social/**`, `src/app/api/shop/**`, `src/app/admin/**` (sau khi Tab 2 contract sẵn sàng) |
-| Tab 8 QA | Chỉ kiểm tra và ghi báo cáo; không sửa code ngoài khi được giao cụ thể |
+| Lead integration | CONTRACTS/OWNERSHIP/GAP_MATRIX/BASELINE, route shell Festival/Activity/LocationScene, package và lockfile, next.config/vercel/CI, scripts vận hành, migration prefix và release |
+| Auth/wallet tiếp theo | src/lib/supabase.ts, runtime-config.ts, api/auth, auth/callback, api/profile/progress/wallet, AccountPanel; thay đổi qua lead trong lượt Wave2 hiện tại |
+| Social/admin tiếp theo | app/community, app/home, app/admin, API friends/social/shop/inventory/gifts/admin; dùng schema003/005/006, không tạo bảng tương đương song song |
+| Activity/map/art | festival/fortune/fishing/ritual/festival-games, WorldMap/MapActors, assets và module CSS riêng; shared world/content/scenes/CSS gửi patch cho lead |
+| QA | tests, docs/evidence; không sửa source production nếu chưa điều phối |
 
-Shared types, registry, route shell, migrations và lockfile luôn thuộc Tab 0. Không dùng chung working directory để làm song song; cần Git worktree riêng sau khi khôi phục Git metadata.
+Lead giữ migration tiếp theo `202612100007_*` cho thay đổi sau nghiệm thu006; không tự dùng lại006 hoặc sửa001..005. SMTP/provider secret không nằm trong ownership Git; người quản lý project cấu hình trực tiếp dashboard. Không cấp admin khi chưa xác minh Auth UUID/email.
