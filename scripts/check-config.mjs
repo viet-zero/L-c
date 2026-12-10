@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readProviderConfig, appOrigin } from "../src/lib/runtime-config.ts";
 export function checkConfig(env = process.env) {
   const problems = [];
-  const names = ["LOC_ENVIRONMENT", "APP_ORIGIN", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY", "OPENAI_API_KEY", "OPENAI_MODEL", "VERCEL_ENV", "VERCEL_BRANCH_URL", "VERCEL_URL"];
+  const names = ["LOC_ENVIRONMENT", "APP_ORIGIN", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY", "OPENAI_API_KEY", "OPENAI_MODEL", "SUPABASE_SERVICE_ROLE_KEY", "AI_RATE_LIMIT_HMAC_KEY", "VERCEL_ENV", "VERCEL_BRANCH_URL", "VERCEL_URL"];
   const variables = Object.fromEntries(names.map(name => [name, env[name] ? "present" : "unset"]));
   if (!["development", "staging", "production"].includes(env.LOC_ENVIRONMENT)) problems.push("LOC_ENVIRONMENT must be development, staging or production");
   try { readProviderConfig(env); } catch (e) { problems.push(e.message); }

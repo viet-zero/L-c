@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL, URL } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const testFlags = ["--test", "--test-concurrency=1"];
 const unitFiles = [
-  "tests/http-auth.test.mjs", "tests/runtime-config.test.mjs", "tests/sw-privacy.test.mjs", "tests/fortune.test.mjs", "tests/qr.test.mjs", "tests/contracts.test.mjs", "tests/engines.test.mjs", "tests/resource-runner.test.mjs",
+  "tests/provider-health.test.mjs", "tests/http-auth.test.mjs", "tests/runtime-config.test.mjs", "tests/sw-privacy.test.mjs", "tests/fortune.test.mjs", "tests/qr.test.mjs", "tests/contracts.test.mjs", "tests/engines.test.mjs", "tests/resource-runner.test.mjs",
   "src/festival/fishing/model.test.ts", "src/festival/ritual/privacy.test.ts",
 ];
 const dbFiles = ["tests/wallet.test.mjs", "tests/auth-economy.test.mjs", "tests/social-admin.test.mjs", "tests/online-hardening.test.mjs"];
