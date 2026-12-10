@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 
@@ -17,9 +17,12 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
       grant usage on schema auth to authenticated,anon;`);
     const legacy="20000000-0000-0000-0000-000000000099";
     await run("insert into auth.users(id) values($1)",[legacy]);
-    for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql","202612090004_guard_activity_reward_authority.sql","202612090005_social_shop_admin.sql","202612100006_online_hardening.sql"])
+    for (const path of (await readdir("supabase/migrations")).filter(name=>name.endsWith(".sql")).sort())
       await db.exec(await readFile(`supabase/migrations/${path}`,"utf8"));
-    await db.exec(await readFile("supabase/migrations/202612100001_shared_ai_limits.sql","utf8"));
+    for(const name of ["loc_enqueue_friend_events","loc_enqueue_item_gift","loc_enqueue_reward_events","loc_enqueue_transfer_events"]) {
+      const grants=(await run("select has_function_privilege('anon',$1,'execute') as anonymous,has_function_privilege('authenticated',$1,'execute') as client",[name+"()"]) ).rows[0];
+      assert.equal(grants.anonymous,false);assert.equal(grants.client,false);
+    }
     assert.equal(Number((await run("select count(*) from loc_profiles where id=$1",[legacy])).rows[0].count),0);
     await assume(legacy);
     await run("select loc_open_wallet()"); await run("select loc_open_wallet()");
