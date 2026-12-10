@@ -4,7 +4,7 @@ Chi tiết: docs/SUPABASE_LIVE_HANDOFF.md; bằng chứng docs/evidence/supabase
 
 | Yêu cầu | Source/bằng chứng | Trạng thái thật / owner |
 |---|---|---|
-| Git/tab integration | 9a35content + art/UI/QA đã review; branch loc/wave2-online | Đã tích hợp; root9a35 vẫn nguyên; worktree khác được giữ |
+| Git/tab integration | 9a35content + art/UI/QA đã review; branch loc/wave2-online | Đã tích hợp; root9a35 vẫn nguyên; branch cũ giữ nguyên; audit cuối ghi2checkout cũ không còn đăng ký |
 |14activity/2 map/15 fish/fortune/ritual/pet/audio/art | registries→scene→activity, E2E local14/14 | PASS local; thiết bị vật lý chờ QA |
 | Env/Publishable Key | runtime-config, .env.example, config checker, API probes | PASS với key mới; server không dùng key làm Bearer |
 | Migration/RLS/RPC/trigger | migrations001..005,AI100001,006,007; catalog/grants |8đã áp,26 bảng RLS; không pending migration/seed; lead |
@@ -17,6 +17,6 @@ Chi tiết: docs/SUPABASE_LIVE_HANDOFF.md; bằng chứng docs/evidence/supabase
 | Admin | server guard+SQL tests+QA nonadmin403 | Negative gate PASS; positive admin chờ Auth UUID chỉ định |
 | Security |007trigger grants, SQL lint, advisor, bundle scan | Lint remote sạch; advisory RPC/private-table có chủ đích; leaked-password feature còn disabled |
 | SW/offline/privacy | source privacy guard, local offline E2E, private headers thật | PASS local+headers; protected Preview/device offline còn chờ |
-| Vercel/GitHub | Preview canonical URL, Node24, exact SHA metadata | Autodeploy được kiểm; không promote/main deployment |
+| Vercel/GitHub | Preview canonical URL, Node24, exact SHA metadata | Push142d654: READY và canonical alias tự khớp commit; không promote/main deployment |
 | Storage | chưa có upload consumer | Không mở public bucket; feature/policy riêng khi có yêu cầu |
 | Release/rollback | predeploy production guard, ops guide, readiness | Không production; SMTP/admin/device/DB restore rehearsal chưa đủ |

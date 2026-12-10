@@ -12,3 +12,5 @@ Chưa đủ điều kiện production:
 - Rà soát quyền/nguồn asset và giới hạn plan trước phát hành. Leaked-password protection chưa bật trên Free; không coi Advisor đã hoàn toàn sạch.
 
 Vercel chỉ Preview; guard chặn production. Main alias cũ không được promote. Không reset/clean root có thay đổi. Giữ toàn bộ audit/ledger/test account; user quản lý SMTP và admin identity.
+
+GitHub auto Preview đã kiểm sau branch-domain binding: push142d654 tạo READY và canonical alias tự khớp deployment; Edge HTTPS chạy lại PASS, bypass được thu hồi. Xem docs/evidence/supabase-live/vercel-autodeploy-verification.json.

@@ -1,0 +1,157 @@
+{
+  "at": "2026-12-10T14:41:03.267Z",
+  "phase": "before final evidence commit and clean-only follow-up fast-forwards",
+  "registered": 15,
+  "worktrees": [
+    {
+      "path": "D:/my_code/app_tet",
+      "head": "9a35f9d218d45d5f2bd89a4abce8ebd01089f8d4",
+      "branch": "loc/wave1-integration",
+      "status": [
+        " M GAP_MATRIX.md",
+        " M docs/evidence/screenshots/fishing-390.png",
+        " M docs/evidence/screenshots/fortune-390.png",
+        " M docs/evidence/screenshots/map-390.png",
+        " M docs/evidence/screenshots/map-desktop.png",
+        " M docs/evidence/screenshots/pet-390.png",
+        " M docs/evidence/screenshots/pond-night-390.png",
+        " M public/assets/asset-manifest.json",
+        " M public/sw.js",
+        " M src/app/living-world.css",
+        " M src/app/spring.css",
+        " M src/festival/LocationScene.tsx",
+        " M src/festival/scenes.ts",
+        " M tests/browser.test.mjs",
+        " M tests/contracts.test.mjs",
+        " M tests/social-admin.test.mjs",
+        "?? BUG_REPORT.md",
+        "?? RELEASE_READINESS.md",
+        "?? docs/WAVE2_ART_AND_UX.md",
+        "?? docs/evidence/WAVE2_QA_2026-12-10.md",
+        "?? docs/evidence/wave2-activities/",
+        "?? public/assets/activity-bai-choi.webp",
+        "?? public/assets/activity-bau-cua.webp",
+        "?? public/assets/activity-be-mui.webp",
+        "?? public/assets/activity-cong-lang.webp",
+        "?? public/assets/activity-hoi-lim.webp",
+        "?? public/assets/activity-tree-wish.webp"
+      ]
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-art/app_tet",
+      "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "branch": "loc/tab-6-art",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-festival/app_tet",
+      "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "branch": "loc/tab-5-festival",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-fishing/app_tet",
+      "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "branch": "loc/tab-4-fishing",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-fortune/app_tet",
+      "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "branch": "loc/tab-3-fortune",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-foundation/app_tet",
+      "head": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "branch": "loc/tab-0-foundation",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-next-activities/app_tet",
+      "head": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
+      "branch": "loc/next-activities",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-next-map-art/app_tet",
+      "head": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
+      "branch": "loc/next-map-art",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-next-qa/app_tet",
+      "head": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
+      "branch": "loc/next-qa",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-next-wallet/app_tet",
+      "head": "eeaa538c30f4dbc6771a60d2ecc6e161279d3a30",
+      "branch": "loc/next-wallet",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave1-verified/app_tet",
+      "head": "ba24bd2df8acaf66191e8672e7d88291529a026c",
+      "branch": "loc/wave1-verified",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-admin/app_tet",
+      "head": "cbfb2812fb96ca01b73114fbafcda5a99c92fa3f",
+      "branch": "codex/wave2-admin",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-mail/app_tet",
+      "head": "cbfb2812fb96ca01b73114fbafcda5a99c92fa3f",
+      "branch": "codex/wave2-mail",
+      "status": []
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-online/app_tet",
+      "head": "142d654e392065871228710d704ddfebf13150dd",
+      "branch": "loc/wave2-online",
+      "status": [
+        " M GAP_MATRIX.md",
+        " M IMPLEMENTATION_ROADMAP.md",
+        " M RELEASE_READINESS.md",
+        " M docs/LIVE_STAGING.md",
+        " M docs/SUPABASE_LIVE_HANDOFF.md",
+        " M docs/WAVE2_ACCEPTANCE.md",
+        " M docs/evidence/supabase-live/online-account-A-390.png",
+        " M docs/evidence/supabase-live/online-account-B-isolation-390.png",
+        " M docs/evidence/supabase-live/online-browser.log",
+        " M docs/evidence/supabase-live/online-bypass-cleanup.json",
+        " M docs/evidence/supabase-live/vercel-provider-ready.json",
+        " M docs/evidence/supabase-live/verification.json",
+        "?? docs/evidence/supabase-live/vercel-autodeploy-verification.json"
+      ]
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-qa/app_tet",
+      "head": "cbfb2812fb96ca01b73114fbafcda5a99c92fa3f",
+      "branch": "codex/wave2-qa",
+      "status": []
+    }
+  ],
+  "noLongerRegistered": [
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-map/app_tet",
+      "branch": "loc/tab-1-map",
+      "previousStatus": [],
+      "previousHead": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "currentBranchHead": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "checkoutExists": false
+    },
+    {
+      "path": "C:/Users/MyLaptop/.codex/worktrees/loc-v3-wallet/app_tet",
+      "branch": "loc/tab-2-wallet",
+      "previousStatus": [],
+      "previousHead": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "currentBranchHead": "a714f22f4a33b98ac58e1fe966c56564737e8308",
+      "checkoutExists": false
+    }
+  ]
+}

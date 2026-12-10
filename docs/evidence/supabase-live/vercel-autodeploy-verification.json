@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-10T14:41:03.267Z",
+  "projectId": "prj_oo4v3yS5SdeULs9tC33lofhjJR45",
+  "branch": "loc/wave2-online",
+  "githubSha": "142d654e392065871228710d704ddfebf13150dd",
+  "deploymentId": "dpl_4a5NtW6RzAeqLskfqvvnPo2Hy51h",
+  "deploymentUrl": "loc-staging-7cw00vqz0-viet-zero.vercel.app",
+  "state": "READY",
+  "target": "preview",
+  "canonicalAlias": "loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "aliasDeploymentId": "dpl_4a5NtW6RzAeqLskfqvvnPo2Hy51h",
+  "automaticAliasListed": true,
+  "manuallyAssignedAfterThisPush": false,
+  "browserRetest": "PASS; login A/B, wallet/history/QR, guest restore, isolation, real catalog; no new economy mutations",
+  "temporaryBypassRevoked": true,
+  "productionPromoted": false
+}

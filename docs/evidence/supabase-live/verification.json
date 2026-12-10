@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T14:10:53.091Z",
+  "at": "2026-12-10T14:41:03.267Z",
   "runtimeSourceVerified": "4067d7b6472d8d4ac82b302c4b3224caccb8eb99",
   "authorizedRef": "btglolctzfhcuaaqugfj",
   "migrationsApplied": 8,
@@ -18,7 +18,8 @@
     "apiEconomyRlsRefresh": "PASS",
     "browserLoginIsolationShop": "PASS",
     "distinctKeyOverspendRefund": "PASS",
-    "guestPublicProfileConsent": "PASS"
+    "guestPublicProfileConsent": "PASS",
+    "browserRetestAfterDomainBinding": "PASS on 142d654"
   },
   "remoteDatabaseLintIssues": 0,
   "healthAdvisorWarnings": 0,
@@ -39,11 +40,12 @@
     "createDeployments": "enabled",
     "repositoryDispatchEvents": true,
     "projectAndSourceProductionGuards": true,
-    "branchAliasAutoUpdate": "pending verification on this commit",
+    "branchAliasAutoUpdate": "PASS on Git push 142d654; automatic alias matches READY deployment",
     "previewDomainBinding": {
       "name": "loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
       "gitBranch": "loc/wave2-online",
       "verified": true
-    }
+    },
+    "evidence": "vercel-autodeploy-verification.json"
   }
 }
