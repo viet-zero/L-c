@@ -26,6 +26,12 @@ test("all 14 saved IDs link through location, scene and activity registries", ()
   assert.equal(fish.length, 15);
 });
 
+test("each activity resolves to its own available scene artwork", () => {
+  const art = locationIds.map(id => scenes[id].art);
+  assert.equal(new Set(art).size, 14, "each of the 14 destinations has a distinct scene background");
+  for (const name of art) assert.ok(existsSync(`public/assets/${name}.webp`), name);
+});
+
 test("each skin has valid normalized geometry and the same hotspot IDs", () => {
   const island = mapSkinManifest("island");
   const lakeside = mapSkinManifest("lakeside");

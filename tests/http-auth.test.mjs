@@ -17,6 +17,14 @@ test("Auth provider errors map correctly; provider outage preserves refresh cred
  globalThis.__locCookieFixture={get:name=>records.has(name)?{value:records.get(name)}:undefined,set:(name,value,options)=>{writes.push({name,value,options});records.set(name,value);}};
  process.env.SUPABASE_URL="https://fixture.supabase.co";process.env.SUPABASE_ANON_KEY="sb_publishable_fixture";process.env.APP_ORIGIN="https://app.example";
  try{
+  const requests=[];
+  globalThis.fetch=async (url,init)=>{requests.push(init);return Response.json({ok:true});};
+  await server.providerRequest("/auth/v1/settings");
+  await server.providerRequest("/rest/v1/loc_wallets",{},"user-jwt-fixture");
+  assert.equal(requests[0].headers.apikey,"sb_publishable_fixture");
+  assert.equal(requests[0].headers.Authorization,undefined,"A publishable key is not a bearer JWT");
+  assert.equal(requests[1].headers.Authorization,"Bearer user-jwt-fixture");
+  assert.ok(requests.every(init=>init.cache==="no-store"));
   globalThis.fetch=async()=>Response.json({code:"P0001",message:"insufficient_balance"},{status:400});
   await assert.rejects(server.providerRequest("/rest/v1/rpc/transfer"),error=>error.code==="INSUFFICIENT_BALANCE"&&error.status===409);
   globalThis.fetch=async url=>String(url).includes("/user")?Response.json({code:"bad_jwt"},{status:401}):Response.json({message:"outage"},{status:503});

@@ -50,12 +50,21 @@ test("social, inbox, public space, shop catalog publishing, and admin authorizat
     await run("select loc_mark_inbox($1)",[giftInbox.id]);
     assert.ok((await run("select read_at from loc_list_inbox() where id=$1",[giftInbox.id])).rows[0].read_at);
     await assert.rejects(run("select loc_admin_write('item','blocked-item','{}'::jsonb)"),/admin_required/);
+    await assert.rejects(run("select loc_admin_rollback('item','spring-banner',1)"),/admin_required/);
 
     await db.exec("reset role"); await run("insert into loc_admins(user_id) values($1)",[a]); await assume(a);
     const version=Number((await run("select loc_admin_write('item','spring-banner','{\"category\":\"decoration\",\"name\":\"Banner xuân\",\"price\":25,\"description\":\"\",\"asset\":\"\"}'::jsonb)")).rows[0].loc_admin_write);
     await run("select loc_admin_publish('item','spring-banner',$1)",[version]);
     assert.equal(Number((await run("select price from loc_item_catalog where item_id='spring-banner'")).rows[0].price),25);
     await assert.rejects(run("select loc_admin_publish('item','spring-banner',99)"),/draft_not_found/);
-    assert.equal(Number((await run("select count(*) from loc_admin_audit_list() where content_key='spring-banner'")).rows[0].count),2);
+    const nextVersion=Number((await run("select loc_admin_write('item','spring-banner','{\"category\":\"decoration\",\"name\":\"Banner xuân mới\",\"price\":30,\"description\":\"\",\"asset\":\"\"}'::jsonb)")).rows[0].loc_admin_write);
+    await run("select loc_admin_publish('item','spring-banner',$1)",[nextVersion]);
+    assert.equal(Number((await run("select price from loc_item_catalog where item_id='spring-banner'")).rows[0].price),30);
+    await run("select loc_admin_rollback('item','spring-banner',$1)",[version]);
+    assert.equal(Number((await run("select price from loc_item_catalog where item_id='spring-banner'")).rows[0].price),25);
+    const versions=(await run("select version,status from loc_admin_content where content_key='spring-banner' order by version")).rows;
+    assert.equal(versions.find(row=>row.version===version).status,"published");
+    assert.equal(versions.find(row=>row.version===nextVersion).status,"rolled_back");
+    assert.equal(Number((await run("select count(*) from loc_admin_audit_list() where content_key='spring-banner'")).rows[0].count),6);
   } finally { await db.close(); }
 });

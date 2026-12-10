@@ -9,9 +9,14 @@ import type { Progress } from "./progress";
 import { sceneFor, sceneSkinFor, type Moment } from "./scenes";
 import AtlasSprite from "./AtlasSprite";
 
-const sceneProp: Record<Stop["id"], number> = {
-  letters: 4, market: 3, lion: 6, lantern: 0, tree: 2, fishing: 0, fortune: 4,
-  luck: 8, incense: 9, bau: 5, lim: 10, choi: 14, pet: 12, treasure: 13,
+const sceneProp: Record<Stop["id"], { atlas: "items" | "fish"; index: number }> = {
+  letters: { atlas: "items", index: 4 }, market: { atlas: "items", index: 0 },
+  lion: { atlas: "items", index: 15 }, lantern: { atlas: "items", index: 6 },
+  tree: { atlas: "items", index: 8 }, fishing: { atlas: "fish", index: 14 },
+  fortune: { atlas: "items", index: 4 }, luck: { atlas: "items", index: 8 },
+  incense: { atlas: "items", index: 23 }, bau: { atlas: "items", index: 14 },
+  lim: { atlas: "items", index: 10 }, choi: { atlas: "items", index: 9 },
+  pet: { atlas: "items", index: 29 }, treasure: { atlas: "items", index: 25 },
 };
 
 export default function LocationScene({ stop, progress, update, phase, sound, draft, share, back, visit, message, shareFallback, online, claimDaily }: {
@@ -69,7 +74,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
         {artStatus !== "ready" && <p className="scene-load-status" role="status">{artStatus === "loading" ? "Đang mở cảnh…" : "Chưa tải được tranh cảnh. Bạn vẫn có thể chơi bên dưới."}</p>}
         <div className="scene-color" />
         <div className="scene-artifact" aria-hidden="true">
-          <AtlasSprite atlas="props" index={sceneProp[stop.id]} label="" size={62} />
+          <AtlasSprite atlas={sceneProp[stop.id].atlas} index={sceneProp[stop.id].index} label="" size={62} />
         </div>
         <div className="scene-animation" key={effect.count} aria-hidden="true">
           {config.layout === "water" && <><i className="scene-ripple ripple-one" /><i className="scene-ripple ripple-two" /><i className="scene-ripple ripple-three" /><span className="scene-fish one" /><span className="scene-fish two" /></>}

@@ -1,10 +1,7 @@
-const cacheName = "loc-lang-xuan-v5-online-privacy";
+const cacheName = "loc-lang-xuan-v6-staging-integrated";
 const publicResponse = response => response.ok && !/private|no-store/i.test(response.headers.get("Cache-Control") ?? "");
 const assets = [
-  "lang-xuan-island.webp", "lang-xuan.webp", "market.webp", "letters.webp", "lion.webp", "lantern.webp",
-  "loc-player.webp", "loc-goat.webp", "loc-scholar.webp", "loc-vendor.webp", "loc-192.png", "loc-512.png",
-  "scene-fortune.webp", "scene-fishing.webp", "scene-incense.webp", "scene-luck.webp", "scene-pond-night.webp",
-  "fish-atlas.webp", "npc-atlas.webp", "props-atlas.webp", "items-atlas.webp", "ui-frame.svg",
+  "lang-xuan-island.webp", "lang-xuan.webp", "loc-192.png", "loc-512.png",
 ].map(name => "/assets/" + name);
 
 self.addEventListener("install", event => {

@@ -10,16 +10,16 @@ export const scenes = {
   market: { art: "market", theme: "jade", layout: "studio", nearby: ["letters", "lion"], sound: 2 },
   lion: { art: "lion", theme: "vermilion", layout: "hall", nearby: ["bau", "choi"], sound: 0 },
   lantern: { art: "lantern", theme: "lotus", layout: "water", nearby: ["fishing", "tree"], sound: 4 },
-  tree: { art: "lang-xuan", theme: "lotus", layout: "garden", nearby: ["lantern", "letters"], sound: 4 },
+  tree: { art: "activity-tree-wish", theme: "lotus", layout: "garden", nearby: ["lantern", "letters"], sound: 4 },
   fishing: { art: "scene-fishing", theme: "jade", layout: "water", nearby: ["lantern", "lim"], sound: 3 },
   fortune: { art: "scene-fortune", theme: "ink", layout: "studio", nearby: ["letters", "incense"], sound: 2 },
   luck: { art: "scene-luck", theme: "vermilion", layout: "garden", nearby: ["market", "fortune"], sound: 3 },
   incense: { art: "scene-incense", theme: "lotus", layout: "hall", nearby: ["lantern", "fortune"], sound: 2 },
-  bau: { art: "lion", theme: "vermilion", layout: "hall", nearby: ["lion", "choi"], sound: 1 },
-  lim: { art: "scene-fishing", theme: "jade", layout: "water", nearby: ["fishing", "choi"], sound: 4 },
-  choi: { art: "market", theme: "vermilion", layout: "hall", nearby: ["lion", "lim"], sound: 2 },
-  pet: { art: "lang-xuan-island", theme: "jade", layout: "garden", nearby: ["market", "treasure"], sound: 4 },
-  treasure: { art: "lang-xuan-island", theme: "vermilion", layout: "garden", nearby: ["pet", "lion"], sound: 3 },
+  bau: { art: "activity-bau-cua", theme: "vermilion", layout: "hall", nearby: ["lion", "choi"], sound: 1 },
+  lim: { art: "activity-hoi-lim", theme: "jade", layout: "water", nearby: ["fishing", "choi"], sound: 4 },
+  choi: { art: "activity-bai-choi", theme: "vermilion", layout: "hall", nearby: ["lion", "lim"], sound: 2 },
+  pet: { art: "activity-be-mui", theme: "jade", layout: "garden", nearby: ["market", "treasure"], sound: 4 },
+  treasure: { art: "activity-cong-lang", theme: "vermilion", layout: "garden", nearby: ["pet", "lion"], sound: 3 },
 } satisfies Record<SceneId, Scene>;
 export function sceneFor(id: SceneId): Scene {
   return scenes[id];
