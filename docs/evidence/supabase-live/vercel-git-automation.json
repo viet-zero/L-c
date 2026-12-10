@@ -1,0 +1,9 @@
+{
+  "projectId": "prj_oo4v3yS5SdeULs9tC33lofhjJR45",
+  "gitProviderOptions": {
+    "createDeployments": "enabled",
+    "disableRepositoryDispatchEvents": false
+  },
+  "projectProductionBuildGuard": true,
+  "productionBranch": "main"
+}

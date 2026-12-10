@@ -34,5 +34,11 @@
     "productionAliasChanged": false,
     "databaseMutated": false,
     "protectedAppRequestsDuringDrill": false
+  },
+  "gitAutomation": {
+    "createDeployments": "enabled",
+    "repositoryDispatchEvents": true,
+    "projectAndSourceProductionGuards": true,
+    "branchAliasAutoUpdate": "pending verification on this commit"
   }
 }

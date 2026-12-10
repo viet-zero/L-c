@@ -43,3 +43,5 @@ Route public-profile đã sửa fallback Bearer legacy; unit37 và external gues
 ## Rollback Preview đã diễn tập
 
 Alias Preview được chuyển từ deployment03a60b0 sang4067d7b, kiểm ID định tuyến rồi khôi phục03a60b0 trong finally. Hai bản có runtime source/dependencies giống nhau;4067đã qua các kiểm thử thật. Không đổi alias production/main, không mutate DB. Bằng chứng preview-rollback-drill.json. Lượt drill kiểm control-plane routing, không chạy giao dịch protected app trong khoảng chuyển alias; DB backup/restore vẫn chưa diễn tập.
+
+Git automation audit: project có createDeployments=disabled và disableRepositoryDispatchEvents=true; đã đổi thành enabled/false theo yêu cầu GitHub auto deployment. Đã thêm guard ở project Build Command để chặn VERCEL_ENV=production ngay cả với nhánh cũ không có guard trong repo. Repo vercel.json vẫn dùng predeploy guard. Sau rollback, alias được đưa tới commit mới nhất và sẽ đối chiếu tự cập nhật ở push kế tiếp. Không đổi main alias hoặc đọc production secret.
