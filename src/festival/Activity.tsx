@@ -3,7 +3,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { greetings, words, type Stop } from "./content";
 import { addUnique, pick, vietnamDay, type Progress } from "./progress";
-import { tone } from "./audio";
+import { playSfx, tone } from "./audio";
 import type { Moment } from "./scenes";
 import AtlasSprite from "./AtlasSprite";
 import Shake from "./MotionAction";
@@ -14,6 +14,7 @@ import { petMoodAt, updatePet, type PetState } from "./ritual/pet";
 import FortuneActivity from "./fortune/FortuneActivity";
 import type { ActivityId } from "../contracts/loc";
 import { activityDefinitions } from "../contracts/activities";
+import BauCuaMark, { type BauCuaAnimal } from "./BauCuaMark";
 
 type Props = {
   stop: Stop; state: Progress; update: Dispatch<SetStateAction<Progress>>;
@@ -81,7 +82,7 @@ function Market({ state, update, sound, online, claimDaily }: Props) {
       <div className="choice-list">{[wrapping[2], wrapping[4], wrapping[0], wrapping[3], wrapping[1]].map(item =>
         <button key={item} className="option" disabled={wrapping.indexOf(item) < step} onClick={() => wrap(item)}>{item}</button>)}</div>
     </> : <Result><h3>Bánh đã gói xong!</h3><p>Chiếc bánh đã vào túi bảo vật.</p><button className="outline" onClick={() => setStep(0)}>Gói thêm bánh</button></Result>}
-    <div className="gift-strip"><span>🧧</span><div><b>Lì xì từ Chợ Tết</b><small>Mỗi ngày một bao · 20 Xu Lộc</small></div>
+    <div className="gift-strip"><AtlasSprite atlas="items" index={1} label="Bao lì xì" size={38} /><div><b>Lì xì từ Chợ Tết</b><small>Mỗi ngày một bao · 20 Xu Lộc</small></div>
       <button className="outline" disabled={claimed || claiming} onClick={() => void envelope()}>{claiming ? "Đang xác nhận…" : claimed ? "Đã nhận hôm nay" : "Mở lì xì"}</button></div>
     {claimError && <p role="alert">{claimError}</p>}
     {received && <Result>{claimMessage || greetings[0]}</Result>}</>;
@@ -97,17 +98,17 @@ function Lion({ sound, update }: Props) {
     if (index === rhythm.length) { setBeat(""); setMode("play"); return; }
     const hit = rhythm[index];
     setBeat(hit);
-    tone(hit === "Tùng" ? 0 : 1, sound);
+    playSfx("lion", sound);
     timer.schedule(() => play(index + 1), 650);
   }
-  return <><div className="rhythm-display" role="status">{beat || (mode === "play" ? `${index}/${rhythm.length} nhịp` : "🥁")}</div>
+  return <><div className="rhythm-display" role="status">{beat || (mode === "play" ? `${index}/${rhythm.length} nhịp` : <AtlasSprite atlas="items" index={14} label="Trống hội" size={48} />)}</div>
     <div className="action-row">
       <button className="primary" disabled={mode === "listen"} onClick={() => { setIndex(0); setMode("listen"); play(0); }}>Xem nhịp mẫu</button>
       {mode === "play" && ["Tùng", "Cắc"].map(hit => <button className="outline" key={hit} onClick={() => {
-        tone(hit === "Tùng" ? 0 : 1, sound);
+        playSfx("lion", sound);
         if (rhythm[index] !== hit) { setIndex(0); setMode("ready"); return; }
         if (index + 1 === rhythm.length) {
-          setMode("win"); update(p => ({ ...p, treasures: addUnique(p.treasures, "Trống lân") }));
+        setMode("win"); playSfx("firework", sound); update(p => ({ ...p, treasures: addUnique(p.treasures, "Trống lân") }));
         } else setIndex(index + 1);
       }}>{hit}</button>)}
     </div>
@@ -118,7 +119,7 @@ function Lion({ sound, update }: Props) {
   </>;
 }
 
-const faces = [["🎃", "Bầu"], ["🦀", "Cua"], ["🦐", "Tôm"], ["🐟", "Cá"], ["🐓", "Gà"], ["🦌", "Nai"]] as const;
+const faces: readonly { name: BauCuaAnimal }[] = ["Bầu", "Cua", "Tôm", "Cá", "Gà", "Nai"].map(name => ({ name: name as BauCuaAnimal }));
 function BauCua({ sound, update }: Props) {
   const [selected, select] = useState<typeof faces[number]>();
   const [roll, setRoll] = useState<(typeof faces[number])[]>([]);
@@ -130,7 +131,7 @@ function BauCua({ sound, update }: Props) {
   function throwDice() {
     if (!selected || finished) return;
     const result = Array.from({ length: 3 }, () => pick(faces));
-    const points = result.filter(face => face[1] === selected[1]).length;
+    const points = result.filter(face => face.name === selected.name).length;
     setRoll(result); setScore(value => value + points); setRound(value => value + 1); tone(1, sound);
     if (round === 2) {
       setFinished(true);
@@ -139,13 +140,13 @@ function BauCua({ sound, update }: Props) {
   }
   return <>
     <p className="subtle">Chọn một linh vật rồi đoán ba lượt. Mỗi mặt trùng được 1 điểm. Không đặt cược và không sử dụng Xu Lộc hay vật phẩm chuyển nhượng.</p>
-    {!started ? <><div className="choice-list">{faces.map(face => <button className="option" key={face[1]} aria-pressed={face === selected}
-      onClick={() => { select(face); setRoll([]); }}>{face[0]} {face[1]}</button>)}</div>
+    {!started ? <><div className="choice-list bau-cua-faces">{faces.map(face => <button className="option" key={face.name} aria-pressed={face === selected}
+      onClick={() => { select(face); setRoll([]); }}><BauCuaMark animal={face.name} />{face.name}</button>)}</div>
       <button className="primary" disabled={!selected} onClick={() => { setStarted(true); setRound(0); setScore(0); setRoll([]); }}>Bắt đầu ván</button></>
       : <><p role="status">Lượt {Math.min(round + 1, 3)}/3 · Điểm {score}</p>
         {!finished && <button className="primary" onClick={throwDice}>Lắc ba mặt · lượt {round + 1}</button>}
-        {roll.length > 0 && <div className="result"><div className="dice">{roll.map(face => face[0]).join("  ")}</div>
-          <p>Trùng hình {selected?.[1]} trên {roll.filter(face => face[1] === selected?.[1]).length}/3 mặt.</p></div>}
+        {roll.length > 0 && <div className="result"><div className="dice" aria-label={`Ba mặt: ${roll.map(face => face.name).join(", ")}`}>{roll.map((face, index) => <BauCuaMark key={`${face.name}-${index}`} animal={face.name} size={42} />)}</div>
+          <p>Trùng hình {selected?.name} trên {roll.filter(face => face.name === selected?.name).length}/3 mặt.</p></div>}
         {finished && <Result><h3>Kết thúc ván · {score} điểm</h3><p>Bạn nhận huy hiệu lưu niệm không chuyển nhượng.</p>
           <button className="outline" onClick={restart}>Chơi lại</button></Result>}
       </>}
@@ -178,7 +179,7 @@ function Wish({ stop, state, update, sound, moment, draft }: Props) {
     <p className="subtle">Mặc định là riêng tư. Bản chơi khách hiện lưu trên thiết bị; điều ước được đánh dấu công khai chưa đồng bộ lên máy chủ.</p>
     {wishError && <p role="alert" className="subtle">{wishError}</p>}
     <button className="primary" disabled={!text.trim()}>{tree ? "Buộc dải lụa" : "Thả hoa đăng"}</button>
-    {saved && <Result><div className="wish-glow">{tree ? "❀" : "🪷"}</div><p>{saved}</p>
+    {saved && <Result><div className="wish-glow"><AtlasSprite atlas="items" index={tree ? 8 : 7} label={tree ? "Dải lụa đào" : "Hoa đăng"} size={44} /></div><p>{saved}</p>
       <p>{tree ? "Dải lụa đã treo trên cành đào." : "Hoa đăng đang trôi trên hồ sen."}</p></Result>}
   </form>;
 }
@@ -290,7 +291,7 @@ function Pet({ state, update, sound }: Props) {
     const at = Date.now();
     setPet(current => updatePet(current, { type, at }));
     update(p => ({ ...p, petCare: updatePet({ name: p.petName, careCount: p.petCare, mood: "idle" }, { type, at }).careCount }));
-    setStatus(message); tone(4, sound);
+    setStatus(message); playSfx("pet", sound);
     timer.schedule(() => setPet(current => updatePet(current, { type: "RESTORE" })), 3000);
   }
   function saveOutfit(value: string) { setOutfit(value); update(p => ({ ...p, petOutfit: value })); }

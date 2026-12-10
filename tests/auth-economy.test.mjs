@@ -10,17 +10,20 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
   const run = (sql,params=[]) => db.query(sql,params);
   const assume = id => db.exec(`reset role; set role authenticated; set request.jwt.claim.sub to '${id}'`);
   try {
-    await db.exec(`create role authenticated; create role anon; create role service_role; create schema auth;
+    await db.exec(`create role authenticated; create role anon; create role service_role bypassrls; create schema auth;
       create table auth.users(id uuid primary key,raw_user_meta_data jsonb not null default '{}'::jsonb);
       create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+      create function auth.role() returns text language sql as $$ select current_setting('request.jwt.claim.role',true) $$;
       grant usage on schema auth to authenticated,anon;`);
     for (const path of ["202612090001_loc_foundation.sql","202612090002_wallet_auth_rewards.sql","202612090003_account_progress_inventory.sql","202612090004_guard_activity_reward_authority.sql","202612090005_social_shop_admin.sql","202612100006_online_hardening.sql"])
       await db.exec(await readFile(`supabase/migrations/${path}`,"utf8"));
+    await db.exec(await readFile("supabase/migrations/202612100001_shared_ai_limits.sql","utf8"));
     await run("insert into auth.users(id,raw_user_meta_data) values ($1,$4),($2,'{}'),($3,'{}'),($5,'{}')",[a,b,c,JSON.stringify({display_name:"Người A"}),g]);
     const allProfiles=(await run("select id,public_id from loc_profiles")).rows;
     const profileA=allProfiles.find(row=>row.id===a).public_id;
     const profileB=allProfiles.find(row=>row.id===b).public_id;
     await assume(a);
+    await assert.rejects(run("select * from loc_consume_ai_budget($1,2,60)",["ab".repeat(32)]),/permission denied/);
     assert.match(profileA,/^\d{8}$/); assert.match(profileB,/^\d{8}$/); assert.notEqual(profileA,profileB);
     for (let lookup=0;lookup<30;lookup++) await run("select * from loc_lookup_player($1)",[profileB]);
     await assert.rejects(run("select * from loc_lookup_player($1)",[profileB]),/rate_limited/);
@@ -37,6 +40,14 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     assert.equal(importAgain.rows[0].imported,false);
     const merged = (await run("select data from loc_progress where player_id=$1",[a])).rows[0].data;
     assert.deepEqual(merged.letters,["An"]);
+    await db.exec("reset role; set role service_role; set request.jwt.claim.role to 'service_role'");
+    const limiterKey="cd".repeat(32);
+    assert.deepEqual((await run("select * from loc_consume_ai_budget($1,2,60)",[limiterKey])).rows[0],{allowed:true,used:1});
+    assert.deepEqual((await run("select * from loc_consume_ai_budget($1,2,60)",[limiterKey])).rows[0],{allowed:true,used:2});
+    assert.deepEqual((await run("select * from loc_consume_ai_budget($1,2,60)",[limiterKey])).rows[0],{allowed:false,used:3});
+    assert.equal(Number((await run("select count(*) from loc_ai_rate_limits where scope_hash=$1",[limiterKey])).rows[0].count),1);
+    await assume(a);
+    await assert.rejects(run("select * from loc_ai_rate_limits"),/permission denied/);
     const claim=(await run("select * from loc_begin_activity('market')")).rows[0];
     await assert.rejects(run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce]),/permission denied/);
     await db.exec("reset role; set role service_role");

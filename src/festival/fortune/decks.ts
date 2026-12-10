@@ -1,4 +1,6 @@
 import { fortunes } from "../content";
+import { ichingCards } from "./iching";
+import { tarotCards } from "./tarot";
 
 export type FortuneDeck = {
   id: string;
@@ -73,31 +75,20 @@ export const fortuneCategories = [
   { id: "zodiac", title: "Con giáp vui", deckId: "loc-vui-original" },
 ] as const;
 
-// Structural I Ching output is usable for play; classical names and readings stay unpublished
-// until an approved source and rights record are supplied.
 export const iChingDeck: FortuneDeck = {
   id: "iching-64",
   title: "Kinh Dịch · bộ 64 quẻ",
-  status: "draft",
-  source: null,
-  cards: Array.from({ length: 64 }, (_, index) => ({
-    id: `hexagram-${String(index + 1).padStart(2, "0")}`,
-    name: `Quẻ ${index + 1} (chờ duyệt nguồn)`,
-    status: "draft",
-  })),
+  status: "published",
+  source: "Chu Dịch, thứ tự Văn Vương; tên quẻ đối chiếu Chinese Text Project received Zhou Yi và Legge, The Yi King, historical 1899 second-edition plate I. Vietnamese interpretations are original editorial summaries, not quotations.",
+  cards: ichingCards,
 };
 
-// The 78-card Tarot edition is held back: there is no licensed deck asset/source in this repo.
 export const tarotDeck: FortuneDeck = {
   id: "tarot-78",
-  title: "Tarot · 78 lá (bản nháp)",
-  status: "draft",
-  source: null,
-  cards: Array.from({ length: 78 }, (_, index) => ({
-    id: `tarot-${String(index + 1).padStart(2, "0")}`,
-    name: `Lá ${index + 1} (chờ dữ liệu và quyền sử dụng)`,
-    status: "draft",
-  })),
+  title: "Tarot vui LỘC · 78 lá sáng tác",
+  status: "published",
+  source: "Bộ biểu tượng và lời gợi mở do dự án sáng tác; minh họa SVG vector gốc, không dùng ảnh quét hoặc văn bản của bộ bài thương mại.",
+  cards: tarotCards,
 };
 
 export const extensionDecks = [

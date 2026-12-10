@@ -7,9 +7,9 @@ import EventBanner from "./festival-games/EventBanner";
 import LocationScene from "./LocationScene";
 import AccountPanel, { type OnlineProfile } from "./AccountPanel";
 import WorldMap from "./WorldMap";
-import { featured, greetings, stops, type Stop } from "./content";
+import { featured, greetingCatalog, greetings, stops, type Stop } from "./content";
 import { initial, addUnique, mergeOnlineProgress, pick, readProgress, writeProgress } from "./progress";
-import { tone } from "./audio";
+import { configureAudio, tone, type MusicMood } from "./audio";
 import { phases, useSky, type TimeSetting } from "./environment";
 import { skins, validateSkins, type SkinId } from "./world";
 import { journey, journeyReward } from "./journey";
@@ -29,6 +29,10 @@ export default function Festival() {
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [sound, setSound] = useState(false);
+  const [music, setMusic] = useState(false);
+  const [musicVolume, setMusicVolume] = useState(18);
+  const [effectsVolume, setEffectsVolume] = useState(55);
+  const [musicMood, setMusicMood] = useState<MusicMood | "auto">("auto");
   const [reduced, setReduced] = useState(false);
   const [savePower, setSavePower] = useState(false);
   const [skin, setSkin] = useState<SkinId>("island");
@@ -41,7 +45,8 @@ export default function Festival() {
   const [category, setCategory] = useState("Tất cả");
   const [expanded, setExpanded] = useState(false);
   const [toast, setToast] = useState("");
-  const [blessing, setBlessing] = useState(greetings[0]);
+  const [blessing, setBlessing] = useState<string>(greetings[0] ?? "");
+  const [greetingGroup, setGreetingGroup] = useState<(typeof greetingCatalog)[number]["id"]>("family");
   const [shareFallback, setShareFallback] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -61,12 +66,25 @@ export default function Festival() {
     setProgress(readProgress());
     try {
       setSound(localStorage.getItem("loc-sound") === "on");
+      const storedMusic = localStorage.getItem("loc-music") === "on";
+      const storedMood = localStorage.getItem("loc-music-mood");
+      const musicVolumePreference = localStorage.getItem("loc-music-volume");
+      const effectsVolumePreference = localStorage.getItem("loc-effects-volume");
+      const storedMusicVolume = Number(musicVolumePreference);
+      const storedEffectsVolume = Number(effectsVolumePreference);
+      setMusic(storedMusic);
+      if (["auto", "village", "temple", "festival"].includes(storedMood ?? "")) setMusicMood(storedMood as MusicMood | "auto");
+      if (musicVolumePreference !== null && Number.isFinite(storedMusicVolume)) setMusicVolume(Math.min(60, Math.max(0, storedMusicVolume)));
+      if (effectsVolumePreference !== null && Number.isFinite(storedEffectsVolume)) setEffectsVolume(Math.min(100, Math.max(0, storedEffectsVolume)));
       const setting = localStorage.getItem("loc-reduced");
       setReduced(setting ? setting === "on" : matchMedia("(prefers-reduced-motion: reduce)").matches);
       setSavePower(localStorage.getItem("loc-save-power") === "on");
       if (localStorage.getItem("loc-skin") === "lakeside") setSkin("lakeside");
       const storedTime = localStorage.getItem("loc-time");
       if (storedTime && Object.hasOwn(phases, storedTime)) setTime(storedTime as TimeSetting);
+      configureAudio({ musicEnabled: storedMusic, effectsEnabled: localStorage.getItem("loc-sound") === "on",
+        musicVolume: Math.min(60, Math.max(0, musicVolumePreference === null ? 18 : storedMusicVolume)) / 100,
+        effectsVolume: Math.min(100, Math.max(0, effectsVolumePreference === null ? 55 : storedEffectsVolume)) / 100 });
     } catch { /* Default settings preserve the experience. */ }
     setHydrated(true);
     if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
@@ -92,6 +110,9 @@ export default function Festival() {
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
+  useEffect(() => {
+    configureAudio({ mood: resolvedMood() });
+  }, [destination?.id, musicMood]);
   useEffect(() => {
     if (!hydrated) return;
     let cancelled = false;
@@ -241,9 +262,33 @@ export default function Festival() {
     try { localStorage.setItem("loc-skin", value); } catch { /* Session preference still applies. */ }
   }
   function setPreference(type: "sound" | "reduced", value: boolean) {
-    if (type === "sound") { setSound(value); tone(3, value); }
+    if (type === "sound") { setSound(value); configureAudio({ effectsEnabled: value, effectsVolume: effectsVolume / 100, musicEnabled: music }, true); tone(3, value); }
     else setReduced(value);
     try { localStorage.setItem(`loc-${type}`, value ? "on" : "off"); } catch { /* Session preference still applies. */ }
+  }
+  function updateMusic(value: boolean) {
+    setMusic(value);
+    try { localStorage.setItem("loc-music", value ? "on" : "off"); } catch { /* In-memory preference still applies. */ }
+    configureAudio({ musicEnabled: value, effectsEnabled: sound, musicVolume: musicVolume / 100,
+      effectsVolume: effectsVolume / 100, mood: resolvedMood() }, true);
+  }
+  function resolvedMood(selected: MusicMood | "auto" = musicMood): MusicMood {
+    if (selected !== "auto") return selected;
+    if (["incense", "lantern", "fishing", "tree"].includes(destination?.id ?? "")) return "temple";
+    if (["lion", "bau", "choi"].includes(destination?.id ?? "")) return "festival";
+    return "village";
+  }
+  function updateMusicMood(value: MusicMood | "auto") {
+    setMusicMood(value);
+    try { localStorage.setItem("loc-music-mood", value); } catch { /* In-memory preference still applies. */ }
+    configureAudio({ musicEnabled: music, effectsEnabled: sound, musicVolume: musicVolume / 100,
+      effectsVolume: effectsVolume / 100, mood: resolvedMood(value) }, true);
+  }
+  function updateAudioVolume(type: "music" | "effects", value: number) {
+    if (type === "music") { setMusicVolume(value); try { localStorage.setItem("loc-music-volume", String(value)); } catch { /* In-memory preference still applies. */ } }
+    else { setEffectsVolume(value); try { localStorage.setItem("loc-effects-volume", String(value)); } catch { /* In-memory preference still applies. */ } }
+    configureAudio({ musicEnabled: music, effectsEnabled: sound, musicVolume: (type === "music" ? value : musicVolume) / 100,
+      effectsVolume: (type === "effects" ? value : effectsVolume) / 100, mood: resolvedMood() }, true);
   }
   function updateSavePower(value: boolean) {
     setSavePower(value);
@@ -393,6 +438,14 @@ export default function Festival() {
             </div>}
           </>}
           {modal.kind === "greeting" && <form onSubmit={(event: FormEvent) => { event.preventDefault(); if (blessing.trim()) void share(blessing.trim()); }}>
+            <label className="field-label" htmlFor="greeting-category">Nhóm lời chúc</label>
+            <select id="greeting-category" value={greetingGroup} onChange={event => setGreetingGroup(event.target.value as typeof greetingGroup)}>
+              {greetingCatalog.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}
+            </select>
+            <div className="choice-list greeting-suggestions" aria-label="Lời chúc gợi ý">
+              {greetingCatalog.find(group => group.id === greetingGroup)?.items.map(item => <button type="button" className="option" key={item.text}
+                aria-pressed={blessing === item.text} onClick={() => setBlessing(item.text)}><small>{item.from}</small><br />{item.text}</button>)}
+            </div>
             <label className="field-label" htmlFor="greeting-text">Lời chúc của bạn</label>
             <textarea id="greeting-text" rows={3} maxLength={220} value={blessing} onChange={event => setBlessing(event.target.value)} />
             <div className="action-row"><button className="primary" disabled={!blessing.trim()}>Chia sẻ lời chúc</button>
@@ -404,7 +457,18 @@ export default function Festival() {
                 {Object.entries(skins).map(([id, value]) => <option key={id} value={id}>{value.name}</option>)}
               </select>
             </label>
-            <label><span><b>Âm thanh</b><small>Tiếng trống và hiệu ứng tương tác.</small></span><input type="checkbox" checked={sound} onChange={event => setPreference("sound", event.target.checked)} /></label>
+            <label><span><b>Nhạc nền</b><small>Nhạc tổng hợp gốc; chỉ phát sau thao tác bật trên thiết bị.</small></span><input type="checkbox" checked={music} onChange={event => updateMusic(event.target.checked)} /></label>
+            <label><span><b>Không gian nhạc</b><small>Tự chọn theo địa điểm hoặc đặt thủ công.</small></span>
+              <select value={musicMood} onChange={event => updateMusicMood(event.target.value as MusicMood | "auto")}>
+                <option value="auto">Tự đổi theo cảnh</option><option value="village">Làng xuân vui vẻ</option>
+                <option value="temple">Đền chùa & hồ nước</option><option value="festival">Hội xuân náo nhiệt</option>
+              </select>
+            </label>
+            <label className="volume-setting"><span><b>Âm lượng nhạc</b><small>{musicVolume}%</small></span>
+              <input aria-label="Âm lượng nhạc nền" type="range" min="0" max="60" value={musicVolume} onChange={event => updateAudioVolume("music", Number(event.target.value))} /></label>
+            <label><span><b>Hiệu ứng âm thanh</b><small>Chuông, xu, rút quẻ, cá, lân và linh vật.</small></span><input type="checkbox" checked={sound} onChange={event => setPreference("sound", event.target.checked)} /></label>
+            <label className="volume-setting"><span><b>Âm lượng hiệu ứng</b><small>{effectsVolume}%</small></span>
+              <input aria-label="Âm lượng hiệu ứng" type="range" min="0" max="100" value={effectsVolume} onChange={event => updateAudioVolume("effects", Number(event.target.value))} /></label>
             <label><span><b>Giảm chuyển động</b><small>Tắt chuyển động nền và hiệu ứng dài.</small></span><input type="checkbox" checked={reduced} onChange={event => setPreference("reduced", event.target.checked)} /></label>
             <label><span><b>Tiết kiệm pin</b><small>Tạm dừng hoạt ảnh nhân vật và hiệu ứng nền.</small></span><input type="checkbox" checked={savePower} onChange={event => updateSavePower(event.target.checked)} /></label>
           </div>}

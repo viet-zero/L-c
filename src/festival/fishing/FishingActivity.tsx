@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { Progress } from "../progress";
 import type { Moment } from "../scenes";
-import { tone } from "../audio";
+import { playSfx } from "../audio";
 import AtlasSprite from "../AtlasSprite";
 import { fishCatalog } from "./catalog";
 import { initialFishingState, transitionFishing, type FishingEvent } from "./model";
@@ -31,7 +31,7 @@ export default function FishingActivity({ update, share, sound, moment, travel }
     if (delay === null) return;
     const timer = setTimeout(() => {
       if (phase === "cast") send({ type: "CAST_COMPLETE" });
-      if (phase === "wait") { send({ type: "BITE" }); moment("bite"); tone(3, sound); }
+      if (phase === "wait") { send({ type: "BITE" }); moment("bite"); playSfx("fish", sound); }
       if (phase === "bite") { send({ type: "MISS" }); moment("idle"); }
     }, delay);
     return () => clearTimeout(timer);
@@ -55,7 +55,7 @@ export default function FishingActivity({ update, share, sound, moment, travel }
       send({ type: "REEL" });
       send({ type: "CAUGHT", fish: { id: caught.id, itemId: caught.id, message: caught.description } });
       update(p => ({ ...p, fishBlessing: caught.description }));
-      moment("caught"); tone(4, sound);
+      moment("caught"); playSfx("fish", sound);
     } else if (current.phase === "wait" || current.phase === "cast") {
       send({ type: "MISS" }); moment("idle");
     } else if (current.phase === "idle" || (current.phase === "result" && (!current.result || current.rewardCommitted))) {

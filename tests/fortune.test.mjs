@@ -9,11 +9,11 @@ import test, { after, before } from "node:test";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await mkdtemp(join(root, "tests", ".fortune-build-"));
 const require = createRequire(import.meta.url);
-const oldEnv = { key: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL };
+const oldEnv = Object.fromEntries(["OPENAI_API_KEY", "OPENAI_MODEL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "AI_RATE_LIMIT_HMAC_KEY"].map(key => [key, process.env[key]]));
 const oldFetch = globalThis.fetch;
 execFileSync(process.execPath, [
   "node_modules/typescript/bin/tsc",
-  "src/festival/fortune/engine.ts", "src/festival/fortune/decks.ts", "src/festival/fortune/journal.ts", "src/festival/content.ts",
+  "src/festival/fortune/engine.ts", "src/festival/fortune/iching.ts", "src/festival/fortune/tarot.ts", "src/festival/fortune/decks.ts", "src/festival/fortune/journal.ts", "src/festival/content.ts", "src/festival/audio.ts",
   "src/app/api/fortune/interpret/route.ts",
   "--module", "commonjs", "--target", "ES2022", "--outDir", temp, "--skipLibCheck", "--esModuleInterop",
 ], { cwd: root, stdio: "inherit" });
@@ -21,12 +21,16 @@ const engine = require(join(temp, "festival/fortune/engine.js"));
 const decks = require(join(temp, "festival/fortune/decks.js"));
 const journal = require(join(temp, "festival/fortune/journal.js"));
 const route = require(join(temp, "app/api/fortune/interpret/route.js"));
+const iching = require(join(temp, "festival/fortune/iching.js"));
+const content = require(join(temp, "festival/content.js"));
+const audio = require(join(temp, "festival/audio.js"));
 
-before(() => { delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_MODEL; });
+before(() => { for (const key of Object.keys(oldEnv)) delete process.env[key]; });
 after(async () => {
   globalThis.fetch = oldFetch;
-  if (oldEnv.key === undefined) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = oldEnv.key;
-  if (oldEnv.model === undefined) delete process.env.OPENAI_MODEL; else process.env.OPENAI_MODEL = oldEnv.model;
+  for (const [key, value] of Object.entries(oldEnv)) {
+    if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }
   await rm(temp, { recursive: true, force: true });
 });
 
@@ -34,6 +38,9 @@ test("I Ching three-coin sums, bottom-up order and changing hexagram vectors", {
   assert.equal(engine.verifyTestVectors(), true);
   assert.deepEqual(engine.readHexagram([9, 7, 8, 6, 7, 8]).changedLines, [1, 4]);
   assert.equal(engine.readHexagram([9, 7, 8, 6, 7, 8]).changedIndex, 26);
+  assert.equal(engine.readHexagram([7, 7, 7, 7, 7, 7]).kingWenNumber, 1);
+  assert.equal(engine.readHexagram([8, 8, 8, 8, 8, 8]).kingWenNumber, 2);
+  assert.equal(engine.readHexagram([9, 7, 8, 6, 7, 8]).kingWenNumber, 60);
   assert.throws(() => engine.lineFromCoins([2, 3]));
   assert.throws(() => engine.readHexagram([7, 7]));
 });
@@ -41,13 +48,34 @@ test("I Ching three-coin sums, bottom-up order and changing hexagram vectors", {
 test("deck structure stays complete and a three-card spread has no duplicates", { concurrency: false }, () => {
   assert.equal(decks.verifyDeckVectors(), true);
   assert.equal(decks.iChingDeck.cards.length, 64);
+  assert.equal(decks.iChingDeck.status, "published");
+  assert.deepEqual(decks.iChingDeck.cards.slice(0, 3).map(card => card.han), ["乾", "坤", "屯"]);
+  assert.equal(decks.iChingDeck.cards.every(card => card.interpretation && card.action && card.symbol), true);
+  assert.equal(new Set(decks.iChingDeck.cards.map(card => card.interpretation)).size, 64);
+  assert.equal(new Set(decks.iChingDeck.cards.map(card => card.action)).size, 64);
+  for (const card of decks.iChingDeck.cards) {
+    const binary = [...card.pattern].reduce((value, bit, index) => bit === "1" ? value | (1 << index) : value, 0);
+    assert.equal(iching.kingWenFromIndex(binary), card.number);
+  }
   assert.equal(decks.tarotDeck.cards.length, 78);
-  assert.equal(decks.tarotDeck.status, "draft");
-  assert.ok(decks.tarotDeck.cards.every(card => card.status === "draft"));
+  assert.equal(decks.tarotDeck.status, "published");
+  assert.ok(decks.tarotDeck.cards.every(card => card.status === "published" && card.interpretation && card.action && card.source));
   assert.equal(new Set(decks.drawWithoutReplacement(decks.tarotDeck.cards, 3, () => 0).map(card => card.id)).size, 3);
   assert.equal(decks.themedDeck.cards.filter(card => card.status === "published").length, 14);
   assert.ok(decks.themedDeck.cards.every(card => card.interpretation && card.action && card.category));
   assert.ok(decks.themedDeck.cards.every(card => card.status === "published" && card.source === undefined));
+});
+
+test("greetings cover each requested group without duplicate text; all synthesized audio groups exist", { concurrency: false }, () => {
+  const expected = ["family", "friends", "love", "study", "work", "peace", "wealth", "humor", "gen-z", "encouragement", "poetry", "npc-fish"];
+  assert.deepEqual(content.greetingCatalog.map(group => group.id), expected);
+  const messages = content.greetingCatalog.flatMap(group => group.items.map(item => item.text));
+  assert.equal(new Set(messages).size, messages.length);
+  assert.deepEqual(audio.audioCatalog.moods, ["village", "temple", "festival"]);
+  assert.deepEqual([...audio.audioCatalog.effects].sort(), ["bell", "coin", "draw", "envelope", "firework", "fish", "lion", "pet"]);
+  audio.configureAudio({ musicEnabled: true, mood: "temple" });
+  assert.equal(audio.readAudioSettings().mood, "temple");
+  audio.configureAudio({ musicEnabled: false });
 });
 
 test("journal favorites toggle without mutating previous state", { concurrency: false }, () => {
@@ -70,12 +98,29 @@ test("AI route reports unavailable and static fallback when the server key is ab
   assert.match(body.fallback, /suy ngẫm/);
 });
 
-test("AI retrieval only accepts reviewed IDs and ignores prompt injection fields", { concurrency: false }, async () => {
+test("AI fails closed to static copy when the shared limiter is not configured", { concurrency: false }, async () => {
   process.env.OPENAI_API_KEY = "test-only-key";
   process.env.OPENAI_MODEL = "test-model";
   let calls = 0;
+  globalThis.fetch = async () => { calls += 1; throw new Error("must not call provider without shared quota"); };
+  const response = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
+    method: "POST", headers: { "content-type": "application/json", "x-real-ip": "missing-limiter" },
+    body: JSON.stringify({ cardId: "tarot-major-00" }),
+  }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).code, "AI_UNAVAILABLE");
+  assert.equal(calls, 0);
+});
+
+test("AI retrieval only accepts reviewed IDs and ignores prompt injection fields", { concurrency: false }, async () => {
+  process.env.OPENAI_API_KEY = "test-only-key";
+  process.env.OPENAI_MODEL = "test-model";
+  process.env.SUPABASE_URL = "http://supabase.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-test-key";
+  let calls = 0;
   let sentBody;
-  globalThis.fetch = async (_url, init) => {
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("loc_consume_ai_budget")) return Response.json([{ allowed: true, used: 1 }]);
     calls += 1;
     sentBody = JSON.parse(init.body);
     return Response.json({ output: [{ content: [{ type: "output_text", text: "Đây là gợi ý giải trí, hãy chọn một bước nhỏ." }] }] });
@@ -98,7 +143,9 @@ test("AI retrieval only accepts reviewed IDs and ignores prompt injection fields
 test("unsafe AI response falls back instead of presenting high-stakes claims", { concurrency: false }, async () => {
   process.env.OPENAI_API_KEY = "test-only-key";
   process.env.OPENAI_MODEL = "test-model";
-  globalThis.fetch = async () => Response.json({ output: [{ content: [{ type: "output_text", text: "Bạn chắc chắn mắc bệnh và nên ngừng thuốc." }] }] });
+  process.env.SUPABASE_URL = "http://supabase.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-test-key";
+  globalThis.fetch = async url => String(url).includes("loc_consume_ai_budget") ? Response.json([{ allowed: true, used: 1 }]) : Response.json({ output: [{ content: [{ type: "output_text", text: "Bạn chắc chắn mắc bệnh và nên ngừng thuốc." }] }] });
   const response = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
     method: "POST", headers: { "content-type": "application/json", "x-real-ip": "unsafe-test" },
     body: JSON.stringify({ cardId: "an-01" }),
@@ -107,10 +154,20 @@ test("unsafe AI response falls back instead of presenting high-stakes claims", {
   assert.equal((await response.json()).code, "AI_UNAVAILABLE");
 });
 
-test("AI endpoint applies a per-process request limit", { concurrency: false }, async () => {
+test("AI endpoint applies a shared server limiter response", { concurrency: false }, async () => {
   process.env.OPENAI_API_KEY = "test-only-key";
   process.env.OPENAI_MODEL = "test-model";
-  globalThis.fetch = async () => Response.json({ output: [{ content: [{ type: "output_text", text: "Một gợi ý nhỏ để suy ngẫm." }] }] });
+  process.env.SUPABASE_URL = "http://supabase.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-test-key";
+  const requestCount = new Map();
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("loc_consume_ai_budget")) {
+      const { p_scope_hash } = JSON.parse(init.body);
+      const next = (requestCount.get(p_scope_hash) ?? 0) + 1; requestCount.set(p_scope_hash, next);
+      return Response.json([{ allowed: next <= 8, used: next }]);
+    }
+    return Response.json({ output: [{ content: [{ type: "output_text", text: "Một gợi ý nhỏ để suy ngẫm." }] }] });
+  };
   const statuses = [];
   const cards = ["khai-xuan-1", "loc-01", "loc-02", "an-01", "an-02", "hoc-02", "duyen-01", "duyen-02", "cuoi-01"];
   for (const cardId of cards) {

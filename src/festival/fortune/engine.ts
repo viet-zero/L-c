@@ -1,4 +1,5 @@
 /** I Ching line mechanics. Lines are always stored from the bottom up. */
+import { kingWenNumber } from "./iching";
 export type Coin = 2 | 3;
 export type LineSum = 6 | 7 | 8 | 9;
 export type HexagramReading = {
@@ -6,6 +7,7 @@ export type HexagramReading = {
   changedLines: number[];
   primaryIndex: number;
   changedIndex: number;
+  kingWenNumber: number;
 };
 
 export function lineFromCoins(coins: readonly Coin[]): LineSum {
@@ -29,7 +31,7 @@ export function readHexagram(lines: readonly LineSum[]): HexagramReading {
     if (changed) changedLines.push(index + 1);
     if (yang !== changed) changedIndex |= 1 << index;
   });
-  return { lines: [...lines], changedLines, primaryIndex, changedIndex };
+  return { lines: [...lines], changedLines, primaryIndex, changedIndex, kingWenNumber: kingWenNumber(lines)! };
 }
 
 export function tossLine(random: () => number = Math.random): LineSum {
@@ -50,5 +52,6 @@ export function verifyTestVectors(): boolean {
     && readHexagram([7, 7, 7, 7, 7, 7]).primaryIndex === 63
     && readHexagram([8, 8, 8, 8, 8, 8]).primaryIndex === 0
     && mixed.changedLines.join(",") === "1,4"
-    && mixed.changedIndex === 26;
+    && mixed.changedIndex === 26
+    && mixed.kingWenNumber === 60;
 }
