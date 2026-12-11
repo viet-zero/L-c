@@ -1,13 +1,13 @@
 # Staging-only verification. Temporary Vercel bypass is revoked in finally.
-param([switch]$BrowserOnly,[switch]$ConcurrencyOnly,[switch]$PublicProfileOnly)
+param([switch]$BrowserOnly,[switch]$ConcurrencyOnly,[switch]$PublicProfileOnly,[switch]$Wave4Only)
 $projectId='prj_oo4v3yS5SdeULs9tC33lofhjJR45'
 $repoRoot=Split-Path -Parent $PSScriptRoot
 Push-Location -LiteralPath $repoRoot
 $testExit=1
 $existingKeys=@()
-$selectedLogs=if($PublicProfileOnly){@('docs/evidence/supabase-live/online-public-profile.log')}elseif($ConcurrencyOnly){@('docs/evidence/supabase-live/online-concurrency.log')}elseif($BrowserOnly){@('docs/evidence/supabase-live/online-browser.log')}else{@('docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log')}
+$selectedLogs=if($Wave4Only){@('docs/evidence/wave4a/online-wave4.log')}elseif($PublicProfileOnly){@('docs/evidence/supabase-live/online-public-profile.log')}elseif($ConcurrencyOnly){@('docs/evidence/supabase-live/online-concurrency.log')}elseif($BrowserOnly){@('docs/evidence/supabase-live/online-browser.log')}else{@('docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log')}
 try {
- if(@($BrowserOnly,$ConcurrencyOnly,$PublicProfileOnly).Where({[bool]$_}).Count -gt 1){throw 'Choose only one staging test mode'}
+ if(@($BrowserOnly,$ConcurrencyOnly,$PublicProfileOnly,$Wave4Only).Where({[bool]$_}).Count -gt 1){throw 'Choose only one staging test mode'}
  node -e "const fs=require('fs');if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');const e=process.env,n=['LOC_TEST_EMAIL_A','LOC_TEST_PASSWORD_A','LOC_TEST_EMAIL_B','LOC_TEST_PASSWORD_B','SUPABASE_PUBLISHABLE_KEY'];if(n.some(k=>!e[k])||e.LOC_ENVIRONMENT!=='staging'||e.LOC_TEST_PROJECT_REF!=='btglolctzfhcuaaqugfj'||e.LOC_ALLOW_TEST_MUTATIONS!=='btglolctzfhcuaaqugfj'||e.LOC_TEST_ORIGIN!=='https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app'){console.error('Staging QA configuration missing or target mismatch; no remote test started');process.exitCode=1;}"
  if($LASTEXITCODE){throw 'Staging QA preflight configuration failed'}
  $beforeText=npx --yes vercel@68.9.0 api "/v9/projects/$projectId" --scope viet-zero --raw
@@ -26,6 +26,10 @@ try {
   node -e "(async()=>{const origin='https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app';for(let i=0;i<12;i++){const r=await fetch(origin+'/api/health?probe=provider',{redirect:'manual',headers:{'x-vercel-protection-bypass':process.env.LOC_TEST_PROTECTION_BYPASS}});if(r.status===200){const x=await r.json();if(x.environment==='staging'&&x.provider?.projectHost==='btglolctzfhcuaaqugfj.supabase.co'&&x.provider.anonymousChecksPassed){require('fs').writeFileSync('docs/evidence/supabase-live/vercel-provider-ready.json',JSON.stringify(x,null,2)+'\n');console.log('Authorized staging provider ready');return;}}await new Promise(resolve=>setTimeout(resolve,1000));}throw Error('Staging readiness did not pass');})().catch(()=>{console.error('Staging preflight failed before test mutations');process.exitCode=1});"
   if($LASTEXITCODE){throw 'Staging provider preflight failed'}
   $testExit=0
+  if($Wave4Only){
+   node --test tests/online-wave4.test.mjs *> docs/evidence/wave4a/online-wave4.log
+   $testExit=$LASTEXITCODE
+  }
   if($PublicProfileOnly){
    node --test tests/online-public-profile.test.mjs *> docs/evidence/supabase-live/online-public-profile.log
    $testExit=$LASTEXITCODE
@@ -34,16 +38,16 @@ try {
    node --test tests/online-concurrency.test.mjs *> docs/evidence/supabase-live/online-concurrency.log
    $testExit=$LASTEXITCODE
   }
-  if(-not $BrowserOnly -and -not $ConcurrencyOnly -and -not $PublicProfileOnly){
+  if(-not $BrowserOnly -and -not $ConcurrencyOnly -and -not $PublicProfileOnly -and -not $Wave4Only){
    npm run test:online *> docs/evidence/supabase-live/online-tests.log
    $testExit=$LASTEXITCODE
   }
-  if($testExit -eq 0 -and -not $ConcurrencyOnly -and -not $PublicProfileOnly){
+  if($testExit -eq 0 -and -not $ConcurrencyOnly -and -not $PublicProfileOnly -and -not $Wave4Only){
    node --test tests/online-browser.test.mjs *> docs/evidence/supabase-live/online-browser.log
    $testExit=$LASTEXITCODE
   }
  } finally {
-  node -e "const fs=require('fs');if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');for(const p of ['docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log','docs/evidence/supabase-live/online-concurrency.log','docs/evidence/supabase-live/online-public-profile.log'])if(fs.existsSync(p)){let t=fs.readFileSync(p,'utf8');for(const n of ['LOC_TEST_PROTECTION_BYPASS','LOC_TEST_PASSWORD_A','LOC_TEST_PASSWORD_B','SUPABASE_PUBLISHABLE_KEY'])if(process.env[n])t=t.replaceAll(process.env[n],'[REDACTED]');t=t.replace(/Bearer\s+[A-Za-z0-9._-]+/g,'Bearer [REDACTED]').replace(/loc-(?:access|refresh)=[^;\s]+/g,'loc-session=[REDACTED]');fs.writeFileSync(p,t);}"
+  node -e "const fs=require('fs');if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');for(const p of ['docs/evidence/supabase-live/online-tests.log','docs/evidence/supabase-live/online-browser.log','docs/evidence/supabase-live/online-concurrency.log','docs/evidence/supabase-live/online-public-profile.log','docs/evidence/wave4a/online-wave4.log'])if(fs.existsSync(p)){let t=fs.readFileSync(p,'utf8');for(const n of ['LOC_TEST_PROTECTION_BYPASS','LOC_TEST_PASSWORD_A','LOC_TEST_PASSWORD_B','SUPABASE_PUBLISHABLE_KEY'])if(process.env[n])t=t.replaceAll(process.env[n],'[REDACTED]');t=t.replace(/Bearer\s+[A-Za-z0-9._-]+/g,'Bearer [REDACTED]').replace(/loc-(?:access|refresh)=[^;\s]+/g,'loc-session=[REDACTED]');fs.writeFileSync(p,t);}"
   Remove-Item Env:LOC_TEST_PROTECTION_BYPASS -ErrorAction SilentlyContinue
   $afterText=npx --yes vercel@68.9.0 api "/v9/projects/$projectId" --scope viet-zero --raw
   if($LASTEXITCODE){throw 'Cannot verify test bypass cleanup'}
