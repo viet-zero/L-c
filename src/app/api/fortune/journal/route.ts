@@ -1,4 +1,4 @@
-import { apiError, apiJson, ApiFault, parseJson, requireSameOrigin, requireUser, rest } from "@/lib/supabase";
+import { apiError, apiJson, ApiFault, parseJson, requireSameOrigin, requireUser, rest } from "../../../../lib/supabase";
 
 type Row = { entry_id: string; title: string; category: string; detail: string; favorite: boolean; created_at: string };
 export async function GET() {
@@ -13,8 +13,9 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     requireSameOrigin(request);
-    const body = await parseJson<{ entries?: unknown }>(request);
+    const body = await parseJson<{ ownerId?: unknown; entries?: unknown }>(request);
     if (!Array.isArray(body.entries) || body.entries.length > 50) throw new ApiFault("INVALID_INPUT", "Danh sách lịch sử không hợp lệ.");
+    if (typeof body.ownerId !== "string" || body.ownerId.length > 64) throw new ApiFault("INVALID_INPUT", "Thiếu chủ sở hữu lịch sử.");
     const entries = body.entries.map((item): Row => {
       if (!item || typeof item !== "object") throw new ApiFault("INVALID_INPUT", "Mục lịch sử không hợp lệ.");
       const value = item as Record<string, unknown>;
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
       return { entry_id: value.id, title: value.title, category: value.category, detail: value.detail, favorite: value.favorite === true, created_at: new Date(value.createdAt).toISOString() };
     });
     const { user, accessToken } = await requireUser();
+    if (body.ownerId !== user.id) throw new ApiFault("FORBIDDEN", "Phiên đăng nhập đã đổi tài khoản. Hãy tải lại lịch sử.", 403);
     if (entries.length) await rest<unknown>("loc_fortune_journal?on_conflict=player_id,entry_id", accessToken, {
       method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
       body: JSON.stringify(entries.map(entry => ({ ...entry, player_id: user.id, updated_at: new Date().toISOString() }))),

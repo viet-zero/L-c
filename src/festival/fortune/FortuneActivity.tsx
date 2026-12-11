@@ -8,7 +8,7 @@ import { ichingCards, kingWenFromIndex } from "./iching";
 import { tarotCards } from "./tarot";
 import TarotArt from "./TarotArt";
 import { readHexagram, tossLine, type HexagramReading, type LineSum } from "./engine";
-import { emptyJournal, makeFortuneEntry, readFortuneJournal, toggleFavorite, writeFortuneJournal, type FortuneJournal } from "./journal";
+import { emptyJournal, makeFortuneEntry, mergeFortuneJournals, readFortuneJournal, toggleFavorite, writeFortuneJournal, type FortuneJournal } from "./journal";
 import styles from "./fortune.module.css";
 import { playSfx } from "../audio";
 
@@ -51,11 +51,7 @@ export default function FortuneActivity({ update, state, sound, share, moment }:
         if (!active || current !== sequence || !data.ownerId || !Array.isArray(data.entries)) return;
         journalOwner.current = data.ownerId;
         const local = readFortuneJournal(data.ownerId);
-        const combined = new Map([...data.entries, ...local.entries].map(entry => [entry.id, entry]));
-        const merged: FortuneJournal = {
-          entries: [...combined.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50),
-          favorites: [...new Set([...local.favorites, ...data.entries.filter(entry => entry.favorite).map(entry => entry.id)])],
-        };
+        const merged = mergeFortuneJournals({ entries: data.entries, favorites: data.entries.filter(entry => entry.favorite).map(entry => entry.id) }, local);
         setJournal(merged); writeFortuneJournal(merged, data.ownerId);
         if (local.entries.length) await syncJournal(merged);
       } catch { /* Keep the current device's journal when sync is unavailable. */ }
@@ -68,9 +64,10 @@ export default function FortuneActivity({ update, state, sound, share, moment }:
     return () => { active = false; window.removeEventListener("loc:account-session-changed", loadJournal); window.removeEventListener("focus", loadJournal); document.removeEventListener("visibilitychange", onVisibility); };
   }, []);
   function syncJournal(next: FortuneJournal) {
-    if (!journalOwner.current) return Promise.resolve();
+    const ownerId = journalOwner.current;
+    if (!ownerId) return Promise.resolve();
     return fetch("/api/fortune/journal", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ entries: next.entries.map(entry => ({ ...entry, favorite: next.favorites.includes(entry.id) })) }) });
+      body: JSON.stringify({ ownerId, entries: next.entries.map(entry => ({ ...entry, favorite: next.favorites.includes(entry.id) })) }) });
   }
   function persistJournal(next: FortuneJournal) {
     setJournal(next); writeFortuneJournal(next, journalOwner.current ?? undefined);

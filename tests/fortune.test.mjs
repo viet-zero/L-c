@@ -9,18 +9,39 @@ import test, { after, before } from "node:test";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const temp = await mkdtemp(join(root, "tests", ".fortune-build-"));
 const require = createRequire(import.meta.url);
+const Module = require("node:module");
 const oldEnv = Object.fromEntries(["OPENAI_API_KEY", "OPENAI_MODEL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "AI_RATE_LIMIT_HMAC_KEY"].map(key => [key, process.env[key]]));
 const oldFetch = globalThis.fetch;
 execFileSync(process.execPath, [
   "node_modules/typescript/bin/tsc",
   "src/festival/fortune/engine.ts", "src/festival/fortune/iching.ts", "src/festival/fortune/tarot.ts", "src/festival/fortune/decks.ts", "src/festival/fortune/journal.ts", "src/festival/content.ts", "src/festival/audio.ts",
-  "src/app/api/fortune/interpret/route.ts",
+  "src/app/api/fortune/interpret/route.ts", "src/app/api/fortune/journal/route.ts",
   "--module", "commonjs", "--target", "ES2022", "--outDir", temp, "--skipLibCheck", "--esModuleInterop",
 ], { cwd: root, stdio: "inherit" });
 const engine = require(join(temp, "festival/fortune/engine.js"));
 const decks = require(join(temp, "festival/fortune/decks.js"));
 const journal = require(join(temp, "festival/fortune/journal.js"));
 const route = require(join(temp, "app/api/fortune/interpret/route.js"));
+let journalSessionOwner = "owner-a";
+const journalWrites = [];
+const originalModuleLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === "../../../../lib/supabase" && parent?.filename.replaceAll("\\", "/").endsWith("/app/api/fortune/journal/route.js")) {
+    class ApiFault extends Error { constructor(code, message, status = 400) { super(message); this.code = code; this.status = status; } }
+    return {
+      ApiFault,
+      apiError: error => Response.json({ error: { code: error.code } }, { status: error.status ?? 500 }),
+      apiJson: (body, status = 200) => Response.json(body, { status }),
+      parseJson: request => request.json(),
+      requireSameOrigin: request => { if (request.headers.get("origin") !== new URL(request.url).origin) throw new ApiFault("FORBIDDEN", "origin", 403); },
+      requireUser: async () => ({ user: { id: journalSessionOwner }, accessToken: "session-token" }),
+      rest: async (path, token, init) => { journalWrites.push({ path, token, body: JSON.parse(init.body) }); return {}; },
+    };
+  }
+  return originalModuleLoad.call(this, request, parent, isMain);
+};
+const journalRoute = require(join(temp, "app/api/fortune/journal/route.js"));
+Module._load = originalModuleLoad;
 const iching = require(join(temp, "festival/fortune/iching.js"));
 const content = require(join(temp, "festival/content.js"));
 const audio = require(join(temp, "festival/audio.js"));
@@ -85,6 +106,13 @@ test("journal favorites toggle without mutating previous state", { concurrency: 
   assert.deepEqual(saved.favorites, [entry.id]);
   assert.deepEqual(initial.favorites, []);
   assert.deepEqual(journal.toggleFavorite(saved, entry.id).favorites, []);
+  const remote = { entries: [{ ...entry, favorite: false }], favorites: [] };
+  const staleLocal = { entries: [{ ...entry, favorite: true }], favorites: [entry.id] };
+  assert.deepEqual(journal.mergeFortuneJournals(remote, staleLocal).favorites, []);
+  const localOnly = journal.makeFortuneEntry("Local only", "Tarot", "Gợi ý");
+  const merged = journal.mergeFortuneJournals(remote, { entries: [staleLocal.entries[0], localOnly], favorites: [entry.id, localOnly.id] });
+  assert.equal(merged.entries.find(item => item.id === entry.id).favorite, false);
+  assert.ok(merged.favorites.includes(localOnly.id));
 });
 
 test("journal local cache is partitioned by account and keeps guest history separate", { concurrency: false }, () => {
@@ -106,6 +134,21 @@ test("journal local cache is partitioned by account and keeps guest history sepa
     if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
     else delete globalThis.localStorage;
   }
+});
+
+test("journal POST refuses an account-switched payload before writing rows", { concurrency: false }, async () => {
+  journalWrites.length = 0;
+  const post = (ownerId) => journalRoute.POST(new globalThis.Request("http://localhost/api/fortune/journal", {
+    method: "POST", headers: { "content-type": "application/json", origin: "http://localhost" },
+    body: JSON.stringify({ ownerId, entries: [{ id: "reading-1", title: "Tarot", category: "Vui", detail: "Gợi ý", favorite: false, createdAt: "2026-12-11T00:00:00.000Z" }] }),
+  }));
+  journalSessionOwner = "owner-b";
+  assert.equal((await post("owner-a")).status, 403);
+  assert.equal(journalWrites.length, 0);
+  journalSessionOwner = "owner-a";
+  assert.equal((await post("owner-a")).status, 200);
+  assert.equal(journalWrites.length, 1);
+  assert.equal(journalWrites[0].body[0].player_id, "owner-a");
 });
 
 test("AI route reports unavailable and static fallback when the server key is absent", { concurrency: false }, async () => {

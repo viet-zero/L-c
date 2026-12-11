@@ -28,3 +28,17 @@ export function makeFortuneEntry(title: string, category: string, detail: string
 export function toggleFavorite(journal: FortuneJournal, id: string): FortuneJournal {
   return { ...journal, favorites: journal.favorites.includes(id) ? journal.favorites.filter(item => item !== id) : [id, ...journal.favorites] };
 }
+
+/** Server rows win for shared IDs; local-only entries can still merge into the account. */
+export function mergeFortuneJournals(server: FortuneJournal, local: FortuneJournal): FortuneJournal {
+  const serverIds = new Set(server.entries.map(entry => entry.id));
+  const entries = new Map(local.entries.map(entry => [entry.id, entry]));
+  for (const entry of server.entries) entries.set(entry.id, entry);
+  return {
+    entries: [...entries.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50),
+    favorites: [...new Set([
+      ...server.entries.filter(entry => entry.favorite).map(entry => entry.id),
+      ...local.favorites.filter(id => !serverIds.has(id)),
+    ])],
+  };
+}
