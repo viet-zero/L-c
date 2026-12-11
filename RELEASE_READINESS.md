@@ -14,3 +14,7 @@ Chưa đủ điều kiện production:
 Vercel chỉ Preview; guard chặn production. Main alias cũ không được promote. Không reset/clean root có thay đổi. Giữ toàn bộ audit/ledger/test account; user quản lý SMTP và admin identity.
 
 GitHub auto Preview đã kiểm sau branch-domain binding: push142d654 tạo READY và canonical alias tự khớp deployment; Edge HTTPS chạy lại PASS, bypass được thu hồi. Xem docs/evidence/supabase-live/vercel-autodeploy-verification.json.
+
+## Wave 4A — cập nhật 2026-12-11
+
+Nền a21c206, lead ở codex/wave4a-integration. Audit/checkpoint và baseline PASS được ghi tại docs/evidence/wave4a. Native PG17.12 restore từ staging snapshot đã khớp65bảng và giữ26LOC RLS; admin grant/draft/publish/revoke chỉ thử trên bản sao, không thay quyền cloud. Full Supabase-service/off-site DR chưa nghiệm thu. Tab C đã tích hợp journal owner guard, Tab B và QA Tab D đang nhận bàn giao. Brevo đang được user cấu hình; designated admin chưa có Auth account. Xem HANDOFF.md và docs/WAVE4A_OPERATIONS.md; main/production tiếp tục giữ nguyên.

@@ -20,3 +20,15 @@ Chi tiết: docs/SUPABASE_LIVE_HANDOFF.md; bằng chứng docs/evidence/supabase
 | Vercel/GitHub | Preview canonical URL, Node24, exact SHA metadata | Push142d654: READY và canonical alias tự khớp commit; không promote/main deployment |
 | Storage | chưa có upload consumer | Không mở public bucket; feature/policy riêng khi có yêu cầu |
 | Release/rollback | predeploy production guard, ops guide, readiness | Không production; SMTP/admin/device/DB restore rehearsal chưa đủ |
+
+## Wave4A checkpoint — 2026-12-11
+
+| Yêu cầu mới | Bằng chứng | Trạng thái / owner |
+|---|---|---|
+| Bảo toàn refs và code chưa commit | wave4a/git-inventory.json, private bundle/patches, root-integration-comparison.json | PASS checkpoint; root không bị ghi đè / lead |
+| Backup/restore cô lập | wave4a/db-recovery-verification.json | PASS nativePG17.12:65tablehashes,26LOCRLS; full Supabase/off-site DR chưa kiểm / lead |
+| Admin grant/revoke/audit operator | supabase/operations/admin.sql; native clone proof | PASS trong clone; cloud chờ designated account xác nhận / lead+user |
+| SMTP và email | user chọn Brevo, Auth settings giữ nguyên | WAIT user cấu hình; delivery/signup/recovery chưa kiểm |
+| Tab C journal/Tarot | fadbaba,01632df→lead;41unit | Đã tích hợp; live multi-session chờ deploy/migration |
+| Tab B skill verifier | branch codex/wave4b-gameplay-rewards | Đang review async account guard và SQL compatibility; chưa apply |
+| Tab D QA mới | yêu cầu bàn giao đã gửi | Chờ combined-source QA, không dùng báo cáo Wave2 thay thế |

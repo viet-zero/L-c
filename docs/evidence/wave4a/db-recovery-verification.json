@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-11T06:03:04.005Z",
+  "at": "2026-12-11T06:09:38.153Z",
   "sourceRef": "btglolctzfhcuaaqugfj",
   "applicationRowsWrittenOnSource": false,
   "shortLivedCliLoginInitialized": true,
   "restoreDestination": "fresh native PostgreSQL 17.12 on 127.0.0.1",
-  "privateBackupPath": "test-results/db-recovery/b16c21eb-b204-483a-b877-a38884d796d9",
+  "privateBackupPath": "test-results/db-recovery/fe9a65fe-acfe-4e24-b85a-a3e47f6711d2",
   "scopes": [
     "public",
     "auth",
@@ -341,7 +341,7 @@
       "rows": 1
     }
   ],
-  "encryptedBackupSha256": "7ec6f12dc6fc899be5ec10db0aad95c5c79dab823b90432ad161135553fafcb8",
+  "encryptedBackupSha256": "5d6b8330940ebb49979f701abdc25e3e985e190576f55c2c81abc2ee548aa491",
   "encryptedWith": "AES-256-GCM + Windows DPAPI CurrentUser; private directory ACL",
   "restoredFingerprints": [
     {
@@ -671,6 +671,12 @@
     }
   ],
   "fingerprintDifferences": [],
+  "catalogMatchesSnapshot": {
+    "tables": true,
+    "functions": true,
+    "policies": true,
+    "triggers": true
+  },
   "isolatedAdmin": {
     "negativeBeforeGrant": true,
     "draftPrivate": true,

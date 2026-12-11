@@ -25,3 +25,16 @@ Lead giữ deploy/staging/supabase/config.toml, scripts/setup-staging-qa.mjs, sc
 | codex/wave2-qa | C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave2-qa/app_tet | tests/online-*.mjs,tests/browser.test.mjs,docs/evidence/wave2-next/** |
 
 Các checkout đã được tạo từ baseline03a60b0; được fast-forward tới báo cáo bàn giao mới khi sạch. Không copy .env.local hoặc credential từ checkout lead. Cài dependencies trước khi đọc guide Next.js trong node_modules; đọc 00_MASTER/CONTRACTS/OWNERSHIP trước code. Không tự merge worktree cũ hoặc sửa shared shell/lib/lockfile/migration. Cloud mutation, SMTP secret, admin grant vẫn qua lead/operator và identity được user chỉ định.
+
+## Wave4A ownership — 2026-12-11
+
+Lead tích hợp tại `codex/wave4a-integration`, checkout `C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave4a-integration/app_tet`; nhận commit đã review rồi fast-forward nhánh online khi sạch. Main chưa được phép cập nhật khi chưa đạt release checklist.
+
+| Tab | Nhánh/worktree | Phạm vi bàn giao |
+|---|---|---|
+| A lead | codex/wave4a-integration / loc-v3-wave4a-integration/app_tet | scripts vận hành/test wrapper, supabase/operations, env/deploy/lockfile, docs/GAP/readiness/HANDOFF, migration apply và staging |
+| B gameplay | codex/wave4b-gameplay-rewards / wave4b/app_tet | activity action/reward routes, useServerReward, Activity/fishing và gameplay verifier migration202612110001; shared Festival/LocationScene/contracts/lib/runner qua lead review |
+| C fortune | codex/wave4c / wave4c/app_tet | fortune UI/journal/API, migration202612110002, fortune tests; AccountPanel session event và auth-economy/browser tests qua lead review |
+| D QA | bàn giao docs/HANDOFF_WAVE4D.md trên nhánh riêng | report/evidence độc lập; không sửa source hoặc mutate cloud |
+
+Không tab nào tự apply migration, grant admin, đọc/ghi SMTP secret hoặc đổi target production. Prefix lead tiếp theo202612110003; prefix cũ202612100008 chưa dùng được nghỉ, không thêm migration có timestamp trước chuỗi mới đã áp. Những worktree follow-up Wave2 không tự fast-forward khi chưa kiểm trạng thái và nhận phối hợp.

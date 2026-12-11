@@ -45,6 +45,8 @@ try{
  snapshotSession=await getSnapshot(remote);
  if(!/^[0-9a-f-]+$/i.test(snapshotSession.snapshot)||!snapshotSession.tables.length)throw Error('Invalid exported snapshot');
  const snapshotSql=`begin isolation level repeatable read read only; set transaction snapshot '${snapshotSession.snapshot}'; set timezone='UTC'; `;
+ const sourceRoles=snapshotSession.roles;
+ const sourceCatalog=JSON.parse(query(snapshotSql+readFileSync('supabase/audit/catalog.sql','utf8'),remote));
  const sourceRows=JSON.parse(query(snapshotSql+fingerprints(snapshotSession.tables),remote));
  const dump=join(out,'database.dump');
  run('pg_dump',['--format=custom','--no-owner','--role=postgres','--snapshot='+snapshotSession.snapshot,...report.scopes.map(s=>'--schema='+s),'--file='+dump,'--lock-wait-timeout=10s'],remote);
@@ -70,7 +72,7 @@ try{
  try{run('initdb',['-D',cluster,'-U','postgres','--encoding=UTF8','--locale=C','--auth=scram-sha-256','--pwfile='+localPasswordFile],localEnv);}finally{unlinkSync(localPasswordFile);}
  run('pg_ctl',['-D',cluster,'-l',join(out,'postgres.log'),'-o',`-p ${port} -h 127.0.0.1 -F`,'-w','start'],localEnv);clusterStarted=true;
  // Roles are read from the same exported metadata, without passwords or login privileges.
- const roleNames=JSON.parse(query("select coalesce(jsonb_agg(jsonb_build_object('name',rolname,'bypass',rolbypassrls)),'[]') from pg_roles where rolname not like 'pg_%';",remote));
+ const roleNames=sourceRoles;
  query(roleNames.filter(x=>x.name!=='postgres').map(x=>`create role ${quote(x.name)} nologin ${x.bypass?'bypassrls':'nobypassrls'};`).join('\n'),localEnv);
  run('createdb',['--template=template0','loc_restore'],localEnv);localEnv.PGDATABASE='loc_restore';
  query('create schema extensions; create extension pgcrypto with schema extensions; create extension "uuid-ossp" with schema extensions;',localEnv);
@@ -82,6 +84,8 @@ try{
  report.fingerprintDifferences=sourceRows.filter(x=>!restoredRows.some(y=>y.name===x.name&&y.rows===x.rows&&y.md5===x.md5)).map(x=>({name:x.name,sourceRows:x.rows,restoredRows:restoredRows.find(y=>y.name===x.name)?.rows}));
  if(JSON.stringify(sourceRows)!==JSON.stringify(restoredRows))throw Error('Restored row counts/fingerprints differ');
  const catalog=JSON.parse(query(readFileSync('supabase/audit/catalog.sql','utf8'),localEnv));
+ report.catalogMatchesSnapshot=Object.fromEntries(['tables','functions','policies','triggers'].map(section=>[section,JSON.stringify(sourceCatalog[section])===JSON.stringify(catalog[section])]));
+ if(Object.values(report.catalogMatchesSnapshot).some(x=>!x))throw Error('Restored catalog/grants differ from snapshot');
  if(!catalog.tables.every(t=>t.rls)||catalog.tables.length<26)throw Error('Restored RLS inventory failed');
  const wallet=catalog.tables.find(t=>t.name==='loc_wallets');if(wallet.authenticated_update||wallet.anon_select)throw Error('Restored wallet grants failed');
  const qaId='8e8d8908-2ff7-4981-86f3-e263e81ebce5';

@@ -39,3 +39,11 @@ SWv6 chỉ precache hai map/PWA icons, cache cảnh sau lần tải đầu. SW c
 `vercel.json` dùng predeploy guard: chỉ Preview staging, chặn VERCEL_ENV=production. CI verify không có deployment job/secrets. Production chỉ được thiết kế lại gate sau nghiệm thu và chấp thuận riêng. Rollback app không reset DB; sửa schema bằng migration mới.
 
 007 thu hồi EXEC trên4 trigger khỏi PUBLIC/anon/authenticated, giữ trigger binding; loc_merge_progress STABLE phù hợp JSON helpers. Schema đã áp không sửa lại. Staging Auth config chỉ push4 thuộc tính được review ở deploy/staging, không push config local lên cloud. SMTP template bị provider entitlement chặn đến khi có Custom SMTP.
+
+## Wave4A integration boundary
+
+Baseline a21c206 được checkpoint trước tích hợp. Journal API mới thuộc Tab C dùng ownerId bắt buộc trong POST và khớp session server, RLS theo player_id, guest/account localStorage riêng. Không nhập lịch sử guest ngầm vào tài khoản. Server row ưu tiên khi merge ID trùng/favorite; request trễ từ A khi cookie chuyển B bị403 trước upsert.
+
+Tab B reward verifier chỉ được kích hoạt sau review migration202612110001 và kiểm HTTP staging; không coi declaration skill-xu là bằng chứng đã trả thưởng thật. Mọi success và balance phải theo receipt server, kết quả trễ phải scope theo account/session. Biến SMTP thuộc Supabase Auth; cấu hình Brevo do user thực hiện, giữ confirmation/security hiện hành. Admin email chỉ ở local ignored settings; chưa tồn tại Auth account thì không grant.
+
+Backup recovery proof hiện là PostgreSQL native cô lập, không phải chứng minh restore toàn bộ dịch vụ Supabase. Xem HANDOFF.md và docs/WAVE4A_OPERATIONS.md.

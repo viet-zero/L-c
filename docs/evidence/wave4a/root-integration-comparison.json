@@ -1,0 +1,321 @@
+{
+  "at": "2026-12-11T06:06:57.514Z",
+  "root": "D:/my_code/app_tet",
+  "rootBranch": "loc/wave1-integration",
+  "integrationBranch": "codex/wave4a-integration",
+  "note": "Different files remain preserved in private checkpoint. Older QA reports are historical; differences must be reviewed against newer fixes, never copied over current source automatically.",
+  "rows": [
+    {
+      "path": "BUG_REPORT.md",
+      "rootSha256": "1b633f9bfe147548be3bd32666d3100aa606430e406cf991c180c2431bf149da",
+      "integrationSha256": null,
+      "exactContentIncluded": false
+    },
+    {
+      "path": "RELEASE_READINESS.md",
+      "rootSha256": "9c5ba86ba4ecf1c3549772c3cd3059572a289a381b524f0154e1201f1dc13168",
+      "integrationSha256": "2cf88ca74032672df2bf88b592e795eeeb1e830602afebcc92f104b3a1390ff1",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/WAVE2_ART_AND_UX.md",
+      "rootSha256": "e695f98c5e979d279cf814f93fcc52136fec2897608d2d24b4f605978a465258",
+      "integrationSha256": "5270fe8ed39f574ac9e19239054aea0f774cd519bd113bb99732f0b8c18f5cfa",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/WAVE2_QA_2026-12-10.md",
+      "rootSha256": "5ab21f03e7ceeb12b71d2a927ebddc887bcb1d554275b48ac001d88c1e379cf7",
+      "integrationSha256": null,
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-bau-390.png",
+      "rootSha256": "4d4ee3e736cfd5f8b69ef28dfe1ba551b52a09051fac9d892aed987dc1ff92d2",
+      "integrationSha256": "4d4ee3e736cfd5f8b69ef28dfe1ba551b52a09051fac9d892aed987dc1ff92d2",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-choi-390.png",
+      "rootSha256": "e0045e17a46786f80678c8992f5098612f9555e8ea84e9b6a5ae77852c4c2049",
+      "integrationSha256": "e0045e17a46786f80678c8992f5098612f9555e8ea84e9b6a5ae77852c4c2049",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-fishing-390.png",
+      "rootSha256": "d6ef47c079a2ba2454fd0ffc9e706122e4f4fe99fbf5fcf8fa9b06762f546012",
+      "integrationSha256": "d6ef47c079a2ba2454fd0ffc9e706122e4f4fe99fbf5fcf8fa9b06762f546012",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-fortune-390.png",
+      "rootSha256": "347df23f4c361aeb277c46ed40ed39d726b4c7a3ab85e91c9d91c2ad65f9541a",
+      "integrationSha256": "347df23f4c361aeb277c46ed40ed39d726b4c7a3ab85e91c9d91c2ad65f9541a",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-incense-390.png",
+      "rootSha256": "5a69e907b9a827a0f3ced8cdc403e3eb048e3a0c34edc6eb32a24aebea4b89b2",
+      "integrationSha256": "5a69e907b9a827a0f3ced8cdc403e3eb048e3a0c34edc6eb32a24aebea4b89b2",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-lantern-390.png",
+      "rootSha256": "ea97f14a4e7dbf674c01136411f2c0e240984778e01c80492639e6f9beb83362",
+      "integrationSha256": "ea97f14a4e7dbf674c01136411f2c0e240984778e01c80492639e6f9beb83362",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-letters-390.png",
+      "rootSha256": "0d05b0cbb26802ae305b1d5e8eeead27379bd85060e5059c0e25f29eaf19819e",
+      "integrationSha256": "0d05b0cbb26802ae305b1d5e8eeead27379bd85060e5059c0e25f29eaf19819e",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-lim-390.png",
+      "rootSha256": "8f9862026c4dfd78f8e2e257c1c65930e8f0b04e203e262ec29cdb56fdcf8847",
+      "integrationSha256": "8f9862026c4dfd78f8e2e257c1c65930e8f0b04e203e262ec29cdb56fdcf8847",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-lion-390.png",
+      "rootSha256": "93afc744f936bcaf8d4c232a5ef4f8fd525fa91548a83e1ed520accb0f504ea3",
+      "integrationSha256": "93afc744f936bcaf8d4c232a5ef4f8fd525fa91548a83e1ed520accb0f504ea3",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-luck-390.png",
+      "rootSha256": "c275ae31aaa9e5ed33a5de5fe7d8d0972e8df7c1823e5030e689f0675e64e024",
+      "integrationSha256": "c275ae31aaa9e5ed33a5de5fe7d8d0972e8df7c1823e5030e689f0675e64e024",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-market-390.png",
+      "rootSha256": "8ce9c995a401f00325c3d0cf7fe943dabfe3c479cf7fa9fb467c83199dd07691",
+      "integrationSha256": "8ce9c995a401f00325c3d0cf7fe943dabfe3c479cf7fa9fb467c83199dd07691",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-pet-390.png",
+      "rootSha256": "395b6231f00839e15f12185d9f70caa82333a3343b3c7b073c0b393ce4de00bd",
+      "integrationSha256": "395b6231f00839e15f12185d9f70caa82333a3343b3c7b073c0b393ce4de00bd",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-treasure-390.png",
+      "rootSha256": "64308675b49874acabd1a990b29f8eab64b19d7a2ed3c0d2f668f3a1fa2e6ecc",
+      "integrationSha256": "64308675b49874acabd1a990b29f8eab64b19d7a2ed3c0d2f668f3a1fa2e6ecc",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/activity-tree-390.png",
+      "rootSha256": "256777c55b8f9f00653e4070e6043288177372d62a7c1997da8dfc466f2844b6",
+      "integrationSha256": "256777c55b8f9f00653e4070e6043288177372d62a7c1997da8dfc466f2844b6",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/asset-fallback-390.png",
+      "rootSha256": "708923fd9286589f25a6ad019dd7a22be8ce35d79636fb1d05a015de2c0071ff",
+      "integrationSha256": "708923fd9286589f25a6ad019dd7a22be8ce35d79636fb1d05a015de2c0071ff",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/fishing-390.png",
+      "rootSha256": "88e4eb78ff1c723157e853f2cb537aa80de303fae71e4293e30045f05545b4e4",
+      "integrationSha256": "88e4eb78ff1c723157e853f2cb537aa80de303fae71e4293e30045f05545b4e4",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/fortune-390.png",
+      "rootSha256": "8b0daa461a721cf69f527b04865d2ed4fa5ff6c20c9b04bdad6b4a6d4ebbd295",
+      "integrationSha256": "8b0daa461a721cf69f527b04865d2ed4fa5ff6c20c9b04bdad6b4a6d4ebbd295",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/map-1440.png",
+      "rootSha256": "d36ce4feeb81e58453006e9fd62a15b136408677fe989752c0914840403b1e21",
+      "integrationSha256": "d36ce4feeb81e58453006e9fd62a15b136408677fe989752c0914840403b1e21",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/map-320.png",
+      "rootSha256": "5a6ea85221c504f4fbb3704327781ea54d58cd42cea002e2abe2043b43a02d51",
+      "integrationSha256": "5a6ea85221c504f4fbb3704327781ea54d58cd42cea002e2abe2043b43a02d51",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/map-390.png",
+      "rootSha256": "c88e59acbe555512a5da6e321c95c5a483df1e9360091d07969d26aa78612e4a",
+      "integrationSha256": "c88e59acbe555512a5da6e321c95c5a483df1e9360091d07969d26aa78612e4a",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/map-768.png",
+      "rootSha256": "9a8af42f6b1a9db083d1f5e84feab60ce0dc7efcf5f63823397bb60e1efb99c4",
+      "integrationSha256": "9a8af42f6b1a9db083d1f5e84feab60ce0dc7efcf5f63823397bb60e1efb99c4",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/map-desktop.png",
+      "rootSha256": "023cd295976cf87391bcab7a5a051d5272a07501628a2eb3aeada1f8f04d0c87",
+      "integrationSha256": "023cd295976cf87391bcab7a5a051d5272a07501628a2eb3aeada1f8f04d0c87",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/pet-390.png",
+      "rootSha256": "bfbf3ca961109411960f4453920ab9d64ea81a20edba3e0b8feb86facf992e49",
+      "integrationSha256": "bfbf3ca961109411960f4453920ab9d64ea81a20edba3e0b8feb86facf992e49",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/pond-night-390.png",
+      "rootSha256": "18fa1599d8b03bc8b2a5e44d09f916ec05a13bcc1851e1e50862cf3768861665",
+      "integrationSha256": "18fa1599d8b03bc8b2a5e44d09f916ec05a13bcc1851e1e50862cf3768861665",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/scene-fortune-320.png",
+      "rootSha256": "4047d7c3ebadc383be10661c6bb5c2bcfb46888c20cae9153fa9c421ad926c65",
+      "integrationSha256": "4047d7c3ebadc383be10661c6bb5c2bcfb46888c20cae9153fa9c421ad926c65",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "docs/evidence/wave2-activities/slow-load-tree-390.png",
+      "rootSha256": "d840855941cae4920978ceab36246486d93de2fbd5c6e6fc2d91f85af8292d15",
+      "integrationSha256": "d840855941cae4920978ceab36246486d93de2fbd5c6e6fc2d91f85af8292d15",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-bai-choi.webp",
+      "rootSha256": "e71654648b69c9b4dda3d1a0a77467e2d9b4285a28edf42159da22800091fa1c",
+      "integrationSha256": "e71654648b69c9b4dda3d1a0a77467e2d9b4285a28edf42159da22800091fa1c",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-bau-cua.webp",
+      "rootSha256": "405cea765204eff8f93bf28762a704ad47f21ca053f993e28d895b8cfebcde2f",
+      "integrationSha256": "405cea765204eff8f93bf28762a704ad47f21ca053f993e28d895b8cfebcde2f",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-be-mui.webp",
+      "rootSha256": "fbe4e1e02a3ad7e34dd63f44fb0d8c83bb262f1b459a6907a06cb79c95531b40",
+      "integrationSha256": "fbe4e1e02a3ad7e34dd63f44fb0d8c83bb262f1b459a6907a06cb79c95531b40",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-cong-lang.webp",
+      "rootSha256": "16e1da9b4fdcfa7cd597cba2025a68ecb8fee8fc82a4da6e0385959c8270ad36",
+      "integrationSha256": "16e1da9b4fdcfa7cd597cba2025a68ecb8fee8fc82a4da6e0385959c8270ad36",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-hoi-lim.webp",
+      "rootSha256": "1d990119c5775e256d796fca61ae9e6d35c4ed14d91c4e9ade717110ac62f3ef",
+      "integrationSha256": "1d990119c5775e256d796fca61ae9e6d35c4ed14d91c4e9ade717110ac62f3ef",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "public/assets/activity-tree-wish.webp",
+      "rootSha256": "3398e82c8fe0b3fa8606a291114ca4f388a41d07e9e9631171fb4e69352e2b39",
+      "integrationSha256": "3398e82c8fe0b3fa8606a291114ca4f388a41d07e9e9631171fb4e69352e2b39",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "GAP_MATRIX.md",
+      "rootSha256": "73507ccfe3a358f417a811a49177ace91b432cfd76c0d44647923fcd4be7eb88",
+      "integrationSha256": "50aaa747999cbdfddef8061f6f4a596380acc4b8f366f299e8704a63fa93d507",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/fishing-390.png",
+      "rootSha256": "b177354604e2520073c4017fee3932f497196e804aa6aa33570f51585eed16b9",
+      "integrationSha256": "e41820e62445fbd84f4ff31fa132594e53eb6c5d98982c7cf6fbaec3d8e1ce1c",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/fortune-390.png",
+      "rootSha256": "6b6b295a3c6b14823c80f45917bbf1e751ccbbc134d6230ef8f96256f4844b9d",
+      "integrationSha256": "44b2e29bbea3741272385ff34fdf255af5cbe7e5de0f76ddc81287616396fa33",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/map-390.png",
+      "rootSha256": "fd80b0464e998a3098f820f295da79a42c9df906089cde9a132a50019f64dd99",
+      "integrationSha256": "a9aa08fc7af3d3e8dd22b40e910411b5ac8cbb3303c89ff3c4d4d87b31f3fff4",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/map-desktop.png",
+      "rootSha256": "b0ae6121a240b37a18b5091aa9968952138000425269d446627935b6ec990e37",
+      "integrationSha256": "d25879d841b6d8b4a24c4bd66bd554403490731c2f80c2323d883964f43c9cf0",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/pet-390.png",
+      "rootSha256": "1bf7c6268e2e35037901bbb1f1a3b4f3695c7bd4a43b315e03d37532bdeb4a1d",
+      "integrationSha256": "70e584f72d7fcf621ff90d58cb7245f4c392ba018f102f1ef04de7ebf638d05e",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "docs/evidence/screenshots/pond-night-390.png",
+      "rootSha256": "256ca92bb3d967d7819ab310f6b1da256644286e71b6e82015a5b6a9b5d90284",
+      "integrationSha256": "80fa28d13b50425d9514bf17d3c94c264c0429de5402544a791bdfe4cffbca5f",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "public/assets/asset-manifest.json",
+      "rootSha256": "241fcb02420bd3e2fbc6a89e6eec364920aaec069869b5b816dfa7459d1996ad",
+      "integrationSha256": "713a32313e48be03bb216ea9fce0920083fbaafdf4f7c59431c6306fc11de33c",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "public/sw.js",
+      "rootSha256": "90a7c8cde57f25a78718d8b830c01611cb2f46cc75ecf0a6d8960f795252f061",
+      "integrationSha256": "b8dd3711081dd6e9ed8ffa017036b7a20bc5762fd1403c365dee524893f208ac",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "src/app/living-world.css",
+      "rootSha256": "cc62631fe0c084d216863d38f11f3a6c5319a718844c4a749b59d95737606ae6",
+      "integrationSha256": "b02751463dd674b538d9686f84aa1ef240c8a51cf57c9de76a9d8a6e21150a5d",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "src/app/spring.css",
+      "rootSha256": "f68b4d29017523c97bf90e16b637602e4413c833429134cc815d8ba4cbdeda81",
+      "integrationSha256": "48a88a975ae74f6057545f25bb31d1a8b6cb5d43e3320452625f24a06031564e",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "src/festival/LocationScene.tsx",
+      "rootSha256": "ec789951f75ef62f1a7628a2e8ad5a909bea986176917bc002f1dbaca8efd26f",
+      "integrationSha256": "63e446a4bb4c79dad0b95ba6c7645f9093d4f680d1416493607030e85e79dff1",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "src/festival/scenes.ts",
+      "rootSha256": "d4c1a37d9ed12453e88ccc64a38fea8b2de613f5baec38874d5275da23d666b5",
+      "integrationSha256": "6296e9868dc8dd9f620b557dd80755112417d3354e8982b47a317db510d5eb00",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "tests/browser.test.mjs",
+      "rootSha256": "fd6751766f38e6f5ae66f37ade2010e7ab3bbcd09ad8c3dfc2a39a9439783a80",
+      "integrationSha256": "ec14716023f65106cf33bf7d3737d504bcb7a973fc9ac98a0344dd4b80603757",
+      "exactContentIncluded": false
+    },
+    {
+      "path": "tests/contracts.test.mjs",
+      "rootSha256": "b067f746013bb492594017b627203ffc28ebd5b14f3a22d4a4ef9348ca5be461",
+      "integrationSha256": "b067f746013bb492594017b627203ffc28ebd5b14f3a22d4a4ef9348ca5be461",
+      "exactContentIncluded": true
+    },
+    {
+      "path": "tests/social-admin.test.mjs",
+      "rootSha256": "1c07df83394f51ca1fac466c99fdf95da58f610a4b41a09f7bfea113ec3a4f5d",
+      "integrationSha256": "7f8dfcb620953f663be01faa97d99ccba22cae48f0ccc3b00d3354b8bd01629f",
+      "exactContentIncluded": false
+    }
+  ]
+}
