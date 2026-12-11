@@ -49,7 +49,8 @@ export type ActivityDefinition = {
   version: 1;
   sceneId: SceneId;
   inputModes: readonly InputMode[];
-  rewardPolicy: "none" | "guest-collectible" | "guest-daily" | "server-only";
+  rewardClass: "skill" | "quest" | "collection" | "leisure";
+  rewardPolicy: "none" | "guest-collectible" | "guest-daily" | "skill-xu";
 };
 export type ActivityStart = { activityId: ActivityId; version: 1 };
 export type ActivityFinish<Result> = { activityId: ActivityId; sessionId: string; result: Result };
@@ -70,7 +71,7 @@ export type WalletTransfer = {
 export type WalletEntry = {
   id: string;
   amount: number;
-  kind: "welcome" | "daily_envelope" | "transfer" | "gift" | "purchase";
+  kind: "welcome" | "daily_envelope" | "transfer" | "gift" | "purchase" | "activity_reward";
   createdAt: string;
 };
 export type WalletHistory = { entries: WalletEntry[]; nextCursor: string | null };

@@ -15,10 +15,14 @@ import FortuneActivity from "./fortune/FortuneActivity";
 import type { ActivityId } from "../contracts/loc";
 import { activityDefinitions } from "../contracts/activities";
 import BauCuaMark, { type BauCuaAnimal } from "./BauCuaMark";
+import { useServerReward, type ServerActionResult } from "./useServerReward";
 
 type Props = {
   stop: Stop; state: Progress; update: Dispatch<SetStateAction<Progress>>;
-  online?: boolean; claimDaily?: () => Promise<{ claimed: boolean; balance: number }>;
+  online?: boolean; ownerId?: string | null; claimDaily?: () => Promise<{ claimed: boolean; balance: number }>;
+  onRewardBalance?: (balance: number) => void;
+  submitRewardEvent?: (action: string) => Promise<ServerActionResult>;
+  restartRewardSession?: () => Promise<void>;
   sound: boolean; share: (text: string) => Promise<void>;
   moment: (moment: Moment) => void; travel: (id: string) => void; draft: string;
 };
@@ -46,7 +50,7 @@ function Letters({ update, share, sound }: Props) {
 }
 
 const wrapping = ["Lá dong", "Gạo nếp", "Nhân đậu và thịt", "Gập lá", "Buộc lạt"];
-function Market({ state, update, sound, online, claimDaily }: Props) {
+function Market({ state, update, sound, online, claimDaily, submitRewardEvent }: Props) {
   const [step, setStep] = useState(0);
   const [wrong, setWrong] = useState(false);
   const [received, setReceived] = useState(false);
@@ -70,8 +74,10 @@ function Market({ state, update, sound, online, claimDaily }: Props) {
     } catch (error) { setClaimError(error instanceof Error ? error.message : "Chưa xác nhận được lì xì."); }
     finally { setClaiming(false); }
   }
-  function wrap(item: string) {
+  async function wrap(item: string) {
     if (wrapping[step] !== item) { setWrong(true); return; }
+    const event = ["leaves", "rice", "filling", "fold", "tie"][step];
+    if (submitRewardEvent && !(await submitRewardEvent(event)).accepted) return;
     tone(2, sound); setWrong(false); setStep(step + 1);
     if (step === wrapping.length - 1) update(p => ({ ...p, treasures: addUnique(p.treasures, "Bánh chưng lá dong") }));
   }
@@ -89,7 +95,7 @@ function Market({ state, update, sound, online, claimDaily }: Props) {
 }
 
 const rhythm = ["Tùng", "Cắc", "Tùng", "Tùng", "Cắc"];
-function Lion({ sound, update }: Props) {
+function Lion({ sound, update, submitRewardEvent, restartRewardSession }: Props) {
   const [mode, setMode] = useState<"ready" | "listen" | "play" | "win">("ready");
   const [beat, setBeat] = useState("");
   const [index, setIndex] = useState(0);
@@ -104,9 +110,10 @@ function Lion({ sound, update }: Props) {
   return <><div className="rhythm-display" role="status">{beat || (mode === "play" ? `${index}/${rhythm.length} nhịp` : <AtlasSprite atlas="items" index={14} label="Trống hội" size={48} />)}</div>
     <div className="action-row">
       <button className="primary" disabled={mode === "listen"} onClick={() => { setIndex(0); setMode("listen"); play(0); }}>Xem nhịp mẫu</button>
-      {mode === "play" && ["Tùng", "Cắc"].map(hit => <button className="outline" key={hit} onClick={() => {
+      {mode === "play" && ["Tùng", "Cắc"].map(hit => <button className="outline" key={hit} onClick={async () => {
         playSfx("lion", sound);
-        if (rhythm[index] !== hit) { setIndex(0); setMode("ready"); return; }
+        if (rhythm[index] !== hit) { await restartRewardSession?.(); setIndex(0); setMode("ready"); return; }
+        if (submitRewardEvent && !(await submitRewardEvent(hit)).accepted) return;
         if (index + 1 === rhythm.length) {
         setMode("win"); playSfx("firework", sound); update(p => ({ ...p, treasures: addUnique(p.treasures, "Trống lân") }));
         } else setIndex(index + 1);
@@ -247,7 +254,7 @@ const puzzles = {
     { line: "Thứ cuối giấu cạnh cây cao buộc dải lụa ngày Tết.", options: ["Cạnh cây nêu", "Trong giếng", "Sau thuyền"], answer: "Cạnh cây nêu" },
   ],
 };
-function Puzzle({ stop, update, sound }: Props) {
+function Puzzle({ stop, update, sound, submitRewardEvent }: Props) {
   const id = stop.id as keyof typeof puzzles;
   const rounds = puzzles[id];
   const [index, setIndex] = useState(0);
@@ -264,8 +271,9 @@ function Puzzle({ stop, update, sound }: Props) {
     {!started ? <><p className="subtle">Hướng dẫn: đọc hai câu gợi ý, chọn đáp án đúng để ghi điểm và nhận vật phẩm lưu niệm.</p>
       <button className="primary" onClick={() => setStarted(true)}>Bắt đầu · 0/{rounds.length} điểm</button></>
       : round && !finished ? <><p role="status">Lượt {index + 1}/{rounds.length} · Điểm {score}</p><p className="riddle">{round.line}</p>
-      <div className="choice-list">{round.options.map(option => <button className="option" key={option} onClick={() => {
+      <div className="choice-list">{round.options.map(option => <button className="option" key={option} onClick={async () => {
         if (option !== round.answer) { setWrong(true); return; }
+        if (submitRewardEvent && !(await submitRewardEvent(option)).accepted) return;
         setWrong(false); tone(3, sound); setScore(value => value + 1); setIndex(index + 1);
         if (index === rounds.length - 1) { setFinished(true); update(p => ({ ...p, treasures: addUnique(p.treasures, reward) })); }
       }}>{option}</button>)}</div>
@@ -325,6 +333,14 @@ const activities: Record<ActivityId, React.ComponentType<Props>> = {
 };
 export default function Activity(props: Props) {
   const Component = activities[activityDefinitions[props.stop.id].id];
-  return <Component {...props} />;
+  const definition = activityDefinitions[props.stop.id];
+  const reward = useServerReward(props.stop.id, props.ownerId ?? null, Boolean(props.online && definition.rewardPolicy === "skill-xu"), props.onRewardBalance);
+  const submitRewardEvent = definition.rewardPolicy === "skill-xu" ? reward.submit : undefined;
+  const restartRewardSession = definition.rewardPolicy === "skill-xu" ? reward.restartSession : undefined;
+  return <><Component {...props} submitRewardEvent={submitRewardEvent} restartRewardSession={restartRewardSession} />
+    {props.online && definition.rewardPolicy === "skill-xu" && reward.status && <div className={`server-reward server-reward-${reward.status.kind}`} role="status">
+      <span>{reward.status.message}</span>{reward.status.retryable && <button className="outline" type="button" onClick={reward.retry}>Thử đồng bộ thưởng</button>}
+    </div>}
+  </>;
 }
 

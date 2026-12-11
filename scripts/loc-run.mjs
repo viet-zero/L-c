@@ -13,7 +13,7 @@ const unitFiles = [
   "tests/provider-health.test.mjs", "tests/http-auth.test.mjs", "tests/runtime-config.test.mjs", "tests/sw-privacy.test.mjs", "tests/fortune.test.mjs", "tests/qr.test.mjs", "tests/contracts.test.mjs", "tests/engines.test.mjs", "tests/resource-runner.test.mjs",
   "src/festival/fishing/model.test.ts", "src/festival/ritual/privacy.test.ts",
 ];
-const dbFiles = ["tests/wallet.test.mjs", "tests/auth-economy.test.mjs", "tests/social-admin.test.mjs", "tests/online-hardening.test.mjs"];
+const dbFiles = ["tests/wallet.test.mjs", "tests/auth-economy.test.mjs", "tests/social-admin.test.mjs", "tests/online-hardening.test.mjs", "tests/gameplay-rewards.test.mjs"];
 const e2eFiles = ["tests/browser.test.mjs"];
 
 export function checkoutIdentity(cwd) {

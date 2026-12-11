@@ -26,6 +26,15 @@ test("all 14 saved IDs link through location, scene and activity registries", ()
   assert.equal(fish.length, 15);
 });
 
+test("activity rewards distinguish skill, collection, quest and leisure; random play never grants transferable Xu", () => {
+  const skill = locationIds.filter(id => activityDefinitions[id].rewardPolicy === "skill-xu");
+  assert.deepEqual(skill, ["market","lion","fishing","lim","choi","treasure"]);
+  assert.equal(locationIds.filter(id => activityDefinitions[id].rewardClass === "collection").length, 4);
+  assert.equal(locationIds.filter(id => activityDefinitions[id].rewardClass === "leisure").length, 4);
+  assert.equal(activityDefinitions.bau.rewardPolicy, "none");
+  assert.equal(activityDefinitions.fortune.rewardPolicy, "guest-collectible");
+});
+
 test("each activity resolves to its own available scene artwork", () => {
   const art = locationIds.map(id => scenes[id].art);
   assert.equal(new Set(art).size, 14, "each of the 14 destinations has a distinct scene background");

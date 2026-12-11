@@ -107,6 +107,11 @@ export function mapRpcError(error: unknown): never {
   if (error instanceof ApiFault) throw error;
   const message = error instanceof Error ? error.message : "";
   if (message.includes("insufficient_balance")) throw new ApiFault("INSUFFICIENT_BALANCE", "Số dư không đủ.", 409);
+  if (message.includes("activity_not_completed")) throw new ApiFault("FORBIDDEN", "Máy chủ chưa xác nhận hoàn thành trò chơi.", 409);
+  if (message.includes("activity_session_invalid") || message.includes("activity_not_rewardable")) throw new ApiFault("FORBIDDEN", "Phiên chơi không hợp lệ hoặc đã hết hạn.", 409);
+  if (message.includes("activity_daily_cooldown") || message.includes("activity_reward_daily_limit")) throw new ApiFault("DAILY_LIMIT", "Bạn đã nhận thưởng hoạt động này hôm nay.", 429);
+  if (message.includes("fishing_window_missed")) throw new ApiFault("INVALID_INPUT", "Phao đã trôi qua. Hãy bắt đầu lượt câu mới.", 409);
+  if (message.includes("invalid_activity_event")) throw new ApiFault("INVALID_INPUT", "Bước chơi không hợp lệ.", 400);
   if (message.includes("daily_limit")) throw new ApiFault("DAILY_LIMIT", "Bạn đã đạt hạn mức hôm nay.", 429);
   if (message.includes("idempotency_conflict")) throw new ApiFault("IDEMPOTENCY_CONFLICT", "Khóa giao dịch đã được dùng cho yêu cầu khác.", 409);
   if (message.includes("rate_limited")) throw new ApiFault("RATE_LIMITED", "Bạn thao tác quá nhanh.", 429);

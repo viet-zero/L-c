@@ -19,10 +19,10 @@ const sceneProp: Record<Stop["id"], { atlas: "items" | "fish"; index: number }> 
   pet: { atlas: "items", index: 29 }, treasure: { atlas: "items", index: 25 },
 };
 
-export default function LocationScene({ stop, progress, update, phase, sound, draft, share, back, visit, message, shareFallback, online, claimDaily }: {
+export default function LocationScene({ stop, progress, update, phase, sound, draft, share, back, visit, message, shareFallback, online, ownerId, claimDaily, onRewardBalance }: {
   stop: Stop; progress: Progress; update: Dispatch<SetStateAction<Progress>>; phase: Phase; sound: boolean;
   draft: string; share: (text: string) => Promise<void>; back: () => void; visit: (stop: Stop) => void;
-  message: string; shareFallback: string; online?: boolean; claimDaily?: () => Promise<{claimed: boolean; balance: number}>;
+  message: string; shareFallback: string; online?: boolean; ownerId?: string | null; claimDaily?: () => Promise<{claimed: boolean; balance: number}>; onRewardBalance?: (balance: number) => void;
 }) {
   const config = sceneFor(stop.id);
   const [effect, setEffect] = useState<{ kind: Moment; count: number }>({ kind: "idle", count: 0 });
@@ -97,7 +97,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
       <div className="scene-interaction">
         <p className="scene-instruction">{stop.notes}</p>
         {stop.npc && <blockquote className="npc"><AtlasSprite atlas="npc" index={stop.id === "letters" ? 0 : stop.id === "market" ? 1 : stop.id === "pet" ? 6 : 5} label={stop.npc} /><b>{stop.npc}</b><p>“{stop.greeting}”</p></blockquote>}
-        <Activity online={online} claimDaily={claimDaily} stop={stop} state={progress} update={update} sound={sound} share={share}
+        <Activity online={online} ownerId={ownerId} claimDaily={claimDaily} onRewardBalance={onRewardBalance} stop={stop} state={progress} update={update} sound={sound} share={share}
           moment={kind => setEffect(current => ({ kind, count: current.count + 1 }))} travel={travel} draft={draft} />
         {stop.source && <a className="culture-source" href={stop.source} target="_blank" rel="noreferrer">Tìm hiểu phong tục ↗</a>}
         {shareFallback && <div className="share-fallback"><label className="field-label" htmlFor="scene-share-copy">Sao chép lời chúc bên dưới</label>
