@@ -1,0 +1,98 @@
+{
+  "at": "2026-12-11T06:17:20.461Z",
+  "previousFiles": 8,
+  "previousSqlUnchanged": true,
+  "note": "Original 006 had mixed CRLF/LF; Git checkout normalizes to CRLF. Original raw hashes still match the recorded apply manifest and normalized SQL equals current source. No previously applied SQL was edited.",
+  "files": [
+    {
+      "name": "202612090001_loc_foundation.sql",
+      "workingTreeSha256": "7feac4cd1cd4cea65ec12b58f8208da6c71f4ea45712eca9dbd9f698029a9a0c",
+      "gitBlobSha256": "973b2ba14825ece8662fd471804892c336d98581950ede5ec0afeeea6efa68b8",
+      "normalizedSha256": "973b2ba14825ece8662fd471804892c336d98581950ede5ec0afeeea6efa68b8",
+      "previousRecordedSha256": "7feac4cd1cd4cea65ec12b58f8208da6c71f4ea45712eca9dbd9f698029a9a0c",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612090002_wallet_auth_rewards.sql",
+      "workingTreeSha256": "65bdb37ef9d2979cd3752cb534795e69ee3de123b25f2e948d04ef67572885e2",
+      "gitBlobSha256": "6537dc5652037cef9c6f85f47bfa9e69361f92d5eb76ce57c72196644d4c1558",
+      "normalizedSha256": "6537dc5652037cef9c6f85f47bfa9e69361f92d5eb76ce57c72196644d4c1558",
+      "previousRecordedSha256": "65bdb37ef9d2979cd3752cb534795e69ee3de123b25f2e948d04ef67572885e2",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612090003_account_progress_inventory.sql",
+      "workingTreeSha256": "c0f07de1a658d99f698b4eb3804ec037a123d34935af5d28cb1117941cb3acfa",
+      "gitBlobSha256": "35d35ea01b5b7b338b9fff9a652da62aaf83186d6bab0659eef70c2cffda586f",
+      "normalizedSha256": "35d35ea01b5b7b338b9fff9a652da62aaf83186d6bab0659eef70c2cffda586f",
+      "previousRecordedSha256": "c0f07de1a658d99f698b4eb3804ec037a123d34935af5d28cb1117941cb3acfa",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612090004_guard_activity_reward_authority.sql",
+      "workingTreeSha256": "35efbfaf8916f336b668253084dd654618768c4fb1ce43e161d4e8a30777c34b",
+      "gitBlobSha256": "1ce764cac2a95810d17b8545ea2ce9039b4949c4b1eae18311b64296ce37ac74",
+      "normalizedSha256": "1ce764cac2a95810d17b8545ea2ce9039b4949c4b1eae18311b64296ce37ac74",
+      "previousRecordedSha256": "35efbfaf8916f336b668253084dd654618768c4fb1ce43e161d4e8a30777c34b",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612090005_social_shop_admin.sql",
+      "workingTreeSha256": "2d99cc359f480f8cc007d3998dcbd63176f116647d4e4b11f9393aed7c3ad764",
+      "gitBlobSha256": "86836dd133017d12469170169a0365870e55817f043bac0c7f5155ee517a60b9",
+      "normalizedSha256": "86836dd133017d12469170169a0365870e55817f043bac0c7f5155ee517a60b9",
+      "previousRecordedSha256": "2d99cc359f480f8cc007d3998dcbd63176f116647d4e4b11f9393aed7c3ad764",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612100001_shared_ai_limits.sql",
+      "workingTreeSha256": "a31bc3974c4764b6d5da4c3a641a3ae19c1893ce0cff02a0ac02b499b68f7376",
+      "gitBlobSha256": "4fec01747c01d621131e4492fc01e9696599456968dad902ca4a8ad72f68bac5",
+      "normalizedSha256": "4fec01747c01d621131e4492fc01e9696599456968dad902ca4a8ad72f68bac5",
+      "previousRecordedSha256": "a31bc3974c4764b6d5da4c3a641a3ae19c1893ce0cff02a0ac02b499b68f7376",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612100006_online_hardening.sql",
+      "workingTreeSha256": "5c2f0184e20a5081b61d4301a7e429e091756bf1fe716cd8079a3b230dc3633c",
+      "gitBlobSha256": "1ca55d6baf9eea6686757cb6b86efb261b152d7f45054b7325352fb1b9c4eddc",
+      "normalizedSha256": "1ca55d6baf9eea6686757cb6b86efb261b152d7f45054b7325352fb1b9c4eddc",
+      "previousRecordedSha256": "ec0f3fbac18158a5ad986a114d23805ca3626bea48ed0447f13fb28b3e9c436f",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612100007_rpc_security_and_volatility.sql",
+      "workingTreeSha256": "9bb032c396534c260cb6fcc511fa50c7aa861a4ce1c4e3308aff06629ee60e89",
+      "gitBlobSha256": "7907753ba1f16cb19c76796e7a0a195f2efee48136a5843afdae720e88bfbd3b",
+      "normalizedSha256": "7907753ba1f16cb19c76796e7a0a195f2efee48136a5843afdae720e88bfbd3b",
+      "previousRecordedSha256": "7907753ba1f16cb19c76796e7a0a195f2efee48136a5843afdae720e88bfbd3b",
+      "referenceMatchesRecorded": true,
+      "previousSqlUnchanged": true
+    },
+    {
+      "name": "202612110001_gameplay_reward_verifier.sql",
+      "workingTreeSha256": "80ca9be97f322d10f3cb75828d050858c915580703112fce248cb852b64b366b",
+      "gitBlobSha256": "8c20004e2b2119405ea280653afa84a4f91f34a16d4d0d56f229cd2c34dd8e65",
+      "normalizedSha256": "8c20004e2b2119405ea280653afa84a4f91f34a16d4d0d56f229cd2c34dd8e65"
+    },
+    {
+      "name": "202612110002_fortune_journal.sql",
+      "workingTreeSha256": "5b965de92f3e32d85be58fd788d29cbc3e9918ec937dde216812975167613d79",
+      "gitBlobSha256": "9da7f15f859ec8e0c8d2be2983bfab8041e06bdde7cd9a3db5b1dbdea58386f0",
+      "normalizedSha256": "9da7f15f859ec8e0c8d2be2983bfab8041e06bdde7cd9a3db5b1dbdea58386f0"
+    },
+    {
+      "name": "202612110003_owned_inventory_metadata.sql",
+      "workingTreeSha256": "77d56fb5a876b5afeaacfd338e87f511d01310db6957ebaf313838357aceb542",
+      "gitBlobSha256": "958c584c62f8b74530f76a8e603e491a338aba25e71cd03d8a53adf86d1401a6",
+      "normalizedSha256": "958c584c62f8b74530f76a8e603e491a338aba25e71cd03d8a53adf86d1401a6"
+    }
+  ]
+}

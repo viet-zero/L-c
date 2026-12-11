@@ -38,12 +38,34 @@ test("REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B i
   await page.getByRole("button",{name:"Sổ du xuân",exact:true}).click();assert.equal(await page.getByRole("dialog").getByText("Chữ đã xin",{exact:true}).count(),0,"Account B must not inherit A's letters");
   await page.screenshot({path:"docs/evidence/supabase-live/online-account-B-isolation-390.png",fullPage:true});
   await page.getByRole("dialog").getByRole("button",{name:"Đóng",exact:true}).click();
+  if(env.LOC_TEST_GAMEPLAY_UI==='1'){
+   stage="real market reward via UI";
+   await page.goto(origin+'/?scene=market');
+   await page.getByText('Phiên chơi đã sẵn sàng.',{exact:false}).waitFor();
+   const actions=['Lá dong','Gạo nếp','Nhân đậu và thịt','Gập lá','Buộc lạt'];
+   for(let i=0;i<actions.length;i++){
+    if(i===actions.length-1)await new Promise(done=>setTimeout(done,1100));
+    const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/activity/action'&&r.status()===200);
+    const settlement=i===actions.length-1?page.waitForResponse(r=>new URL(r.url()).pathname==='/api/activity/finish'&&r.status()===200):null;
+    await page.getByRole('button',{name:actions[i],exact:true}).click();
+    assert.equal((await(await response).json()).accepted,true);
+    if(settlement){const receipt=await(await settlement).json();assert.equal(receipt.reward,5);assert.equal(receipt.balance,b.wallet.balance+5);await page.getByText('Máy chủ đã cộng 5 Xu Lộc',{exact:false}).waitFor();}
+    else await page.getByText('Bước '+(i+2)+'/5',{exact:false}).waitFor();
+   }
+   await page.screenshot({path:'docs/evidence/wave4a/online-reward-market-B-390.png',fullPage:true});
+  }
   stage="live community and shop";const catalogResponse=page.waitForResponse(r=>new URL(r.url()).pathname==="/api/shop/catalog"&&r.status()===200);
   await page.goto(origin+"/community");const catalog=await(await catalogResponse).json();assert.equal(catalog.items.length,4);
   await page.getByRole("button",{name:"Cửa hàng",exact:true}).click();await page.getByRole("heading",{name:"Danh mục vật phẩm",exact:true}).waitFor();
   await page.getByText(catalog.items[0].display_name,{exact:true}).waitFor();assert.equal(await page.getByRole("button",{name:"Mua",exact:true}).count(),4);
   await page.screenshot({path:"docs/evidence/supabase-live/online-shop-390.png",fullPage:true});
-  assert.deepEqual(errors,[]);writeFileSync("docs/evidence/supabase-live/browser-verification.json",JSON.stringify({origin,status:"PASS",accounts:[{label:"A",publicId:a.profile.publicId},{label:"B",publicId:b.profile.publicId}],guestRestored:true,accountIsolation:true,realCatalogItems:catalog.items.length,qrRendered:true,historyRendered:true,emailDeliveryTested:false,runtimeErrors:errors},null,2)+"\n");
+  if(env.LOC_TEST_GAMEPLAY_UI==='1'){
+   stage="owned reward inventory label";
+   await page.getByRole('button',{name:'Không gian',exact:true}).click();
+   await page.getByText('Bánh chưng khéo tay × 1',{exact:true}).waitFor();
+   await page.screenshot({path:'docs/evidence/wave4a/online-inventory-B-390.png',fullPage:true});
+  }
+  assert.deepEqual(errors,[]);writeFileSync("docs/evidence/supabase-live/browser-verification.json",JSON.stringify({origin,status:"PASS",accounts:[{label:"A",publicId:a.profile.publicId},{label:"B",publicId:b.profile.publicId}],guestRestored:true,accountIsolation:true,realCatalogItems:catalog.items.length,qrRendered:true,historyRendered:true,gameplayUiTested:env.LOC_TEST_GAMEPLAY_UI==='1',ownedCollectibleLabelTested:env.LOC_TEST_GAMEPLAY_UI==='1',emailDeliveryTested:false,runtimeErrors:errors},null,2)+"\n");
  }catch{throw new Error("Real browser check failed at "+stage+"; private request details omitted");}
  finally{await browser.close();}
 });

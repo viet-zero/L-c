@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-11T06:19:22.654Z",
+  "runtimeSource": "6364b5ba16d24188f332e48452d171bcbf08d24e",
+  "checks": {
+    "lint": 0,
+    "typecheck": 0,
+    "test": 0,
+    "test:db": 0,
+    "build": 0,
+    "security:bundle": 0,
+    "test:e2e": 0
+  },
+  "unitTests": 42,
+  "sqlSuites": 5,
+  "guestActivities": 14,
+  "mapSkins": 2,
+  "physicalDeviceTested": false,
+  "cloudMigrationsApplied": 11,
+  "locTablesRls": 28,
+  "onlineAfterDeploy": "pending"
+}

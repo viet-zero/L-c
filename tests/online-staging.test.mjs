@@ -83,7 +83,7 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
     if(invite) await json(b,"/api/friends/accept",{requestId:invite.id});
     assert.ok((await json(a,"/api/friends")).friends.some(friend=>friend.id===sb.profile.id));
   }
-  assert.equal((await send(a,"/api/rewards/claim",{activityId:"market",nonce:crypto.randomUUID()})).status(),503);
+  assert.equal((await send(a,"/api/rewards/claim",{activityId:"market",nonce:crypto.randomUUID()})).status(),409);
   const nonAdmin=await json(b,"/api/admin/session"); assert.equal(nonAdmin.isAdmin,false,"Test account B must remain non-admin");
   assert.equal((await send(b,"/api/admin/content")).status(),403);
   const refreshed=await request.newContext({...options,storageState:{cookies:state.cookies.filter(cookie=>cookie.name!=="loc-access"),origins:state.origins}});
