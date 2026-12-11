@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   try {
     requireSameOrigin(request);
     const body = await parseJson<{ activityId?: unknown }>(request);
-    if (typeof body.activityId !== "string" || !Object.hasOwn(activityDefinitions, body.activityId)) throw new ApiFault("INVALID_INPUT", "Hoạt động không hợp lệ.");
+    if (typeof body.activityId !== "string" || activityDefinitions[body.activityId as keyof typeof activityDefinitions]?.rewardPolicy !== "skill-xu") throw new ApiFault("INVALID_INPUT", "Hoạt động này không có thưởng Xu trực tuyến.");
     const { accessToken } = await requireUser();
     const result = await rpc<Nonce[]>("loc_begin_activity", accessToken, { activity: body.activityId });
     if (!result[0]) throw new ApiFault("INTERNAL", "Chưa tạo được phiên hoạt động.", 500);

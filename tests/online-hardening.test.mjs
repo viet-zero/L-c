@@ -13,7 +13,9 @@ test("complete migration chain: private wishes, revocable admin, valid publishin
   const code=(await run("select public_id from loc_profiles where id=$1",[a])).rows[0].public_id;
   const unguarded=(await run("select relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and relkind='r' and relname like 'loc_%' and not relrowsecurity")).rows;
   assert.deepEqual(unguarded,[]);
-  assert.equal((await run("select has_function_privilege('authenticated','loc_claim_activity_reward(text,uuid)','execute') allowed")).rows[0].allowed,false);
+  assert.equal((await run("select has_function_privilege('authenticated','loc_claim_activity_reward(text,uuid)','execute') allowed")).rows[0].allowed,true);
+  assert.equal((await run("select has_function_privilege('anon','loc_claim_activity_reward(text,uuid)','execute') allowed")).rows[0].allowed,false);
+  assert.equal((await run("select has_function_privilege('service_role','loc_claim_activity_reward(text,uuid)','execute') allowed")).rows[0].allowed,false);
   await role(a); await run("update loc_profiles set public_space_enabled=true,allow_friend_visits=false where id=$1",[a]);
   await run("select loc_sync_progress($1::jsonb)",[JSON.stringify({wishes:[{text:"Private",visibility:"private"},{text:"Legacy"},{text:"Shared",visibility:"public"}]})]);
   await db.exec("reset role; set role anon; set request.jwt.claim.sub to ''");

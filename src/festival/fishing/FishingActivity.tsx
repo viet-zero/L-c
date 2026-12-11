@@ -8,10 +8,12 @@ import AtlasSprite from "../AtlasSprite";
 import { fishCatalog } from "./catalog";
 import { initialFishingState, transitionFishing, type FishingEvent } from "./model";
 import { commitFishCatch, type FishInventoryAdapter } from "./inventory-adapter";
+import type { ServerActionResult } from "../useServerReward";
 
-export default function FishingActivity({ update, share, sound, moment, travel }: {
+export default function FishingActivity({ update, share, sound, moment, travel, online, submitRewardEvent, restartRewardSession }: {
   update: Dispatch<SetStateAction<Progress>>; share: (text: string) => Promise<void>;
   sound: boolean; moment: (value: Moment) => void; travel: (id: string) => void;
+  online?: boolean; submitRewardEvent?: (action: string) => Promise<ServerActionResult>; restartRewardSession?: () => Promise<void>;
 }) {
   const [state, setState] = useState(initialFishingState);
   const live = useRef(state);
@@ -21,21 +23,23 @@ export default function FishingActivity({ update, share, sound, moment, travel }
   const session = useRef("");
   const committed = useRef(new Set<string>());
   const startY = useRef<number | null>(null);
+  const serverWait = useRef(0);
+  const rolling = useRef(false);
   function send(event: FishingEvent) {
     live.current = transitionFishing(live.current, event);
     setState(live.current);
   }
   useEffect(() => {
     const phase = state.phase;
-    const delay = phase === "cast" ? 250 : phase === "wait" ? 900 + Math.random() * 1200 : phase === "bite" ? 3200 : null;
+    const delay = phase === "cast" ? 250 : phase === "wait" ? (online && serverWait.current ? serverWait.current + 250 : 900 + Math.random() * 1200) : phase === "bite" ? 3200 : null;
     if (delay === null) return;
     const timer = setTimeout(() => {
       if (phase === "cast") send({ type: "CAST_COMPLETE" });
       if (phase === "wait") { send({ type: "BITE" }); moment("bite"); playSfx("fish", sound); }
-      if (phase === "bite") { send({ type: "MISS" }); moment("idle"); }
+      if (phase === "bite") { send({ type: "MISS" }); moment("idle"); serverWait.current = 0; if (online) void restartRewardSession?.(); }
     }, delay);
     return () => clearTimeout(timer);
-  }, [state.phase, sound]);
+  }, [state.phase, sound, online]);
   const fish = fishCatalog.find(item => item.id === state.result?.id);
   const inventory: FishInventoryAdapter = {
     async addFish({ fishId, idempotencyKey }) {
@@ -48,19 +52,34 @@ export default function FishingActivity({ update, share, sound, moment, travel }
     },
     async sendFish() { throw new Error("Gửi cá trực tuyến chưa được kết nối."); },
   };
-  function interact() {
+  async function interact() {
+    if (rolling.current) return;
     const current = live.current;
     if (current.phase === "bite") {
+      if (online && submitRewardEvent) {
+        rolling.current = true;
+        const outcome = await submitRewardEvent("reel");
+        rolling.current = false;
+        if (!outcome.accepted) { setError("Phao đã trôi qua hoặc máy chủ chưa xác nhận lượt kéo. Hãy câu lại."); send({ type: "MISS" }); moment("idle"); serverWait.current = 0; await restartRewardSession?.(); return; }
+      }
       const caught = fishCatalog[Math.floor(Math.random() * fishCatalog.length)];
       send({ type: "REEL" });
       send({ type: "CAUGHT", fish: { id: caught.id, itemId: caught.id, message: caught.description } });
       update(p => ({ ...p, fishBlessing: caught.description }));
       moment("caught"); playSfx("fish", sound);
     } else if (current.phase === "wait" || current.phase === "cast") {
-      send({ type: "MISS" }); moment("idle");
+      send({ type: "MISS" }); moment("idle"); serverWait.current = 0;
+      if (online) await restartRewardSession?.();
     } else if (current.phase === "idle" || (current.phase === "result" && (!current.result || current.rewardCommitted))) {
       session.current ||= crypto.randomUUID();
       selected.current = false; setChoice(""); setError("");
+      if (online && submitRewardEvent) {
+        rolling.current = true;
+        const outcome = await submitRewardEvent("cast");
+        rolling.current = false;
+        if (!outcome.accepted) { setError("Máy chủ chưa mở được lượt câu. Thử lại sau."); return; }
+        serverWait.current = outcome.waitMs ?? 0;
+      }
       send({ type: "CANCEL" }); send({ type: "CAST" }); moment("cast");
     }
   }

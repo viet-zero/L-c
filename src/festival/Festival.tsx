@@ -392,7 +392,9 @@ export default function Festival() {
     </main>
     <footer className="site-footer"><span>✿ &nbsp; LỘC</span><span>Vạn Giới Khai Xuân · Tết Việt 2027</span><button onClick={() => open({ kind: "settings" })}>Tùy chọn</button></footer>
     </div>
-    {destination && <LocationScene online={Boolean(onlineProfile)} claimDaily={claimOnlineDaily} key={destination.id} stop={destination} progress={progress} update={setProgress}
+    {destination && <LocationScene online={Boolean(onlineProfile)} ownerId={onlineProfile?.id ?? null} claimDaily={claimOnlineDaily}
+      onRewardBalance={balance => { if (onlineProfile?.id && identity.current === onlineProfile.id) setOnlineBalance(balance); }}
+      key={`${destination.id}:${onlineProfile?.id ?? "guest"}`} stop={destination} progress={progress} update={setProgress}
       phase={phase} sound={sound} draft={draft} share={share} back={closeScene} visit={visit} message={toast} shareFallback={shareFallback} />}
 
     <dialog ref={dialog} className="activity-dialog" aria-labelledby="dialog-title"

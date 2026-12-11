@@ -9,6 +9,7 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
   const [requestKey,guestKey,shopKey,giftKey] = [11,12,13,14].map(n=>`20000000-0000-0000-0000-${String(n).padStart(12,"0")}`);
   const run = (sql,params=[]) => db.query(sql,params);
   const assume = id => db.exec(`reset role; set role authenticated; set request.jwt.claim.sub to '${id}'`);
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
   try {
     await db.exec(`create role authenticated; create role anon; create role service_role bypassrls; create schema auth;
       create table auth.users(id uuid primary key,raw_user_meta_data jsonb not null default '{}'::jsonb);
@@ -60,12 +61,15 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     await assume(a);
     await assert.rejects(run("select * from loc_ai_rate_limits"),/permission denied/);
     const claim=(await run("select * from loc_begin_activity('market')")).rows[0];
-    await assert.rejects(run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce]),/permission denied/);
-    await db.exec("reset role; set role service_role");
-    const reward1=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
-    const reward2=Number((await run("select loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0].loc_claim_activity_reward);
-    assert.equal(reward1,reward2);
-    await assume(a);
+    await assert.rejects(run("select * from loc_claim_activity_reward('market',$1)",[claim.activity_nonce]),/activity_not_completed/);
+    for (const [index,action] of ["leaves","rice","filling","fold","tie"].entries()) {
+      if (index === 4) await delay(1050);
+      const event=await run("select * from loc_submit_activity_event('market',$1,$2,$3)",[claim.activity_nonce,crypto.randomUUID(),action]);
+      assert.equal(event.rows[0].accepted,true);
+    }
+    const reward1=(await run("select * from loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0];
+    const reward2=(await run("select * from loc_claim_activity_reward('market',$1)",[claim.activity_nonce])).rows[0];
+    assert.equal(reward1.reward,5); assert.equal(reward2.replayed,true); assert.equal(reward1.item_id,"reward-banh-chung");
     assert.equal(Number((await run("select count(*) from loc_activity_rewards where player_id=$1",[a])).rows[0].count),1);
     await assume(a);
     const envelope1=(await run("select * from loc_claim_envelope_result()")).rows[0];
@@ -91,5 +95,11 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     assert.equal(Number((await run("select balance from loc_wallets where player_id=$1",[c])).rows[0].balance),20);
     await db.exec("reset role; set role anon");
     await assert.rejects(run("select * from loc_wallets"),/permission denied/);
+    await db.exec("reset role; set role authenticated; set request.jwt.claim.sub to '"+a+"'");
+    await run("insert into loc_fortune_journal(player_id,entry_id,title,category,detail,favorite,created_at) values($1,'tarot-spread-1','Trải ba lá','Tarot','Gợi ý',true,now())",[a]);
+    assert.equal((await run("select entry_id from loc_fortune_journal")).rows[0].entry_id,"tarot-spread-1");
+    await db.exec("reset role; set role authenticated; set request.jwt.claim.sub to '"+b+"'");
+    assert.equal((await run("select * from loc_fortune_journal")).rows.length,0);
+    await assert.rejects(run("insert into loc_fortune_journal(player_id,entry_id,title,category,detail,created_at) values($1,'other','T','C','D',now())",[a]),/row-level security/);
   } finally { await db.close(); }
 });

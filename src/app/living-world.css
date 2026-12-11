@@ -133,6 +133,13 @@ html:has(.location-scene) { overflow: hidden; }
   padding: 8px 11px; min-height: 42px; text-align: left; justify-self: start; white-space: nowrap;
 }
 .scene-return span { color: #f5d699; padding-right: 3px; }
+.server-reward { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; padding: 10px 12px; border: 1px solid #e3ccab; border-radius: 9px; background: #fff8e9; color: #604138; font-size: 12px; }
+.server-reward-success { border-color: #82a48a; background: #edf6e9; color: #315842; }
+.server-reward-error { border-color: #d69c82; background: #fff1e8; color: #7b352f; }
+.server-reward-pending { border-color: #d3ad62; background: #fff6dc; }
+.server-reward button { min-height: 40px; }
+@keyframes xu-reward-arrive { 0% { opacity: .45; transform: translateY(5px) scale(.97); } 65% { opacity: 1; transform: translateY(-2px) scale(1.015); } 100% { transform: translateY(0) scale(1); } }
+.server-reward-success { animation: xu-reward-arrive .42s ease-out both; }
 .scene-brand { font: 700 21px var(--serif); letter-spacing: .1em; }
 .scene-location { justify-self: end; text-align: right; font-size: 11px; }
 .scene-field {
