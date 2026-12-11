@@ -92,3 +92,22 @@ Evidence tự ghi `storageObjectsBackedUp=false`, `supabaseServicesRestored=fals
 - [ ] Ghi video/ảnh, Safari console nếu truy cập được, lỗi runtime, thời gian tải và pass/fail cho từng bước.
 
 **Phát hành:** không đề xuất cho đến khi các P1 đóng, Tab B chốt, full suite chạy trên commit sạch, staging SHA xác minh, luồng email/admin/reward được nghiệm thu và checklist thiết bị thật được hoàn thành. Không đánh dấu mobile pass từ giả lập.
+
+## Cập nhật trạng thái sau tích hợp Wave4A — 2026-12-11
+
+Phần audit ban đầu ở trên là snapshot lịch sử tại `70967842abc2e784a6db31bf54a7cda421601b3a`. Sau đó Wave4A tiến đến `6364b5b` (`docs(wave4b): record implementation handoff`). Phần này là cập nhật trạng thái đọc được sau đó; nó **không** phải kết quả chạy full Wave4D.
+
+- `f24b31e` đã commit `scripts/db-recovery-rehearsal.mjs` cùng `docs/evidence/wave4a/db-recovery-verification.json`, test log và acceptance gates. Vì vậy điểm “evidence/script còn uncommitted” ở snapshot 709 đã được giải quyết. Recovery proof hiện hành ghi PASS, 65 bảng nguồn, 26 bảng LOC, 8 migration; fingerprint và catalog match. Giới hạn full Supabase DR vẫn còn: không backup/restore object storage hay các Supabase services.
+- Tab B đã bàn giao commits gốc `948d327` (server-authoritative gameplay reward verifier) và `de7c8ab` (handoff). Trong Wave4A integration hiện quan sát được commit tương ứng `4e4fb8d` cho verifier và `6364b5b` ghi nhận handoff. Trạng thái 503 trong Wave2 handoff là lịch sử; **không** kết luận verifier hiện vẫn thiếu. D chưa xác minh API/DB verifier trên deployment staging mới.
+- Wave4B handoff ghi các test isolated trên branch B (typecheck, lint, unit, DB, build); D không rerun các suite. Theo yêu cầu điều phối, D không chạy thêm full build/E2E; browser acceptance chính thức thuộc Lead sau khi deploy.
+- Admin target đã được chỉ định bằng email nhưng tài khoản Auth chưa tồn tại. Không gắn blocker là “chưa chỉ định admin”; positive admin flow sẽ chờ account được tạo/xác nhận. D không cấp quyền.
+- Brevo SMTP đang do user cấu hình; signup confirmation và password recovery email vẫn chưa được nghiệm thu.
+- Lead có runner Vercel CLI dùng bypass tạm và thu hồi trong `finally`, nên D không yêu cầu user đăng nhập hay thêm credential. Lượt browser D trước đó chỉ xác nhận URL đang qua Vercel Authentication, sau đó đã dừng theo chỉ đạo; không dùng profile cá nhân, không tạo bypass và không thực hiện mutation.
+- Baseline deployment vẫn cần Lead xác minh deployment SHA/READY sau tích hợp. Historical Wave2 evidence ngày 10/12 không chứng minh các commit 4A/4B mới đã được deploy hoặc pass.
+
+### Điều chỉnh phân loại blocker
+
+- Bỏ nhận định cũ rằng gameplay verifier còn thiếu; code đã được tích hợp theo commit mới, còn kiểm tra staging sau deploy chưa có trong Wave4D evidence này.
+- Bỏ “thiếu chỉ định admin” làm blocker; email đã được chỉ định. Ghi đúng trạng thái: account chưa tồn tại, nên live positive admin flow đang chờ account/SMTP.
+- Các P1 release gates còn lại: deployment SHA + real browser online acceptance chưa có bằng chứng mới; email verify/recovery đang chờ SMTP; kiểm thử iPhone/Android thật chưa làm; và full Supabase services/object-storage disaster recovery chưa diễn tập. Do đó **NOT READY** cho đến khi Lead cập nhật release record bằng kết quả chính thức.
+- D không tuyên bố full E2E, live admin, email, thiết bị vật lý hoặc full service DR đã pass.
