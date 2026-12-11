@@ -5,7 +5,7 @@
 - Branch: `codex/wave4b-gameplay-rewards`
 - Worktree: `C:\Users\MyLaptop\.codex\worktrees\wave4b\app_tet`
 - Base: `a21c206b331422a53c28b42f20ad5d59ea77d9b9` (`loc/wave2-online`)
-- Implementation commit: recorded after commit (see the handoff revision below).
+- Implementation commit: `948d3277304814fd42fac57b4efb42b17b4523f9`.
 - No cloud migration was applied and no deployment/Auth/SMTP configuration was changed.
 
 ## Gameplay and reward policy
