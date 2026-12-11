@@ -13,7 +13,17 @@ test("REAL staging: two accounts, concurrent transfer replay, daily claim, guest
  const options={baseURL:origin,extraHTTPHeaders:{Origin:origin,...(env.LOC_TEST_PROTECTION_BYPASS?{"x-vercel-protection-bypass":env.LOC_TEST_PROTECTION_BYPASS}:{})}};
  const a=await request.newContext(options),b=await request.newContext(options),anonymous=await request.newContext(options);
  const send=async(context,path,body)=>{
-  try { return body===undefined ? await context.get(path,{maxRedirects:0}) : await context.post(path,{data:body,maxRedirects:0}); }
+  try {
+   for(let attempt=0;attempt<8;attempt++){
+    const result=body===undefined?await context.get(path,{maxRedirects:0}):await context.post(path,{data:body,maxRedirects:0});
+    const location=result.headers().location;
+    const target=location?new URL(location,origin):null;
+    // A Vercel SSO challenge is issued before the function executes. Retry only this transient protection response.
+    if(result.status()===302&&target?.hostname==='vercel.com'&&target.pathname==='/sso-api'&&attempt<7){await new Promise(done=>setTimeout(done,750));continue;}
+    if(result.status()===302)console.error(JSON.stringify({event:'test.redirect',path,status:result.status(),redirectHost:target?.hostname,redirectPath:target?.pathname,bypassConfigured:Boolean(env.LOC_TEST_PROTECTION_BYPASS)}));
+    return result;
+   }
+  }
   catch { throw new Error("Staging transport failed at "+path+"; request credentials omitted"); }
  };
  const json=async(context,path,body)=>{

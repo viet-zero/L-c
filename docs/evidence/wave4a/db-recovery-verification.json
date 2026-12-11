@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-11T06:09:38.153Z",
+  "at": "2026-12-11T06:45:18.050Z",
   "sourceRef": "btglolctzfhcuaaqugfj",
   "applicationRowsWrittenOnSource": false,
   "shortLivedCliLoginInitialized": true,
   "restoreDestination": "fresh native PostgreSQL 17.12 on 127.0.0.1",
-  "privateBackupPath": "test-results/db-recovery/fe9a65fe-acfe-4e24-b85a-a3e47f6711d2",
+  "privateBackupPath": "test-results/db-recovery/25a9c68e-66b1-4115-9fce-8030b87b8b6e",
   "scopes": [
     "public",
     "auth",
@@ -13,7 +13,7 @@
   ],
   "storageObjectsBackedUp": false,
   "supabaseServicesRestored": false,
-  "sourceTableCount": 65,
+  "sourceTableCount": 67,
   "sourceFingerprints": [
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -41,9 +41,9 @@
       "rows": 0
     },
     {
-      "md5": "f0c9ab030370835f8c0c16a4bae36af4",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.mfa_amr_claims",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -91,9 +91,9 @@
       "rows": 0
     },
     {
-      "md5": "c80476f67f1ed781a241b7d691a94840",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.refresh_tokens",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -121,9 +121,9 @@
       "rows": 0
     },
     {
-      "md5": "3f0f4e7994a18e79d54c4fd4295cbebd",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.sessions",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -136,7 +136,7 @@
       "rows": 0
     },
     {
-      "md5": "0e350074756c09c3fc1aea98e9726281",
+      "md5": "31eb195dde7363f9862e42167bead266",
       "name": "auth.users",
       "rows": 2
     },
@@ -151,14 +151,19 @@
       "rows": 0
     },
     {
-      "md5": "d41d8cd98f00b204e9800998ecf8427e",
-      "name": "public.loc_activity_nonces",
-      "rows": 0
+      "md5": "4ad054390b3083138a88d7b3af66000e",
+      "name": "public.loc_activity_events",
+      "rows": 29
     },
     {
-      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "md5": "a3aee7629f65189c3197cd9edf25dec8",
+      "name": "public.loc_activity_nonces",
+      "rows": 7
+    },
+    {
+      "md5": "5fa752b7aa76c0defac55446268960d7",
       "name": "public.loc_activity_rewards",
-      "rows": 0
+      "rows": 7
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -181,14 +186,19 @@
       "rows": 0
     },
     {
-      "md5": "6edb5009766f2440be42066b353dfebd",
+      "md5": "5d59b9e6191aa85376a5dbc27876299b",
       "name": "public.loc_audit_events",
-      "rows": 9
+      "rows": 22
     },
     {
-      "md5": "4da98e18f2b11470acaca061f2ee1c27",
+      "md5": "3e3f6a207a394d24db7308d531ccefe9",
       "name": "public.loc_daily_envelopes",
-      "rows": 1
+      "rows": 2
+    },
+    {
+      "md5": "d17ac0d61ac93536a927cda35b34f8bc",
+      "name": "public.loc_fortune_journal",
+      "rows": 2
     },
     {
       "md5": "8385ad7f6a77cbe4ba854f3d39535ccf",
@@ -206,29 +216,29 @@
       "rows": 1
     },
     {
-      "md5": "35a5d2839421f173d8549251fd508527",
+      "md5": "4408bc1d4235bd43517bb51ea2fff3f3",
       "name": "public.loc_guest_imports",
-      "rows": 4
+      "rows": 7
     },
     {
-      "md5": "20e54dca3a09159f9c1b3611c72545be",
+      "md5": "018974d82f17b1a8c9b8bf8ede078e74",
       "name": "public.loc_inventory",
-      "rows": 2
+      "rows": 9
     },
     {
-      "md5": "64ca352e2aa3b4f3ab3ba335dd23be7a",
+      "md5": "9de8f2fa4db5165d0d7debbd2bb6241c",
       "name": "public.loc_item_catalog",
-      "rows": 4
+      "rows": 10
     },
     {
-      "md5": "31d88fbd67302043ca323a61aec8f558",
+      "md5": "72fe5b6fa6bbb8be8c0a5177b1f96a4b",
       "name": "public.loc_item_gifts",
-      "rows": 2
+      "rows": 3
     },
     {
-      "md5": "f7718e5f9a0d54555958c8f2ce7771f3",
+      "md5": "b452f1bb09e2b1f8854ad61abd7ecb3b",
       "name": "public.loc_ledger",
-      "rows": 21
+      "rows": 40
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -236,9 +246,9 @@
       "rows": 0
     },
     {
-      "md5": "e555f2e7d755b40730b0312765641b22",
+      "md5": "3bf1ad49374db9fecf3c8c7d4e9207b7",
       "name": "public.loc_notification_outbox",
-      "rows": 13
+      "rows": 27
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -251,14 +261,14 @@
       "rows": 2
     },
     {
-      "md5": "4dd9a037ba60836e1cd643996b6e204c",
+      "md5": "c8401d9e1c7fb4bb3fa17e8092f51ac0",
       "name": "public.loc_progress",
-      "rows": 1
+      "rows": 2
     },
     {
-      "md5": "bcd9da1049c917b1ecb8f80ab3e91e1b",
+      "md5": "d5549fc9e49fb860f1079dd70b3da836",
       "name": "public.loc_shop_orders",
-      "rows": 2
+      "rows": 3
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -266,9 +276,9 @@
       "rows": 0
     },
     {
-      "md5": "5a3c0f3aa4eaee956e6104fcf1f36782",
+      "md5": "60e91626601e23e15d816c1a0c8cbac4",
       "name": "public.loc_transfers",
-      "rows": 8
+      "rows": 13
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -276,7 +286,7 @@
       "rows": 0
     },
     {
-      "md5": "efac3aa9747a9dbc55dacf21143a50fa",
+      "md5": "d2180454e7f58669ae48ae95481b4902",
       "name": "public.loc_wallets",
       "rows": 2
     },
@@ -331,9 +341,9 @@
       "rows": 0
     },
     {
-      "md5": "5781eaa1289b50221709f2e5114521b9",
+      "md5": "a105685b03676d70a4a167c563e3d9ff",
       "name": "supabase_migrations.schema_migrations",
-      "rows": 8
+      "rows": 11
     },
     {
       "md5": "2e1c720a5ace201475c3596f44a77356",
@@ -341,7 +351,7 @@
       "rows": 1
     }
   ],
-  "encryptedBackupSha256": "5d6b8330940ebb49979f701abdc25e3e985e190576f55c2c81abc2ee548aa491",
+  "encryptedBackupSha256": "554980cdf719d99d8368c4bbc348809301c7e034000a15f49714266d3a736b63",
   "encryptedWith": "AES-256-GCM + Windows DPAPI CurrentUser; private directory ACL",
   "restoredFingerprints": [
     {
@@ -370,9 +380,9 @@
       "rows": 0
     },
     {
-      "md5": "f0c9ab030370835f8c0c16a4bae36af4",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.mfa_amr_claims",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -420,9 +430,9 @@
       "rows": 0
     },
     {
-      "md5": "c80476f67f1ed781a241b7d691a94840",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.refresh_tokens",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -450,9 +460,9 @@
       "rows": 0
     },
     {
-      "md5": "3f0f4e7994a18e79d54c4fd4295cbebd",
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
       "name": "auth.sessions",
-      "rows": 1
+      "rows": 0
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -465,7 +475,7 @@
       "rows": 0
     },
     {
-      "md5": "0e350074756c09c3fc1aea98e9726281",
+      "md5": "31eb195dde7363f9862e42167bead266",
       "name": "auth.users",
       "rows": 2
     },
@@ -480,14 +490,19 @@
       "rows": 0
     },
     {
-      "md5": "d41d8cd98f00b204e9800998ecf8427e",
-      "name": "public.loc_activity_nonces",
-      "rows": 0
+      "md5": "4ad054390b3083138a88d7b3af66000e",
+      "name": "public.loc_activity_events",
+      "rows": 29
     },
     {
-      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "md5": "a3aee7629f65189c3197cd9edf25dec8",
+      "name": "public.loc_activity_nonces",
+      "rows": 7
+    },
+    {
+      "md5": "5fa752b7aa76c0defac55446268960d7",
       "name": "public.loc_activity_rewards",
-      "rows": 0
+      "rows": 7
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -510,14 +525,19 @@
       "rows": 0
     },
     {
-      "md5": "6edb5009766f2440be42066b353dfebd",
+      "md5": "5d59b9e6191aa85376a5dbc27876299b",
       "name": "public.loc_audit_events",
-      "rows": 9
+      "rows": 22
     },
     {
-      "md5": "4da98e18f2b11470acaca061f2ee1c27",
+      "md5": "3e3f6a207a394d24db7308d531ccefe9",
       "name": "public.loc_daily_envelopes",
-      "rows": 1
+      "rows": 2
+    },
+    {
+      "md5": "d17ac0d61ac93536a927cda35b34f8bc",
+      "name": "public.loc_fortune_journal",
+      "rows": 2
     },
     {
       "md5": "8385ad7f6a77cbe4ba854f3d39535ccf",
@@ -535,29 +555,29 @@
       "rows": 1
     },
     {
-      "md5": "35a5d2839421f173d8549251fd508527",
+      "md5": "4408bc1d4235bd43517bb51ea2fff3f3",
       "name": "public.loc_guest_imports",
-      "rows": 4
+      "rows": 7
     },
     {
-      "md5": "20e54dca3a09159f9c1b3611c72545be",
+      "md5": "018974d82f17b1a8c9b8bf8ede078e74",
       "name": "public.loc_inventory",
-      "rows": 2
+      "rows": 9
     },
     {
-      "md5": "64ca352e2aa3b4f3ab3ba335dd23be7a",
+      "md5": "9de8f2fa4db5165d0d7debbd2bb6241c",
       "name": "public.loc_item_catalog",
-      "rows": 4
+      "rows": 10
     },
     {
-      "md5": "31d88fbd67302043ca323a61aec8f558",
+      "md5": "72fe5b6fa6bbb8be8c0a5177b1f96a4b",
       "name": "public.loc_item_gifts",
-      "rows": 2
+      "rows": 3
     },
     {
-      "md5": "f7718e5f9a0d54555958c8f2ce7771f3",
+      "md5": "b452f1bb09e2b1f8854ad61abd7ecb3b",
       "name": "public.loc_ledger",
-      "rows": 21
+      "rows": 40
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -565,9 +585,9 @@
       "rows": 0
     },
     {
-      "md5": "e555f2e7d755b40730b0312765641b22",
+      "md5": "3bf1ad49374db9fecf3c8c7d4e9207b7",
       "name": "public.loc_notification_outbox",
-      "rows": 13
+      "rows": 27
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -580,14 +600,14 @@
       "rows": 2
     },
     {
-      "md5": "4dd9a037ba60836e1cd643996b6e204c",
+      "md5": "c8401d9e1c7fb4bb3fa17e8092f51ac0",
       "name": "public.loc_progress",
-      "rows": 1
+      "rows": 2
     },
     {
-      "md5": "bcd9da1049c917b1ecb8f80ab3e91e1b",
+      "md5": "d5549fc9e49fb860f1079dd70b3da836",
       "name": "public.loc_shop_orders",
-      "rows": 2
+      "rows": 3
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -595,9 +615,9 @@
       "rows": 0
     },
     {
-      "md5": "5a3c0f3aa4eaee956e6104fcf1f36782",
+      "md5": "60e91626601e23e15d816c1a0c8cbac4",
       "name": "public.loc_transfers",
-      "rows": 8
+      "rows": 13
     },
     {
       "md5": "d41d8cd98f00b204e9800998ecf8427e",
@@ -605,7 +625,7 @@
       "rows": 0
     },
     {
-      "md5": "efac3aa9747a9dbc55dacf21143a50fa",
+      "md5": "d2180454e7f58669ae48ae95481b4902",
       "name": "public.loc_wallets",
       "rows": 2
     },
@@ -660,9 +680,9 @@
       "rows": 0
     },
     {
-      "md5": "5781eaa1289b50221709f2e5114521b9",
+      "md5": "a105685b03676d70a4a167c563e3d9ff",
       "name": "supabase_migrations.schema_migrations",
-      "rows": 8
+      "rows": 11
     },
     {
       "md5": "2e1c720a5ace201475c3596f44a77356",
@@ -688,9 +708,9 @@
   },
   "status": "PASS",
   "allRowFingerprintsMatched": true,
-  "restoredLocTables": 26,
+  "restoredLocTables": 28,
   "allLocTablesRls": true,
-  "restoredMigrations": 8,
+  "restoredMigrations": 11,
   "sourceSnapshotConsistent": true,
   "archivePlaintextRemoved": true,
   "databaseDeleted": false,

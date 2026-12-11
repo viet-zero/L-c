@@ -2,7 +2,7 @@
 > loc-van-gioi-khai-xuan@0.2.0 test:e2e
 > node scripts/loc-run.mjs e2e
 
-✔ Edge: complete 14 guest activities, keep progress across skins and reload offline (66104.5702ms)
+✔ Edge: complete 14 guest activities, keep progress across skins and reload offline (59907.3586ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 66451.9508
+ℹ duration_ms 60253.8348

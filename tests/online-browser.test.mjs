@@ -57,6 +57,7 @@ test("REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B i
   if(env.LOC_TEST_SCENE_ART==='1'){
    stage="cached scene art after account hydration";
    await page.goto(origin+'/?scene=market');
+   await page.locator('.server-reward').waitFor();
    await page.locator('.scene-painting').evaluate(image=>image.decode());
    await page.locator('.scene-load-status').waitFor({state:'hidden'});
    await page.screenshot({path:'docs/evidence/wave4a/online-market-art-ready-390.png',fullPage:true});

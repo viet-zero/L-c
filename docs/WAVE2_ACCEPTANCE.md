@@ -1,3 +1,5 @@
+> Historical Wave2 evidence. Current Wave4A state: [HANDOFF](../HANDOFF.md), [readiness](../RELEASE_READINESS.md), [live staging](LIVE_STAGING.md). New verifier is active and tested; old503 claims below describe the prior snapshot.
+
 # Wave2 acceptance — 2026-12-10
 
 Môi trường thật được phép: loc-staging/btglolctzfhcuaaqugfj. Bằng chứng tại evidence/supabase-live, hướng dẫn tại SUPABASE_LIVE_HANDOFF.md.

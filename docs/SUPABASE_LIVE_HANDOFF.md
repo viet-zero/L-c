@@ -1,3 +1,5 @@
+> Historical Wave2 evidence. Current Wave4A state: [HANDOFF](../HANDOFF.md), [readiness](../RELEASE_READINESS.md), [live staging](LIVE_STAGING.md). New verifier is active and tested; old503 claims below describe the prior snapshot.
+
 # LỘC Wave2 — Supabase thật, 2026-12-10
 
 Staging được phép: `viet-zero/loc-staging`, ref `btglolctzfhcuaaqugfj`. Preview: https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app (có Vercel Authentication). Chưa phát hành production.

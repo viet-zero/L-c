@@ -1,4 +1,4 @@
-✔ REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B isolation and live shop (16413.056ms)
+✔ REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B isolation and live shop (19084.8114ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 16812.5419
+ℹ duration_ms 19435.142

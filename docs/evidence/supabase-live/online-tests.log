@@ -2,7 +2,7 @@
 > loc-van-gioi-khai-xuan@0.2.0 test:online
 > node --test tests/online-staging.test.mjs
 
-✔ REAL staging: two accounts, concurrent transfer replay, daily claim, guest import, friends, shop and gifts (47951.1732ms)
+✔ REAL staging: two accounts, concurrent transfer replay, daily claim, guest import, friends, shop and gifts (31957.4875ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 48425.2369
+ℹ duration_ms 32290.453

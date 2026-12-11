@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-11T06:32:33.422Z",
+  "origin": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "status": "PASS",
+  "verifiedActivities": [
+    {
+      "activityId": "market",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-banh-chung"
+    },
+    {
+      "activityId": "lion",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-trong-lan"
+    },
+    {
+      "activityId": "fishing",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-ca-xuan"
+    },
+    {
+      "activityId": "lim",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-dai-lua"
+    },
+    {
+      "activityId": "choi",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-the-choi"
+    },
+    {
+      "activityId": "treasure",
+      "reward": 5,
+      "replayed": false,
+      "itemId": "reward-den-lang"
+    }
+  ],
+  "forgedNonceDenied": true,
+  "crossAccountClaimDenied": true,
+  "preCompletionDenied": true,
+  "actionReplayAndConflict": true,
+  "concurrentClaimSingleAward": true,
+  "collectiblesUnique": true,
+  "newXuThroughVerifiedPlay": 30,
+  "dailyClaimed": true,
+  "arbitrarySqlTopUp": false
+}

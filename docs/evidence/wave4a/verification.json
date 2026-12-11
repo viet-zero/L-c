@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-11T06:52:11.256Z",
+  "backendVerifiedCommit": "dc7d3663fce8f3e322ec7e6386ef4ae35142093c",
+  "uiVerifiedCommit": "05d35a43fded555e4a3f9a42367bab08fbee39a0",
+  "backendUnchangedSinceLiveRegression": true,
+  "local": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "unit": 42,
+    "sqlSuites": 5,
+    "build": "PASS",
+    "bundleScan": "PASS",
+    "guestActivities": 14,
+    "mapSkins": 2,
+    "offlineResponsive": "PASS",
+    "cachedImageRegression": "PASS"
+  },
+  "online": {
+    "authWalletSocialShopInventoryRefresh": "PASS",
+    "journalTwoSessionsOwnershipAndFavorites": "PASS",
+    "sixVerifiedGameRewardsReplayConcurrency": "PASS",
+    "realBrowserRewardAndItemLabel": "PASS",
+    "distinctKeyOverdraftAndRefund": "PASS",
+    "consentPublicProfilePrivacyRestored": "PASS",
+    "cachedArtworkAfterAuthenticatedHydration": "PASS"
+  },
+  "database": {
+    "migrations": 11,
+    "rlsLocTables": 28,
+    "functions": 39,
+    "policies": 21,
+    "triggers": 6,
+    "pendingMigrations": 0,
+    "pendingSeeds": 0,
+    "remoteSqlLintIssues": 0
+  },
+  "recovery": {
+    "status": "PASS",
+    "tableFingerprints": 67,
+    "matched": true,
+    "catalogMatched": {
+      "tables": true,
+      "functions": true,
+      "policies": true,
+      "triggers": true
+    },
+    "localClusterStopped": true,
+    "cloudAdminGranted": false,
+    "supabaseServicesRestored": false,
+    "offsiteRestoreTested": false
+  },
+  "secrets": {
+    "actualClientSecretMatches": 0
+  },
+  "preservation": {
+    "rootFiles": 52,
+    "changed": 0
+  },
+  "release": {
+    "smtp": "User configuring Brevo; awaiting notification and real email acceptance",
+    "designatedAdminAccountExists": false,
+    "livePositiveAdminTested": false,
+    "physicalDeviceTested": false,
+    "mainChanged": false,
+    "productionReleased": false
+  },
+  "staging": {
+    "runtimeUiSha": "05d35a43fded555e4a3f9a42367bab08fbee39a0",
+    "deploymentId": "dpl_Ah2mPftd7vK6ApgNMLT91eLCHD97",
+    "canonical": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+    "ready": true,
+    "cachedArtVerifiedAfterAccountHydration": true
+  },
+  "protection": {
+    "bypassCount": 0,
+    "ssoUnchanged": true
+  },
+  "healthAdvisorIssues": 0,
+  "request5xx": {
+    "window": "30m on dc7d366",
+    "matchingRecords": 0
+  }
+}

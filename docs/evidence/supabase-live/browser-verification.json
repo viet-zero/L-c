@@ -16,6 +16,9 @@
   "realCatalogItems": 4,
   "qrRendered": true,
   "historyRendered": true,
+  "gameplayUiTested": false,
+  "cachedSceneArtTested": true,
+  "ownedCollectibleLabelTested": false,
   "emailDeliveryTested": false,
   "runtimeErrors": []
 }

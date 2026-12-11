@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-11T06:40:58.443Z",
+  "deploymentId": "dpl_DNwo9EpZnCj6L7Kd8d57XzJEhUK9",
+  "window": "last30m",
+  "filter": "httpStatus >= 500",
+  "matchingRecordLines": 0,
+  "summaryReceived": true,
+  "summaryKeys": [
+    "type",
+    "recordsReturned",
+    "timeRange",
+    "pagination",
+    "excludedIntervals"
+  ],
+  "rawRequestDetailsOmitted": true
+}

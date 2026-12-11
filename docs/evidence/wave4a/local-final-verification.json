@@ -1,22 +1,16 @@
 {
-  "at": "2026-12-11T06:28:21.913Z",
-  "checks": {
-    "lint": 0,
-    "typecheck": 0,
-    "test": 0,
-    "test:db": 0,
-    "build": 0,
-    "security:bundle": 0,
-    "test:e2e": 0
-  },
-  "unitTests": 42,
+  "lint": "PASS",
+  "typecheck": "PASS",
+  "unit": 42,
   "sqlSuites": 5,
+  "build": "PASS",
+  "bundleScan": "PASS",
   "guestActivities": 14,
   "mapSkins": 2,
-  "physicalDeviceTested": false,
-  "cloudMigrationsApplied": 11,
-  "locTablesRls": 28,
-  "onlineAfterDeploy": "journal PASS; gameplay found HTTP P0001 mapping mismatch; fixed in source and awaiting redeploy",
-  "runtimeSourceBase": "dd13b529a61b631856497a46675c783a4159a8eb",
-  "providerErrorMappingSha256": "8c49eceac6b210adcf1fe986ec32d9c1dec8a83a23ec166c6f1c1d942e2c0c27"
+  "offlineResponsive": "PASS",
+  "cachedImageRegression": "PASS",
+  "at": "2026-12-11T06:50:13.827Z",
+  "backendVerifiedCommit": "dc7d3663fce8f3e322ec7e6386ef4ae35142093c",
+  "uiVerifiedCommit": "05d35a43fded555e4a3f9a42367bab08fbee39a0",
+  "note": "SQL source unchanged during final cached artwork-only fix; five SQL suites passed after combined integration/provider fix."
 }

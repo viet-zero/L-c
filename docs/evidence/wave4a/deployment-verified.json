@@ -1,8 +1,11 @@
 {
-  "at": "2026-12-11T06:21:28.6960834Z",
-  "sha": "dd13b529a61b631856497a46675c783a4159a8eb",
-  "deploymentId": "dpl_7pqDsLJKNPwV4RcLyAhgZVacbvJo",
+  "at": "2026-12-11T06:51:22.833Z",
+  "sha": "05d35a43fded555e4a3f9a42367bab08fbee39a0",
+  "deploymentId": "dpl_Ah2mPftd7vK6ApgNMLT91eLCHD97",
   "canonicalAlias": "loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
   "state": "READY",
-  "target": "preview"
+  "target": "preview",
+  "backendVerifiedSha": "dc7d3663fce8f3e322ec7e6386ef4ae35142093c",
+  "backendUnchanged": true,
+  "cachedArtworkBrowserRetest": "PASS"
 }

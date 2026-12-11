@@ -1,9 +1,11 @@
-# IMPLEMENTATION ROADMAP — sau kiểm thử cloud
+# IMPLEMENTATION_ROADMAP — sau tích hợp Wave4A
 
-1. Đạt: tích hợp maps/14activities/15 fish/fortune/ritual/pet/audio/art và online source; local UI/offline E2E.
-2. Đạt: Supabase link,8 migration/seed, Auth URL/security config tối thiểu, Publishable Key mới, real login/logout/refresh, RLS, wallet/concurrency/refund, import, shop/gifts/friends/inventory và HTTPS UI.
-3. Tiếp theo — Auth/mail: người quản lý cấu hình Custom SMTP, áp template và xác minh signup/email/recovery thật; code Auth chỉ thay theo ownership.
-4. Tiếp theo — Admin: nhận Auth UUID được chỉ định; grant an toàn và kiểm positive publish/revoke/rollback, giữ audit.
-5. Tiếp theo — QA: thiết bị vật lý, camera/motion, keyboard/Safari, SW/offline và rollback rehearsal. Không coi viewport Edge là thiết bị thật.
-6. Lead: Git push142d654 đã tự gán canonical Preview đúng SHA/READY; tiếp tục đối chiếu khi tích hợp, giữ shared shell/lockfile/migration prefix008; tiếp nhận các tab bằng commit và review, không ghi ngược toàn worktree vào root dirty.
-7. Production chỉ sau checklist RELEASE_READINESS.md và chấp thuận riêng. Source trusted activity reward verifier vẫn chưa có; không báo cấp thưởng thành công giả.
+1. Đạt: nhận B/C/D có review,giải quyết conflict SQL tests,giữ nguyên root dirty và checkpoint refs/files. Shared ownership ở OWNERSHIP.md.
+2. Đạt:11 migration trên staging,28 LOC RLS,39 functions,21policies,6 triggers; lint remote sạch,dry-run không pending. Prefix tiếp theo202612110004.
+3. Đạt: real Auth/wallet/social/shop/gifts/inventory,private journal2session,6game có server verifier/idempotency/concurrency và UI thưởng thật. Role admin cloud vẫn chưa grant.
+4. Đạt: backup logic được mã hóa và native PostgreSQL17.12 restore vào cluster mới;67 tablehashes và catalog/grants khớp. Full Supabase services/offsite key recovery cần môi trường/operator riêng.
+5. Đạt local:42 unit,5 SQL,lint/typecheck/build/bundle,E2E14 hoạt động/2 maps/offline/responsive và cached art loader regression. Source lên Preview,đối chiếu exact SHA/READY/alias và browser thật.
+6. Chờ user lưu Brevo SMTP. Sau đó kiểm sender/templates,đăng ký/nhận thư/xác nhận/recovery thật,giữ email confirmation/security settings.
+7. Chờ designated admin Auth account confirmed. Xác minh UUID rồi grant có transaction/audit; kiểm positive HTTP draft/publish/revoke cùng session,giữ audit và nội dung.
+8. QA tiếp: physical Android/iPhone,camera/motion/audio/PWA/offline/performance/soak; live AI/cost limits nếu bật; asset rights và production DR/release checklist.
+9. Main/production chỉ sau RELEASE_READINESS.md và xác nhận phát hành. Không dùng build hoặc SQL restore đơn lẻ thay các mục còn chờ.

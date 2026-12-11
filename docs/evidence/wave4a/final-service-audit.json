@@ -1,0 +1,20 @@
+{
+  "at": "2026-12-11T06:44:40.633Z",
+  "projectRef": "btglolctzfhcuaaqugfj",
+  "admin_memberships": 0,
+  "designated_account_count": 0,
+  "designated_email_confirmed": false,
+  "migrations": 11,
+  "qa_balances": [
+    {
+      "balance": 125,
+      "label": "B"
+    },
+    {
+      "balance": 85,
+      "label": "A"
+    }
+  ],
+  "storage_buckets": 0,
+  "storage_objects": 0
+}

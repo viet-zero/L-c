@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-11T06:51:25.975Z",
+  "bypassCount": 0,
+  "productionBranch": "main",
+  "productionBuildGuard": true,
+  "ssoProtection": {
+    "deploymentType": "all_except_custom_domains"
+  },
+  "productionDeploymentStarted": false
+}
