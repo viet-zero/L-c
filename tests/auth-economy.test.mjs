@@ -91,5 +91,11 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     assert.equal(Number((await run("select balance from loc_wallets where player_id=$1",[c])).rows[0].balance),20);
     await db.exec("reset role; set role anon");
     await assert.rejects(run("select * from loc_wallets"),/permission denied/);
+    await db.exec("reset role; set role authenticated; set request.jwt.claim.sub to '"+a+"'");
+    await run("insert into loc_fortune_journal(player_id,entry_id,title,category,detail,favorite,created_at) values($1,'tarot-spread-1','Trải ba lá','Tarot','Gợi ý',true,now())",[a]);
+    assert.equal((await run("select entry_id from loc_fortune_journal")).rows[0].entry_id,"tarot-spread-1");
+    await db.exec("reset role; set role authenticated; set request.jwt.claim.sub to '"+b+"'");
+    assert.equal((await run("select * from loc_fortune_journal")).rows.length,0);
+    await assert.rejects(run("insert into loc_fortune_journal(player_id,entry_id,title,category,detail,created_at) values($1,'other','T','C','D',now())",[a]),/row-level security/);
   } finally { await db.close(); }
 });

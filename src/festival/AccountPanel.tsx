@@ -53,6 +53,7 @@ export default function AccountPanel({ profile: initialProfile, onlineAvailable,
     setProfile(result.profile ?? null);
     if (result.profile) { setPane("profile"); setDisplayName(result.profile.displayName); setAvatarId(result.profile.avatarId); }
     onChange(result);
+    window.dispatchEvent(new Event("loc:account-session-changed"));
     return result;
   }
   function fail(reason: unknown) { setError(reason instanceof Error ? reason.message : "Đã có lỗi."); setFeedback(""); }
@@ -79,7 +80,7 @@ export default function AccountPanel({ profile: initialProfile, onlineAvailable,
   }
   async function signOut() {
     setBusy(true); setError("");
-    try { await request("/api/auth/logout", { method: "POST", body: "{}" }); setProfile(null); setPane("login"); onChange({ status: "guest", onlineAvailable }); setFeedback("Đã đăng xuất."); }
+    try { await request("/api/auth/logout", { method: "POST", body: "{}" }); setProfile(null); setPane("login"); onChange({ status: "guest", onlineAvailable }); window.dispatchEvent(new Event("loc:account-session-changed")); setFeedback("Đã đăng xuất."); }
     catch (reason) { fail(reason); } finally { setBusy(false); }
   }
   async function saveProfile(event: React.FormEvent<HTMLFormElement>) {

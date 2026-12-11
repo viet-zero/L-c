@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { addUnique, type Progress } from "../progress";
 import type { Moment } from "../scenes";
-import { creativeDeck, fortuneCategories, iChingDeck, tarotDeck, themedDeck } from "./decks";
+import { creativeDeck, drawWithoutReplacement, fortuneCategories, iChingDeck, tarotDeck, themedDeck } from "./decks";
 import { ichingCards, kingWenFromIndex } from "./iching";
 import { tarotCards } from "./tarot";
 import TarotArt from "./TarotArt";
@@ -29,18 +29,61 @@ export default function FortuneActivity({ update, state, sound, share, moment }:
   const [lines, setLines] = useState<LineSum[]>([]);
   const [reading, setReading] = useState<HexagramReading>();
   const [journal, setJournal] = useState<FortuneJournal>(emptyJournal);
+  const [tarotSpread, setTarotSpread] = useState<(typeof tarotCards)[number][]>([]);
+  const [tarotCount, setTarotCount] = useState<1 | 3>(1);
+  const journalOwner = useRef<string | null>(null);
   const [aiText, setAiText] = useState("");
   const [aiStatus, setAiStatus] = useState("");
   const [isRattling, setIsRattling] = useState(false);
-  useEffect(() => setJournal(readFortuneJournal()), []);
+  useEffect(() => {
+    let active = true;
+    let sequence = 0;
+    const loadJournal = async () => {
+      const current = ++sequence;
+      journalOwner.current = null;
+      setJournal(readFortuneJournal());
+      try {
+        const response = await fetch("/api/fortune/journal", { cache: "no-store" });
+        if (!active || current !== sequence) return;
+        if (response.status === 401) return;
+        if (!response.ok) return;
+        const data = await response.json() as { ownerId?: string; entries?: FortuneJournal["entries"] };
+        if (!active || current !== sequence || !data.ownerId || !Array.isArray(data.entries)) return;
+        journalOwner.current = data.ownerId;
+        const local = readFortuneJournal(data.ownerId);
+        const combined = new Map([...data.entries, ...local.entries].map(entry => [entry.id, entry]));
+        const merged: FortuneJournal = {
+          entries: [...combined.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 50),
+          favorites: [...new Set([...local.favorites, ...data.entries.filter(entry => entry.favorite).map(entry => entry.id)])],
+        };
+        setJournal(merged); writeFortuneJournal(merged, data.ownerId);
+        if (local.entries.length) await syncJournal(merged);
+      } catch { /* Keep the current device's journal when sync is unavailable. */ }
+    };
+    const onVisibility = () => { if (document.visibilityState === "visible") void loadJournal(); };
+    void loadJournal();
+    window.addEventListener("loc:account-session-changed", loadJournal);
+    window.addEventListener("focus", loadJournal);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => { active = false; window.removeEventListener("loc:account-session-changed", loadJournal); window.removeEventListener("focus", loadJournal); document.removeEventListener("visibilitychange", onVisibility); };
+  }, []);
+  function syncJournal(next: FortuneJournal) {
+    if (!journalOwner.current) return Promise.resolve();
+    return fetch("/api/fortune/journal", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entries: next.entries.map(entry => ({ ...entry, favorite: next.favorites.includes(entry.id) })) }) });
+  }
+  function persistJournal(next: FortuneJournal) {
+    setJournal(next); writeFortuneJournal(next, journalOwner.current ?? undefined);
+    void syncJournal(next).catch(() => {});
+  }
   function saveEntry(title: string, category: string, detail: string) {
     const entry = makeFortuneEntry(title, category, detail);
     const next = { ...journal, entries: [entry, ...journal.entries].slice(0, 50) };
-    setJournal(next); writeFortuneJournal(next);
+    persistJournal(next);
   }
   function favorite(id: string) {
     const next = toggleFavorite(journal, id);
-    setJournal(next); writeFortuneJournal(next);
+    persistJournal(next);
   }
   function shakeAnimation() {
     setIsRattling(true);
@@ -87,7 +130,7 @@ export default function FortuneActivity({ update, state, sound, share, moment }:
   }
   const card = creativeDeck.cards.find(item => item.id === result);
   const themedCard = themedDeck.cards.find(item => item.id === result);
-  const tarotCard = tarotCards.find(item => item.id === result);
+  const tarotCard = tarotSpread[0] ?? tarotCards.find(item => item.id === result);
   const primaryHexagram = reading ? ichingCards[reading.kingWenNumber - 1] : undefined;
   const changedNumber = reading ? kingWenFromIndex(reading.changedIndex) : undefined;
   const changedHexagram = changedNumber ? ichingCards[changedNumber - 1] : undefined;
@@ -140,19 +183,26 @@ export default function FortuneActivity({ update, state, sound, share, moment }:
       <div className={styles.draft}><b>Tarot 78 lá:</b> lời gợi mở và tranh vector do LỘC sáng tác, không dùng ảnh quét bộ bài thương mại.</div>
     </> : mode === "tarot" ? <>
       <p className="subtle">78 lá với lời gợi mở và minh họa vector do LỘC sáng tác. Lá bài là công cụ giải trí và tự suy ngẫm, không dự đoán tương lai.</p>
+      <div className="choice-list" role="group" aria-label="Số lá Tarot">
+        <button className="option" aria-pressed={tarotCount === 1} onClick={() => { setTarotCount(1); setTarotSpread([]); }}>Một lá</button>
+        <button className="option" aria-pressed={tarotCount === 3} onClick={() => { setTarotCount(3); setTarotSpread([]); }}>Ba lá · tình huống / góc nhìn / bước nhỏ</button>
+      </div>
       <button className="primary" data-scene-action onClick={() => {
-        const drawn = tarotCards[Math.floor(Math.random() * tarotCards.length)];
-        if (!drawn) return;
-        setResult(drawn.id); setAiText(""); setAiStatus(""); shakeAnimation(); moment("draw"); playSfx("draw", sound);
-        saveEntry(drawn.name, `Tarot vui · ${drawn.arcana}`, drawn.interpretation);
-      }}>Rút một lá Tarot</button>
-      {tarotCard && <div className="result tarot-result" role="status">
-        <TarotArt card={tarotCard} /><span className="overline">{tarotCard.arcana} · LỜI GỢI MỞ SÁNG TÁC</span>
-        <h3>{tarotCard.name}</h3><p>{tarotCard.interpretation}</p><p><b>Việc nhỏ gợi ý:</b> {tarotCard.action}</p>
+        const drawn = drawWithoutReplacement(tarotCards, tarotCount);
+        setTarotSpread(drawn); setResult(drawn[0]?.id); setAiText(""); setAiStatus(""); shakeAnimation(); moment("draw"); playSfx("draw", sound);
+        const saved = drawn.map((picked, index) => makeFortuneEntry(tarotCount === 1 ? picked.name : `Tarot ${index + 1}/3 · ${picked.name}`, `Tarot vui · ${picked.arcana}`, picked.interpretation));
+        persistJournal({ ...journal, entries: [...saved, ...journal.entries].slice(0, 50) });
+      }}>{tarotCount === 1 ? "Rút một lá Tarot" : "Rút trải bài ba lá"}</button>
+      {tarotSpread.length > 0 && <div className="result tarot-result" role="status">
+        {tarotSpread.map((picked, index) => <article key={picked.id}>
+          <TarotArt card={picked} /><span className="overline">{tarotSpread.length === 3 ? ["TÌNH HUỐNG", "GÓC NHÌN", "BƯỚC NHỎ"][index] : picked.arcana} · LỜI GỢI MỞ SÁNG TÁC</span>
+          <h3>{picked.name}</h3><p>{picked.interpretation}</p><p><b>Việc nhỏ gợi ý:</b> {picked.action}</p>
+          <button className="outline" onClick={() => void askAI(picked.id, picked.interpretation)}>Dùng AI giải nghĩa</button>
+          {aiStatus && tarotSpread[0]?.id === picked.id && <p className="subtle" role="status">{aiStatus}</p>}{aiText && tarotSpread[0]?.id === picked.id && <p>{aiText}</p>}
+          {journal.entries.filter(entry => entry.title === picked.name || entry.title.endsWith(`· ${picked.name}`)).map(entry => <button key={entry.id} className="outline" onClick={() => favorite(entry.id)}>{journal.favorites.includes(entry.id) ? "★ Đã yêu thích" : "☆ Lưu yêu thích"}</button>)}
+        </article>)}
         <p className="subtle">Không phải dự đoán hay lời khuyên y tế, tài chính, pháp lý.</p>
-        <button className="outline" onClick={() => void askAI(tarotCard.id, tarotCard.interpretation)}>Dùng AI giải nghĩa</button>
-        {aiStatus && <p className="subtle" role="status">{aiStatus}</p>}{aiText && <p>{aiText}</p>}
-        {activeEntry && <button className="outline" onClick={() => favorite(activeEntry.id)}>{journal.favorites.includes(activeEntry.id) ? "★ Đã yêu thích" : "☆ Lưu yêu thích"}</button>}
+        <button className="outline" onClick={() => void share(`Trải Tarot vui LỘC: ${tarotSpread.map((picked, index) => `${index + 1}. ${picked.name} — ${picked.interpretation}`).join("; ")} · nội dung sáng tác để suy ngẫm, không dự đoán tương lai.`)}>Chia sẻ trải bài</button>
       </div>}
     </> : mode === "iching" ? <>
       <p className="subtle">Gieo lần lượt từ hào dưới lên. Mỗi hào dùng tổng của ba đồng xu.</p>
