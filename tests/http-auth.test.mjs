@@ -27,6 +27,15 @@ test("Auth provider errors map correctly; provider outage preserves refresh cred
   assert.ok(requests.every(init=>init.cache==="no-store"));
   globalThis.fetch=async()=>Response.json({code:"P0001",message:"insufficient_balance"},{status:400});
   await assert.rejects(server.providerRequest("/rest/v1/rpc/transfer"),error=>error.code==="INSUFFICIENT_BALANCE"&&error.status===409);
+  for(const [message,code,status] of [
+   ["activity_session_invalid","FORBIDDEN",409],["activity_not_completed","FORBIDDEN",409],
+   ["activity_not_rewardable","FORBIDDEN",409],["activity_daily_cooldown","DAILY_LIMIT",429],
+   ["activity_reward_daily_limit","DAILY_LIMIT",429],["fishing_window_missed","INVALID_INPUT",409],
+   ["invalid_activity_event","INVALID_INPUT",400],
+  ]){
+   globalThis.fetch=async()=>Response.json({code:"P0001",message},{status:400});
+   await assert.rejects(server.providerRequest("/rest/v1/rpc/loc_claim_activity_reward"),e=>e.code===code&&e.status===status);
+  }
   globalThis.fetch=async url=>String(url).includes("/user")?Response.json({code:"bad_jwt"},{status:401}):Response.json({message:"outage"},{status:503});
   await assert.rejects(server.requireUser(),error=>error.code==="UNAVAILABLE");
   assert.equal(records.get("loc-refresh"),"refresh-fixture-private");assert.equal(writes.length,0);

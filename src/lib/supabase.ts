@@ -50,6 +50,11 @@ function providerFault(status: number, body: ProviderError): ApiFault {
   if (message === "email_exists") return new ApiFault("INVALID_INPUT", "Email này đã được đăng ký.", 409);
   if (status === 429) return new ApiFault("RATE_LIMITED", "Bạn thao tác quá nhanh. Hãy thử lại sau.", 429);
   if (status >= 500) return new ApiFault("UNAVAILABLE", "Dịch vụ trực tuyến đang gián đoạn.", 503);
+  if (message === "activity_not_completed") return new ApiFault("FORBIDDEN", "Máy chủ chưa xác nhận hoàn thành trò chơi.", 409);
+  if (["activity_session_invalid", "activity_not_rewardable"].includes(message)) return new ApiFault("FORBIDDEN", "Phiên chơi không hợp lệ hoặc đã hết hạn.", 409);
+  if (["activity_daily_cooldown", "activity_reward_daily_limit"].includes(message)) return new ApiFault("DAILY_LIMIT", "Bạn đã nhận thưởng hoạt động này hôm nay.", 429);
+  if (message === "fishing_window_missed") return new ApiFault("INVALID_INPUT", "Phao đã trôi qua. Hãy bắt đầu lượt câu mới.", 409);
+  if (message === "invalid_activity_event") return new ApiFault("INVALID_INPUT", "Bước chơi không hợp lệ.", 400);
   if (message.includes("insufficient_balance")) return new ApiFault("INSUFFICIENT_BALANCE", "Số dư không đủ.", 409);
   if (message.includes("insufficient_items")) return new ApiFault("INVALID_INPUT", "Kho không có đủ vật phẩm.", 409);
   if (message.includes("daily_limit")) return new ApiFault("DAILY_LIMIT", "Bạn đã đạt hạn mức hôm nay.", 429);
