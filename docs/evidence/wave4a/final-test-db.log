@@ -2,11 +2,11 @@
 > loc-van-gioi-khai-xuan@0.2.0 test:db
 > node scripts/loc-run.mjs db
 
-✔ auth economy migrations: private wallets, idempotent transfer, guest import, profile, shop and gifting (2753.203ms)
-✔ server gameplay verifier validates skill activities and grants one atomic reward (10759.1643ms)
-✔ complete migration chain: private wishes, revocable admin, valid publishing and economic authority (1569.2313ms)
-✔ social, inbox, public space, shop catalog publishing, and admin authorization (1687.808ms)
-✔ baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreSQL in memory (1540.3311ms)
+✔ auth economy migrations: private wallets, idempotent transfer, guest import, profile, shop and gifting (2728.1983ms)
+✔ server gameplay verifier validates skill activities and grants one atomic reward (10694.8634ms)
+✔ complete migration chain: private wishes, revocable admin, valid publishing and economic authority (1502.5734ms)
+✔ social, inbox, public space, shop catalog publishing, and admin authorization (1544.2116ms)
+✔ baseline SQL: atomic transfer, replay, invalid amounts and RLS on PostgreSQL in memory (1454.1358ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 5
@@ -14,4 +14,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 18972.3839
+ℹ duration_ms 18554.1083

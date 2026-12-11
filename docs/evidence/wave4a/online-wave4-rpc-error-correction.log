@@ -1,0 +1,29 @@
+✔ REAL Wave4: private journal, cross-account guard and sync between independent sessions (20534.2692ms)
+✖ REAL Wave4: six verified skill rewards, forged claims, replay and concurrent settlement (6503.1196ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27392.482
+
+✖ failing tests:
+
+test at tests\online-wave4.test.mjs:37:1
+✖ REAL Wave4: six verified skill rewards, forged claims, replay and concurrent settlement (6503.1196ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  400 !== 409
+
+      at TestContext.<anonymous> (file:///C:/Users/MyLaptop/.codex/worktrees/loc-v3-wave4a-integration/app_tet/tests/online-wave4.test.mjs:54:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -10,6 +10,9 @@ try {
  if(@($BrowserOnly,$ConcurrencyOnly,$PublicProfileOnly,$Wave4Only).Where({[bool]$_}).Count -gt 1){throw 'Choose only one staging test mode'}
  node -e "const fs=require('fs');if(fs.existsSync('.env.local'))process.loadEnvFile('.env.local');const e=process.env,n=['LOC_TEST_EMAIL_A','LOC_TEST_PASSWORD_A','LOC_TEST_EMAIL_B','LOC_TEST_PASSWORD_B','SUPABASE_PUBLISHABLE_KEY'];if(n.some(k=>!e[k])||e.LOC_ENVIRONMENT!=='staging'||e.LOC_TEST_PROJECT_REF!=='btglolctzfhcuaaqugfj'||e.LOC_ALLOW_TEST_MUTATIONS!=='btglolctzfhcuaaqugfj'||e.LOC_TEST_ORIGIN!=='https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app'){console.error('Staging QA configuration missing or target mismatch; no remote test started');process.exitCode=1;}"
  if($LASTEXITCODE){throw 'Staging QA preflight configuration failed'}
+ if(-not (Test-Path -LiteralPath '.vercel/project.json')){throw 'Link this checkout first: npx --yes vercel@68.9.0 link --yes --scope viet-zero --project loc-staging'}
+ $linked=Get-Content .vercel/project.json -Raw | ConvertFrom-Json
+ if($linked.projectId -ne $projectId){throw 'Vercel checkout project mismatch; no bypass or remote test started'}
  $beforeText=npx --yes vercel@68.9.0 api "/v9/projects/$projectId" --scope viet-zero --raw
  if($LASTEXITCODE){throw 'Cannot read staging protection baseline'}
  $before=$beforeText | ConvertFrom-Json

@@ -16,20 +16,20 @@ test('REAL Wave4: private journal, cross-account guard and sync between independ
   const health=await json(a,'/api/health?probe=provider');assert.equal(health.environment,'staging');assert.equal(health.provider?.projectHost,ref+'.supabase.co');assert.equal(health.provider.anonymousChecksPassed,true);
   for(const [ctx,label] of [[a,'A'],[a2,'A'],[b,'B']])await json(ctx,'/api/auth/login',{email:env['LOC_TEST_EMAIL_'+label],password:env['LOC_TEST_PASSWORD_'+label]});
   const sa=await json(a,'/api/auth/session'),sb=await json(b,'/api/auth/session');assert.notEqual(sa.profile.id,sb.profile.id);
-  const ja=await json(a,'/api/fortune/journal'),jb=await json(b,'/api/fortune/journal');assert.equal(ja.ownerId,sa.profile.id);assert.equal(jb.ownerId,sb.profile.id);
+  const ja=await json(a,'/api/fortune/journal'),jb=await json(b,'/api/fortune/journal');assert.equal(ja.ownerId,'8e8d8908-2ff7-4981-86f3-e263e81ebce5');assert.equal(jb.ownerId,'1b7a7f8f-49a9-41b9-88de-0af449ae5258');
   const entry={id:'wave4-'+crypto.randomUUID(),title:'QA private journal',category:'Tarot',detail:'Isolated staging acceptance entry',favorite:true,createdAt:new Date().toISOString()};
-  await json(a,'/api/fortune/journal',{ownerId:sa.profile.id,entries:[entry]});
+  await json(a,'/api/fortune/journal',{ownerId:ja.ownerId,entries:[entry]});
   assert.equal((await json(a2,'/api/fortune/journal')).entries.find(x=>x.id===entry.id)?.favorite,true);
   assert.equal((await json(b,'/api/fortune/journal')).entries.some(x=>x.id===entry.id),false);
-  const foreign=await send(b,'/api/fortune/journal',{ownerId:sa.profile.id,entries:[entry]});assert.equal(foreign.status(),403,'Stale A payload with B cookies must be refused');
+  const foreign=await send(b,'/api/fortune/journal',{ownerId:ja.ownerId,entries:[entry]});assert.equal(foreign.status(),403,'Stale A payload with B cookies must be refused');
   assert.equal((await json(b,'/api/fortune/journal')).entries.some(x=>x.id===entry.id),false);
-  await json(a2,'/api/fortune/journal',{ownerId:sa.profile.id,entries:[{...entry,favorite:false}]});
+  await json(a2,'/api/fortune/journal',{ownerId:ja.ownerId,entries:[{...entry,favorite:false}]});
   assert.equal((await json(a,'/api/fortune/journal')).entries.find(x=>x.id===entry.id)?.favorite,false);
   const token=(await a.storageState()).cookies.find(x=>x.name==='loc-access')?.value;assert.ok(token);
   const headers={apikey:env.SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'};
   const provider='https://'+ref+'.supabase.co/rest/v1/loc_fortune_journal';
-  const hidden=await fetch(provider+'?select=entry_id&player_id=eq.'+sb.profile.id,{headers});assert.equal(hidden.status,200);assert.equal((await hidden.json()).length,0);
-  const forged=await fetch(provider,{method:'POST',headers,body:JSON.stringify({player_id:sb.profile.id,entry_id:entry.id,title:'Denied',category:'QA',detail:'Denied',created_at:entry.createdAt})});assert.equal(forged.status,403);
+  const hidden=await fetch(provider+'?select=entry_id&player_id=eq.'+jb.ownerId,{headers});assert.equal(hidden.status,200);assert.equal((await hidden.json()).length,0);
+  const forged=await fetch(provider,{method:'POST',headers,body:JSON.stringify({player_id:jb.ownerId,entry_id:entry.id,title:'Denied',category:'QA',detail:'Denied',created_at:entry.createdAt})});assert.equal(forged.status,403);
   writeFileSync('docs/evidence/wave4a/online-journal-verification.json',JSON.stringify({at:new Date().toISOString(),origin,status:'PASS',separateSessions:true,ownerMismatchDenied:true,crossAccountRlsReadHidden:true,crossAccountRlsWriteDenied:true,favoriteSyncBothDirections:true,emailDeliveryTested:false,physicalDeviceTested:false},null,2)+'\n');
  }finally{for(const ctx of [a,b,a2]){try{await send(ctx,'/api/auth/logout',{});}catch{/* Context disposal remains mandatory. */}await ctx.dispose();}}
 });
@@ -49,7 +49,7 @@ test('REAL Wave4: six verified skill rewards, forged claims, replay and concurre
  try{
   const health=await json(a,'/api/health?probe=provider');assert.equal(health.provider?.projectHost,ref+'.supabase.co');assert.equal(health.provider.anonymousChecksPassed,true);
   for(const [ctx,label] of [[a,'A'],[b,'B']])await json(ctx,'/api/auth/login',{email:env['LOC_TEST_EMAIL_'+label],password:env['LOC_TEST_PASSWORD_'+label]});
-  const session=await json(a,'/api/auth/session');assert.equal(session.profile.id,'8e8d8908-2ff7-4981-86f3-e263e81ebce5');
+  const session=await json(a,'/api/auth/session');assert.equal(session.profile.publicId,'51651692');
   const initial=(await json(a,'/api/wallet')).balance;
   assert.equal((await send(a,'/api/activity/finish',{activityId:'market',nonce:crypto.randomUUID()})).status(),409);
   assert.equal((await json(a,'/api/wallet')).balance,initial);

@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-11T06:24:44.854Z",
+  "origin": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app",
+  "status": "PASS",
+  "separateSessions": true,
+  "ownerMismatchDenied": true,
+  "crossAccountRlsReadHidden": true,
+  "crossAccountRlsWriteDenied": true,
+  "favoriteSyncBothDirections": true,
+  "emailDeliveryTested": false,
+  "physicalDeviceTested": false
+}

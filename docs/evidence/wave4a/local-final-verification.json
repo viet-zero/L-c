@@ -1,6 +1,5 @@
 {
-  "at": "2026-12-11T06:19:22.654Z",
-  "runtimeSource": "6364b5ba16d24188f332e48452d171bcbf08d24e",
+  "at": "2026-12-11T06:28:21.913Z",
   "checks": {
     "lint": 0,
     "typecheck": 0,
@@ -17,5 +16,7 @@
   "physicalDeviceTested": false,
   "cloudMigrationsApplied": 11,
   "locTablesRls": 28,
-  "onlineAfterDeploy": "pending"
+  "onlineAfterDeploy": "journal PASS; gameplay found HTTP P0001 mapping mismatch; fixed in source and awaiting redeploy",
+  "runtimeSourceBase": "dd13b529a61b631856497a46675c783a4159a8eb",
+  "providerErrorMappingSha256": "8c49eceac6b210adcf1fe986ec32d9c1dec8a83a23ec166c6f1c1d942e2c0c27"
 }

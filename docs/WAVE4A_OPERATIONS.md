@@ -4,7 +4,7 @@ Môi trường duy nhất được phép: Supabase `btglolctzfhcuaaqugfj` và Ve
 
 ## SMTP và tài khoản quản trị
 
-Người quản lý đang cấu hình Brevo SMTP trên Supabase. Giữ email confirmation, secure password change và redirect allowlist hiện hành. Điền host/port/user/password/sender theo dashboard Brevo vào Authentication → Email → SMTP Settings; không điền SMTP credential vào Vercel hoặc frontend. Xác minh sender/domain trong Brevo trước thử gửi. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+Người quản lý đang cấu hình Brevo SMTP trên Supabase. Giữ email confirmation, secure password change và redirect allowlist hiện hành. Điền host/port/user/password/sender theo dashboard Brevo vào Authentication → Email → SMTP Settings; không điền SMTP credential vào Vercel hoặc frontend. Xác minh sender/domain trong Brevo trước thử gửi. Host `smtp-relay.brevo.com`, port587 STARTTLS (hoặc465 SSL/TLS); username là SMTP login hiển thị trong Brevo, password là SMTP key, không phải API key. Xem [hướng dẫn Brevo–Supabase](https://developers.brevo.com/docs/supabase-smtp-integration). [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
 Sau khi operator báo đã lưu SMTP: kiểm metadata không lộ credential; áp hai template xác nhận/recovery đã review, giữ `.SiteURL` canonical và TokenHash callback; dùng email do operator kiểm soát để đăng ký, nhận thư, mở link, đăng nhập, yêu cầu recovery, đổi mật khẩu rồi thử link hết hạn/replay. Ghi kết quả theo từng bước; operator-confirmed QA và HTTP 200 của yêu cầu gửi mail không chứng minh delivery.
 
@@ -44,3 +44,7 @@ Restore PostgreSQL này không khởi chạy Supabase Auth/Storage service và k
 Trước migration: ghi SHA nguồn, hash migration, catalog/grants hiện hành, dry-run và backup; chỉ apply file mới với prefix lead đã cấp, không sửa migration đã áp. Rollback app chỉ đổi alias Preview giữa deployment READY đúng project/branch, giữ APP_ORIGIN/redirect URL, rồi smoke thật. Không dùng promote/rollback mặc định có thể nhắm production. Sửa DB bằng migration bổ sung; không chạy down SQL phá dữ liệu. Nếu cần DR, restore vào project/cluster mới, kiểm dữ liệu/RLS/Auth trước khi operator duyệt chuyển kết nối.
 
 `main` và production guard giữ nguyên cho tới khi SMTP, designated admin, security, Tab B/C/D regression và checklist phát hành đạt. Không coi build thành công hoặc restore SQL đơn lẻ là nghiệm thu toàn bộ online.
+
+## Liên kết checkout cho kiểm thử Vercel
+
+Runner cần `.vercel/project.json` trỏ đúng project trước khi tạo bypass; nếu thiếu thì dừng trước mọi test mutation. Chạy `npx --yes vercel@68.9.0 link --yes --scope viet-zero --project loc-staging` trong checkout lead. CLI có thể cập nhật OIDC token trong `.env.local` bị Git bỏ qua; kiểm các biến QA còn đủ, không in token hoặc pull production env. Wrapper tạo và thu hồi bypass trong cùng execution, không tắt SSO.
