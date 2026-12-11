@@ -97,5 +97,12 @@ test("auth economy migrations: private wallets, idempotent transfer, guest impor
     await db.exec("reset role; set role authenticated; set request.jwt.claim.sub to '"+b+"'");
     assert.equal((await run("select * from loc_fortune_journal")).rows.length,0);
     await assert.rejects(run("insert into loc_fortune_journal(player_id,entry_id,title,category,detail,created_at) values($1,'other','T','C','D',now())",[a]),/row-level security/);
+    await db.exec("reset role");
+    await run("insert into loc_item_catalog(item_id,display_name,price,enabled,tradeable) values('qa-private-collectible','Kỷ niệm riêng',0,false,false)");
+    await run("insert into loc_inventory(player_id,item_id,quantity) values($1,'qa-private-collectible',1)",[a]);
+    await assume(a);assert.equal((await run("select display_name from loc_item_catalog where item_id='qa-private-collectible'")).rows[0].display_name,"Kỷ niệm riêng");
+    await assert.rejects(run("select * from loc_shop_purchase('qa-private-collectible',1,$1)",[crypto.randomUUID()]),/item_not_found/);
+    await assume(b);assert.equal((await run("select * from loc_item_catalog where item_id='qa-private-collectible'")).rows.length,0);
+    await db.exec("reset role; set role anon");assert.equal((await run("select * from loc_item_catalog where item_id='qa-private-collectible'")).rows.length,0);
   } finally { await db.close(); }
 });

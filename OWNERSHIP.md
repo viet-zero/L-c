@@ -37,4 +37,4 @@ Lead tích hợp tại `codex/wave4a-integration`, checkout `C:/Users/MyLaptop/.
 | C fortune | codex/wave4c / wave4c/app_tet | fortune UI/journal/API, migration202612110002, fortune tests; AccountPanel session event và auth-economy/browser tests qua lead review |
 | D QA | bàn giao docs/HANDOFF_WAVE4D.md trên nhánh riêng | report/evidence độc lập; không sửa source hoặc mutate cloud |
 
-Không tab nào tự apply migration, grant admin, đọc/ghi SMTP secret hoặc đổi target production. Prefix lead tiếp theo202612110003; prefix cũ202612100008 chưa dùng được nghỉ, không thêm migration có timestamp trước chuỗi mới đã áp. Những worktree follow-up Wave2 không tự fast-forward khi chưa kiểm trạng thái và nhận phối hợp.
+Không tab nào tự apply migration, grant admin, đọc/ghi SMTP secret hoặc đổi target production. Lead dùng202612110003 cho metadata vật phẩm đã sở hữu; prefix tiếp theo202612110004; prefix cũ202612100008 chưa dùng được nghỉ, không thêm migration có timestamp trước chuỗi mới đã áp. Những worktree follow-up Wave2 không tự fast-forward khi chưa kiểm trạng thái và nhận phối hợp.

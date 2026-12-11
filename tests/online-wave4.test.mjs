@@ -83,7 +83,7 @@ test('REAL Wave4: six verified skill rewards, forged claims, replay and concurre
   }
   assert.equal((await json(a,'/api/wallet')).balance,initial+newRewards);
   const inventory=await json(a,'/api/inventory');const list=Array.isArray(inventory)?inventory:inventory.items;
-  assert.ok(Array.isArray(list));for(const itemId of Object.values(items))assert.equal(Number(list.find(x=>x.itemId===itemId||x.item_id===itemId)?.quantity),1,'Unique collectible '+itemId);
+  assert.ok(Array.isArray(list));for(const itemId of Object.values(items)){const item=list.find(x=>x.itemId===itemId||x.item_id===itemId);assert.equal(Number(item?.quantity),1,'Unique collectible '+itemId);assert.ok(item.display_name&&!item.display_name.startsWith('reward-'));assert.equal(item.tradeable,false);}
   const beforeDaily=(await json(a,'/api/wallet')).balance;const daily=await json(a,'/api/wallet/daily',{});
   assert.equal(daily.balance,beforeDaily+(daily.claimed?20:0));assert.equal((await json(a,'/api/wallet/daily',{})).claimed,false);
   writeFileSync('docs/evidence/wave4a/online-gameplay-verification.json',JSON.stringify({at:new Date().toISOString(),origin,status:'PASS',verifiedActivities:receipts,forgedNonceDenied:true,crossAccountClaimDenied:true,preCompletionDenied:true,actionReplayAndConflict:true,concurrentClaimSingleAward:true,collectiblesUnique:true,newXuThroughVerifiedPlay:newRewards,dailyClaimed:daily.claimed,arbitrarySqlTopUp:false},null,2)+'\n');
