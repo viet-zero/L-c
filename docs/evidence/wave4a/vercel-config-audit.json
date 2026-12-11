@@ -1,0 +1,52 @@
+{
+  "at": "2026-12-11T06:02:02.521Z",
+  "project": "loc-staging",
+  "productionBranch": "main",
+  "env": [
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_URL",
+      "target": [
+        "production",
+        "preview"
+      ],
+      "type": "sensitive"
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "target": [
+        "production",
+        "preview"
+      ],
+      "type": "sensitive"
+    },
+    {
+      "key": "SUPABASE_SECRET_KEY",
+      "target": [
+        "production",
+        "preview"
+      ],
+      "type": "sensitive"
+    },
+    {
+      "key": "LOC_ENVIRONMENT",
+      "target": [
+        "preview"
+      ],
+      "type": "plain"
+    },
+    {
+      "key": "APP_ORIGIN",
+      "target": [
+        "preview"
+      ],
+      "gitBranch": "loc/wave2-online",
+      "type": "plain"
+    }
+  ],
+  "gitProviderOptions": {
+    "createDeployments": "enabled",
+    "disableRepositoryDispatchEvents": false
+  },
+  "productionGuard": true,
+  "protectionBypassCount": 0
+}

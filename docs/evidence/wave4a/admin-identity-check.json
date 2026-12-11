@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-11T06:01:57.574Z",
+  "projectRef": "btglolctzfhcuaaqugfj",
+  "designatedEmailStoredInIgnoredEnv": true,
+  "matchingAuthUsers": 0,
+  "cloudAdminGranted": false,
+  "reason": "Designated account must sign up and confirm email after Brevo SMTP is configured"
+}

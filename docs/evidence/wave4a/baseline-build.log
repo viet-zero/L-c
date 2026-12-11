@@ -1,0 +1,71 @@
+
+> loc-van-gioi-khai-xuan@0.2.0 build
+> node scripts/loc-run.mjs build
+
+▲ Next.js 16.5.1 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.mjs took 39ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 7.9s
+  Running TypeScript ...
+  Finished TypeScript in 5.8s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/40) ...
+  Generating static pages using 15 workers (10/40)
+  Generating static pages using 15 workers (20/40)
+{"event":"api.error","requestId":"da9fda3f-732a-4d00-be17-f8f2e2b8ec04","code":"INTERNAL","status":500}
+  Generating static pages using 15 workers (30/40)
+✓ Generating static pages using 15 workers (40/40) in 406ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /api/activity/begin
+├ ƒ /api/activity/finish
+├ ƒ /api/admin/audit
+├ ƒ /api/admin/content
+├ ƒ /api/admin/reports
+├ ƒ /api/admin/session
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/password
+├ ƒ /api/auth/recovery
+├ ƒ /api/auth/session
+├ ƒ /api/auth/signup
+├ ƒ /api/events
+├ ƒ /api/fortune/interpret
+├ ƒ /api/friends
+├ ƒ /api/friends/accept
+├ ƒ /api/gifts/items
+├ ƒ /api/health
+├ ƒ /api/home/[id]
+├ ƒ /api/inventory
+├ ƒ /api/players/lookup
+├ ƒ /api/profile
+├ ƒ /api/progress
+├ ƒ /api/progress/import
+├ ƒ /api/public-profile/[publicId]
+├ ƒ /api/rewards/claim
+├ ƒ /api/rewards/start
+├ ƒ /api/shop/catalog
+├ ƒ /api/shop/purchase
+├ ƒ /api/social/blocks
+├ ƒ /api/social/friend
+├ ƒ /api/social/gifts
+├ ƒ /api/social/inbox
+├ ƒ /api/social/profile
+├ ƒ /api/social/reports
+├ ƒ /api/wallet
+├ ƒ /api/wallet/daily
+├ ƒ /api/wallet/history
+├ ƒ /api/wallet/transfer
+├ ƒ /auth/callback
+├ ○ /community
+└ ƒ /home/[publicId]
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

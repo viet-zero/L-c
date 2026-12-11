@@ -1,0 +1,692 @@
+{
+  "at": "2026-12-11T06:03:04.005Z",
+  "sourceRef": "btglolctzfhcuaaqugfj",
+  "applicationRowsWrittenOnSource": false,
+  "shortLivedCliLoginInitialized": true,
+  "restoreDestination": "fresh native PostgreSQL 17.12 on 127.0.0.1",
+  "privateBackupPath": "test-results/db-recovery/b16c21eb-b204-483a-b877-a38884d796d9",
+  "scopes": [
+    "public",
+    "auth",
+    "storage",
+    "supabase_migrations"
+  ],
+  "storageObjectsBackedUp": false,
+  "supabaseServicesRestored": false,
+  "sourceTableCount": 65,
+  "sourceFingerprints": [
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.audit_log_entries",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.custom_oauth_providers",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.flow_state",
+      "rows": 0
+    },
+    {
+      "md5": "8b64d78176126c53ddd4308fa9f5288c",
+      "name": "auth.identities",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.instances",
+      "rows": 0
+    },
+    {
+      "md5": "f0c9ab030370835f8c0c16a4bae36af4",
+      "name": "auth.mfa_amr_claims",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_challenges",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_factors",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_recovery_code_sets",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_recovery_codes",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_authorizations",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_client_states",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_clients",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_consents",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.one_time_tokens",
+      "rows": 0
+    },
+    {
+      "md5": "c80476f67f1ed781a241b7d691a94840",
+      "name": "auth.refresh_tokens",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.saml_providers",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.saml_relay_states",
+      "rows": 0
+    },
+    {
+      "md5": "31cc6084b7c9d3a8615aa44a992c0ca0",
+      "name": "auth.schema_migrations",
+      "rows": 85
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.scim_tokens",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.scim_users",
+      "rows": 0
+    },
+    {
+      "md5": "3f0f4e7994a18e79d54c4fd4295cbebd",
+      "name": "auth.sessions",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.sso_domains",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.sso_providers",
+      "rows": 0
+    },
+    {
+      "md5": "0e350074756c09c3fc1aea98e9726281",
+      "name": "auth.users",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.webauthn_challenges",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.webauthn_credentials",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_activity_nonces",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_activity_rewards",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admin_audit",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admin_content",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admins",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_ai_rate_limits",
+      "rows": 0
+    },
+    {
+      "md5": "6edb5009766f2440be42066b353dfebd",
+      "name": "public.loc_audit_events",
+      "rows": 9
+    },
+    {
+      "md5": "4da98e18f2b11470acaca061f2ee1c27",
+      "name": "public.loc_daily_envelopes",
+      "rows": 1
+    },
+    {
+      "md5": "8385ad7f6a77cbe4ba854f3d39535ccf",
+      "name": "public.loc_fortunes",
+      "rows": 6
+    },
+    {
+      "md5": "ef99b14c4c84cb0f244d53f8e0621692",
+      "name": "public.loc_friend_requests",
+      "rows": 1
+    },
+    {
+      "md5": "5b53299497149bb8f5acc5c9b95c165d",
+      "name": "public.loc_friendships",
+      "rows": 1
+    },
+    {
+      "md5": "35a5d2839421f173d8549251fd508527",
+      "name": "public.loc_guest_imports",
+      "rows": 4
+    },
+    {
+      "md5": "20e54dca3a09159f9c1b3611c72545be",
+      "name": "public.loc_inventory",
+      "rows": 2
+    },
+    {
+      "md5": "64ca352e2aa3b4f3ab3ba335dd23be7a",
+      "name": "public.loc_item_catalog",
+      "rows": 4
+    },
+    {
+      "md5": "31d88fbd67302043ca323a61aec8f558",
+      "name": "public.loc_item_gifts",
+      "rows": 2
+    },
+    {
+      "md5": "f7718e5f9a0d54555958c8f2ce7771f3",
+      "name": "public.loc_ledger",
+      "rows": 21
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_lookup_limits",
+      "rows": 0
+    },
+    {
+      "md5": "e555f2e7d755b40730b0312765641b22",
+      "name": "public.loc_notification_outbox",
+      "rows": 13
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_notification_reads",
+      "rows": 0
+    },
+    {
+      "md5": "8ae45d602077e2b7d1a2f55f606729b3",
+      "name": "public.loc_profiles",
+      "rows": 2
+    },
+    {
+      "md5": "4dd9a037ba60836e1cd643996b6e204c",
+      "name": "public.loc_progress",
+      "rows": 1
+    },
+    {
+      "md5": "bcd9da1049c917b1ecb8f80ab3e91e1b",
+      "name": "public.loc_shop_orders",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_social_reports",
+      "rows": 0
+    },
+    {
+      "md5": "5a3c0f3aa4eaee956e6104fcf1f36782",
+      "name": "public.loc_transfers",
+      "rows": 8
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_user_blocks",
+      "rows": 0
+    },
+    {
+      "md5": "efac3aa9747a9dbc55dacf21143a50fa",
+      "name": "public.loc_wallets",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.bucket_lifecycle_states",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets_analytics",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets_vectors",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.lifecycle_abandoned_artifacts",
+      "rows": 0
+    },
+    {
+      "md5": "22adb01c2873b043def71be409e16f2f",
+      "name": "storage.migrations",
+      "rows": 82
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.objects",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.s3_multipart_uploads",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.s3_multipart_uploads_parts",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.vector_indexes",
+      "rows": 0
+    },
+    {
+      "md5": "5781eaa1289b50221709f2e5114521b9",
+      "name": "supabase_migrations.schema_migrations",
+      "rows": 8
+    },
+    {
+      "md5": "2e1c720a5ace201475c3596f44a77356",
+      "name": "supabase_migrations.seed_files",
+      "rows": 1
+    }
+  ],
+  "encryptedBackupSha256": "7ec6f12dc6fc899be5ec10db0aad95c5c79dab823b90432ad161135553fafcb8",
+  "encryptedWith": "AES-256-GCM + Windows DPAPI CurrentUser; private directory ACL",
+  "restoredFingerprints": [
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.audit_log_entries",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.custom_oauth_providers",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.flow_state",
+      "rows": 0
+    },
+    {
+      "md5": "8b64d78176126c53ddd4308fa9f5288c",
+      "name": "auth.identities",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.instances",
+      "rows": 0
+    },
+    {
+      "md5": "f0c9ab030370835f8c0c16a4bae36af4",
+      "name": "auth.mfa_amr_claims",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_challenges",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_factors",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_recovery_code_sets",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.mfa_recovery_codes",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_authorizations",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_client_states",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_clients",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.oauth_consents",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.one_time_tokens",
+      "rows": 0
+    },
+    {
+      "md5": "c80476f67f1ed781a241b7d691a94840",
+      "name": "auth.refresh_tokens",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.saml_providers",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.saml_relay_states",
+      "rows": 0
+    },
+    {
+      "md5": "31cc6084b7c9d3a8615aa44a992c0ca0",
+      "name": "auth.schema_migrations",
+      "rows": 85
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.scim_tokens",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.scim_users",
+      "rows": 0
+    },
+    {
+      "md5": "3f0f4e7994a18e79d54c4fd4295cbebd",
+      "name": "auth.sessions",
+      "rows": 1
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.sso_domains",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.sso_providers",
+      "rows": 0
+    },
+    {
+      "md5": "0e350074756c09c3fc1aea98e9726281",
+      "name": "auth.users",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.webauthn_challenges",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "auth.webauthn_credentials",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_activity_nonces",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_activity_rewards",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admin_audit",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admin_content",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_admins",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_ai_rate_limits",
+      "rows": 0
+    },
+    {
+      "md5": "6edb5009766f2440be42066b353dfebd",
+      "name": "public.loc_audit_events",
+      "rows": 9
+    },
+    {
+      "md5": "4da98e18f2b11470acaca061f2ee1c27",
+      "name": "public.loc_daily_envelopes",
+      "rows": 1
+    },
+    {
+      "md5": "8385ad7f6a77cbe4ba854f3d39535ccf",
+      "name": "public.loc_fortunes",
+      "rows": 6
+    },
+    {
+      "md5": "ef99b14c4c84cb0f244d53f8e0621692",
+      "name": "public.loc_friend_requests",
+      "rows": 1
+    },
+    {
+      "md5": "5b53299497149bb8f5acc5c9b95c165d",
+      "name": "public.loc_friendships",
+      "rows": 1
+    },
+    {
+      "md5": "35a5d2839421f173d8549251fd508527",
+      "name": "public.loc_guest_imports",
+      "rows": 4
+    },
+    {
+      "md5": "20e54dca3a09159f9c1b3611c72545be",
+      "name": "public.loc_inventory",
+      "rows": 2
+    },
+    {
+      "md5": "64ca352e2aa3b4f3ab3ba335dd23be7a",
+      "name": "public.loc_item_catalog",
+      "rows": 4
+    },
+    {
+      "md5": "31d88fbd67302043ca323a61aec8f558",
+      "name": "public.loc_item_gifts",
+      "rows": 2
+    },
+    {
+      "md5": "f7718e5f9a0d54555958c8f2ce7771f3",
+      "name": "public.loc_ledger",
+      "rows": 21
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_lookup_limits",
+      "rows": 0
+    },
+    {
+      "md5": "e555f2e7d755b40730b0312765641b22",
+      "name": "public.loc_notification_outbox",
+      "rows": 13
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_notification_reads",
+      "rows": 0
+    },
+    {
+      "md5": "8ae45d602077e2b7d1a2f55f606729b3",
+      "name": "public.loc_profiles",
+      "rows": 2
+    },
+    {
+      "md5": "4dd9a037ba60836e1cd643996b6e204c",
+      "name": "public.loc_progress",
+      "rows": 1
+    },
+    {
+      "md5": "bcd9da1049c917b1ecb8f80ab3e91e1b",
+      "name": "public.loc_shop_orders",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_social_reports",
+      "rows": 0
+    },
+    {
+      "md5": "5a3c0f3aa4eaee956e6104fcf1f36782",
+      "name": "public.loc_transfers",
+      "rows": 8
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "public.loc_user_blocks",
+      "rows": 0
+    },
+    {
+      "md5": "efac3aa9747a9dbc55dacf21143a50fa",
+      "name": "public.loc_wallets",
+      "rows": 2
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.bucket_lifecycle_states",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets_analytics",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.buckets_vectors",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.lifecycle_abandoned_artifacts",
+      "rows": 0
+    },
+    {
+      "md5": "22adb01c2873b043def71be409e16f2f",
+      "name": "storage.migrations",
+      "rows": 82
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.objects",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.s3_multipart_uploads",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.s3_multipart_uploads_parts",
+      "rows": 0
+    },
+    {
+      "md5": "d41d8cd98f00b204e9800998ecf8427e",
+      "name": "storage.vector_indexes",
+      "rows": 0
+    },
+    {
+      "md5": "5781eaa1289b50221709f2e5114521b9",
+      "name": "supabase_migrations.schema_migrations",
+      "rows": 8
+    },
+    {
+      "md5": "2e1c720a5ace201475c3596f44a77356",
+      "name": "supabase_migrations.seed_files",
+      "rows": 1
+    }
+  ],
+  "fingerprintDifferences": [],
+  "isolatedAdmin": {
+    "negativeBeforeGrant": true,
+    "draftPrivate": true,
+    "publishVisible": true,
+    "revocationImmediate": true,
+    "auditPreserved": true,
+    "repeatGrantRevokeNoOp": true,
+    "cloudAdminGranted": false
+  },
+  "status": "PASS",
+  "allRowFingerprintsMatched": true,
+  "restoredLocTables": 26,
+  "allLocTablesRls": true,
+  "restoredMigrations": 8,
+  "sourceSnapshotConsistent": true,
+  "archivePlaintextRemoved": true,
+  "databaseDeleted": false,
+  "localClusterStopped": true
+}

@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "variables": {
+    "LOC_ENVIRONMENT": "present",
+    "APP_ORIGIN": "present",
+    "SUPABASE_URL": "present",
+    "SUPABASE_PUBLISHABLE_KEY": "present",
+    "SUPABASE_ANON_KEY": "unset",
+    "NEXT_PUBLIC_SUPABASE_URL": "unset",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "unset",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "unset",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY": "unset",
+    "OPENAI_API_KEY": "unset",
+    "OPENAI_MODEL": "unset",
+    "SUPABASE_SERVICE_ROLE_KEY": "unset",
+    "AI_RATE_LIMIT_HMAC_KEY": "unset",
+    "VERCEL_ENV": "unset",
+    "VERCEL_BRANCH_URL": "unset",
+    "VERCEL_URL": "unset"
+  },
+  "problems": []
+}

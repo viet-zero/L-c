@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-11T05:54:05.224Z",
+  "properties": [
+    {
+      "path": "auth.additional_redirect_urls",
+      "remote": [
+        "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app/auth/callback",
+        "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app/auth/callback?type=recovery",
+        "http://localhost:3000/auth/callback",
+        "http://localhost:3200/auth/callback"
+      ]
+    },
+    {
+      "path": "auth.email.template.confirmation.subject",
+      "remote": "Confirm your email address"
+    },
+    {
+      "path": "auth.email.template.recovery.subject",
+      "remote": "Reset your password"
+    },
+    {
+      "path": "auth.site_url",
+      "remote": "https://loc-staging-git-loc-wave2-online-viet-zero.vercel.app"
+    }
+  ],
+  "sensitiveFieldsOmitted": true
+}
