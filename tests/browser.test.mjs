@@ -164,6 +164,11 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await scene.getByText("TAROT VUI · TRANH SÁNG TÁC", { exact: true }).waitFor();
     await press("Dùng AI giải nghĩa");
     await shown("AI chưa sẵn sàng; đang dùng lời giải nghĩa tĩnh.");
+    await press("Ba lá · tình huống / góc nhìn / bước nhỏ");
+    await press("Rút trải bài ba lá");
+    assert.equal(await scene.locator(".tarot-result article").count(), 3);
+    await press("Chia sẻ trải bài");
+    await scene.getByRole("button", { name: /Lưu yêu thích/ }).first().click();
     await press("Gieo 3 đồng xu · 6 hào");
     for (let i = 1; i <= 6; i++) await press(`Gieo hào ${i}/6`);
     await scene.getByRole("heading", { name: /Quẻ \d+ ·/ }).waitFor();

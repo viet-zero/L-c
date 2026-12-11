@@ -1,11 +1,12 @@
 const storageKey = "loc-fortune-journal-v1";
-export type FortuneEntry = { id: string; title: string; category: string; detail: string; createdAt: string };
+const keyFor = (ownerId?: string) => ownerId ? `${storageKey}:account:${ownerId}` : storageKey;
+export type FortuneEntry = { id: string; title: string; category: string; detail: string; createdAt: string; favorite?: boolean };
 export type FortuneJournal = { entries: FortuneEntry[]; favorites: string[] };
 export const emptyJournal: FortuneJournal = { entries: [], favorites: [] };
 
-export function readFortuneJournal(): FortuneJournal {
+export function readFortuneJournal(ownerId?: string): FortuneJournal {
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(keyFor(ownerId));
     if (!raw) return emptyJournal;
     const value = JSON.parse(raw) as Partial<FortuneJournal>;
     return {
@@ -15,8 +16,8 @@ export function readFortuneJournal(): FortuneJournal {
   } catch { return emptyJournal; }
 }
 
-export function writeFortuneJournal(value: FortuneJournal) {
-  try { localStorage.setItem(storageKey, JSON.stringify({ entries: value.entries.slice(0, 50), favorites: value.favorites })); }
+export function writeFortuneJournal(value: FortuneJournal, ownerId?: string) {
+  try { localStorage.setItem(keyFor(ownerId), JSON.stringify({ entries: value.entries.slice(0, 50), favorites: value.favorites })); }
   catch { /* The active draw remains visible when storage is unavailable. */ }
 }
 

@@ -87,6 +87,27 @@ test("journal favorites toggle without mutating previous state", { concurrency: 
   assert.deepEqual(journal.toggleFavorite(saved, entry.id).favorites, []);
 });
 
+test("journal local cache is partitioned by account and keeps guest history separate", { concurrency: false }, () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const values = new Map();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  } });
+  try {
+    const entry = owner => ({ entries: [journal.makeFortuneEntry(owner, "Tarot", "Gợi ý")], favorites: [] });
+    journal.writeFortuneJournal(entry("guest"));
+    journal.writeFortuneJournal(entry("account A"), "user-a");
+    journal.writeFortuneJournal(entry("account B"), "user-b");
+    assert.equal(journal.readFortuneJournal().entries[0].title, "guest");
+    assert.equal(journal.readFortuneJournal("user-a").entries[0].title, "account A");
+    assert.equal(journal.readFortuneJournal("user-b").entries[0].title, "account B");
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
 test("AI route reports unavailable and static fallback when the server key is absent", { concurrency: false }, async () => {
   const response = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
     method: "POST", headers: { "content-type": "application/json", "x-real-ip": "fallback-test" },
@@ -178,4 +199,67 @@ test("AI endpoint applies a shared server limiter response", { concurrency: fals
     statuses.push(response.status);
   }
   assert.deepEqual(statuses, [200, 200, 200, 200, 200, 200, 200, 200, 429]);
+});
+
+test("AI provider network and quota errors use the static reading", { concurrency: false }, async () => {
+  process.env.OPENAI_API_KEY = "test-only-key";
+  process.env.OPENAI_MODEL = "test-model";
+  process.env.SUPABASE_URL = "http://supabase.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-test-key";
+  globalThis.fetch = async url => {
+    if (String(url).includes("loc_consume_ai_budget")) return Response.json([{ allowed: true, used: 1 }]);
+    throw new Error("simulated provider network error");
+  };
+  const network = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
+    method: "POST", headers: { "content-type": "application/json", "x-real-ip": "provider-network-test" }, body: JSON.stringify({ cardId: "tarot-major-01" }),
+  }));
+  assert.equal(network.status, 502);
+  assert.ok((await network.json()).fallback.length > 20);
+
+  globalThis.fetch = async url => String(url).includes("loc_consume_ai_budget")
+    ? Response.json([{ allowed: true, used: 1 }])
+    : Response.json({ error: { message: "quota exceeded" } }, { status: 429 });
+  const quota = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
+    method: "POST", headers: { "content-type": "application/json", "x-real-ip": "provider-quota-test" }, body: JSON.stringify({ cardId: "tarot-major-02" }),
+  }));
+  assert.equal(quota.status, 502);
+  assert.equal((await quota.json()).code, "AI_UNAVAILABLE");
+});
+
+test("AI timeout and daily database budget fail to the static response without extra provider calls", { concurrency: false }, async () => {
+  process.env.OPENAI_API_KEY = "test-only-key";
+  process.env.OPENAI_MODEL = "test-model";
+  process.env.SUPABASE_URL = "http://supabase.test";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-test-key";
+  const originalTimeout = globalThis.AbortSignal.timeout;
+  let providerCalls = 0;
+  try {
+    globalThis.AbortSignal.timeout = () => globalThis.AbortSignal.abort();
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes("loc_consume_ai_budget")) return Response.json([{ allowed: true, used: 1 }]);
+      providerCalls += 1;
+      if (init.signal.aborted) throw new DOMException("Timed out", "TimeoutError");
+      return Response.json({ output: [] });
+    };
+    const timeout = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
+      method: "POST", headers: { "content-type": "application/json", "x-real-ip": "timeout-test" }, body: JSON.stringify({ cardId: "tarot-major-03" }),
+    }));
+    assert.equal(timeout.status, 502);
+    assert.ok((await timeout.json()).fallback.length > 20);
+  } finally { globalThis.AbortSignal.timeout = originalTimeout; }
+
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("loc_consume_ai_budget")) {
+      const budget = JSON.parse(init.body);
+      return Response.json([{ allowed: budget.p_window_seconds === 60, used: 1 }]);
+    }
+    providerCalls += 1;
+    throw new Error("daily budget must stop provider call");
+  };
+  const daily = await route.POST(new globalThis.Request("http://localhost/api/fortune/interpret", {
+    method: "POST", headers: { "content-type": "application/json", "x-real-ip": "daily-budget-test" }, body: JSON.stringify({ cardId: "tarot-major-04" }),
+  }));
+  assert.equal(daily.status, 429);
+  assert.equal((await daily.json()).code, "AI_DAILY_BUDGET");
+  assert.equal(providerCalls, 1);
 });
