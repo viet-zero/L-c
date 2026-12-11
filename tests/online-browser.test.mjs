@@ -54,6 +54,13 @@ test("REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B i
    }
    await page.screenshot({path:'docs/evidence/wave4a/online-reward-market-B-390.png',fullPage:true});
   }
+  if(env.LOC_TEST_SCENE_ART==='1'){
+   stage="cached scene art after account hydration";
+   await page.goto(origin+'/?scene=market');
+   await page.locator('.scene-painting').evaluate(image=>image.decode());
+   await page.locator('.scene-load-status').waitFor({state:'hidden'});
+   await page.screenshot({path:'docs/evidence/wave4a/online-market-art-ready-390.png',fullPage:true});
+  }
   stage="live community and shop";const catalogResponse=page.waitForResponse(r=>new URL(r.url()).pathname==="/api/shop/catalog"&&r.status()===200);
   await page.goto(origin+"/community");const catalog=await(await catalogResponse).json();assert.equal(catalog.items.length,4);
   await page.getByRole("button",{name:"Cửa hàng",exact:true}).click();await page.getByRole("heading",{name:"Danh mục vật phẩm",exact:true}).waitFor();
@@ -65,7 +72,7 @@ test("REAL HTTPS browser: login A, wallet/history/QR, logout to guest, login B i
    await page.getByText('Bánh chưng khéo tay × 1',{exact:true}).waitFor();
    await page.screenshot({path:'docs/evidence/wave4a/online-inventory-B-390.png',fullPage:true});
   }
-  assert.deepEqual(errors,[]);writeFileSync("docs/evidence/supabase-live/browser-verification.json",JSON.stringify({origin,status:"PASS",accounts:[{label:"A",publicId:a.profile.publicId},{label:"B",publicId:b.profile.publicId}],guestRestored:true,accountIsolation:true,realCatalogItems:catalog.items.length,qrRendered:true,historyRendered:true,gameplayUiTested:env.LOC_TEST_GAMEPLAY_UI==='1',ownedCollectibleLabelTested:env.LOC_TEST_GAMEPLAY_UI==='1',emailDeliveryTested:false,runtimeErrors:errors},null,2)+"\n");
+  assert.deepEqual(errors,[]);writeFileSync("docs/evidence/supabase-live/browser-verification.json",JSON.stringify({origin,status:"PASS",accounts:[{label:"A",publicId:a.profile.publicId},{label:"B",publicId:b.profile.publicId}],guestRestored:true,accountIsolation:true,realCatalogItems:catalog.items.length,qrRendered:true,historyRendered:true,gameplayUiTested:env.LOC_TEST_GAMEPLAY_UI==='1',cachedSceneArtTested:env.LOC_TEST_SCENE_ART==='1',ownedCollectibleLabelTested:env.LOC_TEST_GAMEPLAY_UI==='1',emailDeliveryTested:false,runtimeErrors:errors},null,2)+"\n");
  }catch{throw new Error("Real browser check failed at "+stage+"; private request details omitted");}
  finally{await browser.close();}
 });

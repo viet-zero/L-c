@@ -30,10 +30,16 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
   const frame = useRef<HTMLElement>(null);
   const sceneAssets = sceneSkinFor(stop.id, phase).assets;
   const preferredArt = sceneAssets[0];
+  const painting = useRef<HTMLImageElement>(null);
   const [sceneArt, setSceneArt] = useState(preferredArt);
   const [artStatus, setArtStatus] = useState("loading");
   const [sceneAssetIndex, setSceneAssetIndex] = useState(0);
-  useEffect(() => { setSceneArt(preferredArt); setSceneAssetIndex(0); setArtStatus("loading"); }, [stop.id, preferredArt]);
+  useEffect(() => {
+    setSceneArt(preferredArt); setSceneAssetIndex(0);
+    const image = painting.current;
+    // A cached image can finish before this effect; keep its completed state on account remount.
+    setArtStatus(image?.getAttribute("src") === preferredArt && image.complete && image.naturalWidth > 0 ? "ready" : "loading");
+  }, [stop.id, preferredArt]);
   const nearby = (config.nearby ?? []).flatMap(id => stops.filter(item => item.id === id));
   const inJourney = journey.findIndex(item => item.id === stop.id);
   const complete = journey.every(item => item.done(progress));
@@ -66,7 +72,7 @@ export default function LocationScene({ stop, progress, update, phase, sound, dr
     </header>
     <div className="scene-field">
       <div className="scene-landscape" data-moment={effect.kind}>
-        <img className="scene-painting" data-art-error={artStatus === "error"} src={sceneArt} alt="" onLoad={() => setArtStatus("ready")} onError={() => {
+        <img ref={painting} className="scene-painting" data-art-error={artStatus === "error"} src={sceneArt} alt="" onLoad={() => setArtStatus("ready")} onError={() => {
           const next = sceneAssetIndex + 1;
           if (next < sceneAssets.length) { setSceneAssetIndex(next); setSceneArt(sceneAssets[next]); setArtStatus("loading"); }
           else setArtStatus("error");

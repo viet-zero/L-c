@@ -39,6 +39,7 @@ test("Edge: complete 14 guest activities, keep progress across skins and reload 
     await mkdir(artifacts, { recursive: true });
     const capture = async name => {
       await page.locator(".scene-painting").evaluate(image => image.decode());
+      await page.locator(".scene-load-status").waitFor({ state: "hidden" });
       await page.evaluate(() => {
         window.scrollTo(0, 0);
         const scene = document.querySelector(".location-scene");
